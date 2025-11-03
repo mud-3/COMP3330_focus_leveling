@@ -1,53 +1,47 @@
-# Focus Leveling
+# Focus Leveling: Study & Conquer
 
-Focus Leveling is a productivity app designed to help you manage your tasks, track your progress, and optimize your work sessions using smart suggestions and a calendar view. Built with Flutter, it features:
+## Project Overview
+This is a COMP3330 project from a HKU CS team for "Focus Leveling: Study & Conquer," an RPG-style time logging app designed for students. The app encourages post-task logging to help users reflect on their actual accomplishments, reducing stress and boosting motivation.
+
+## Team Members
+- Luis: Integration Engineer
+- Bosco: Backend Developer
+- John: UI/UX Designer
 
 ## Features
-- **Smart Task Suggestions:** Get recommended tasks based on your available time and priority.
-- **Work Session Timer:** Start focused work sessions and automatically mark tasks as completed when finished.
-- **Progress Calendar:** Visualize your completed tasks on a calendar to track your productivity over time.
-- **To-Do Checklist:** Add, edit, and complete tasks with priority and estimated time.
-- **Persistent Storage:** All tasks and progress are saved locally using SQLite.
+- **Task Logging**: Log preset or custom tasks with attributes like deadline, difficulty, and estimated time.
+- **XP & Levels**: Earn XP and level up your character upon task completion.
+- **Health Bar**: Tasks consume health; low health prompts break suggestions.
+- **Goals**: Set daily, weekly, and long-term goals with rewards.
+- **Achievements & Streaks**: Earn badges like "Midnight Grinder" or "Work-Life Balancer".
+- **Analytics Dashboard**: Visual reports and data-driven suggestions.
+- **Boss & Mini-Boss System**: Mini-bosses for procrastination, bosses for long-term goals.
+- **World Progression**: Unlock new areas as you progress.
 
-## Screenshots
-*Add screenshots here if available*
+## Technologies
+- **Primary Platform**: Android Studio
+- **Backend**: Dart with SQLite
+- **Frontend**: Flutter
+- **Version Control**: GitHub
 
-## Getting Started
+👥 **Team Structure:**
+- **UI/UX Designer** John - Focus on simplified designs, Material Design defaults
+- **Backend Developer** Bosco - Core data layer with Room database
+- **Integration Engineer** Luis - MVVM implementation and feature integration
 
-### Prerequisites
-- [Flutter](https://flutter.dev/docs/get-started/install) SDK
-- Android Studio or VS Code
+📅 **Revised Timeline:** 4 weeks total
+- **Weeks 1-3:** MVP Development (Core CRUD features)
+- **Week 4:** Finalization & Presentation Preparation
 
-### Installation
-1. Clone the repository:
-   ```sh
-   git clone <your-repo-url>
-   cd focus_leveling
-   ```
-2. Install dependencies:
-   ```sh
-   flutter pub get
-   ```
-3. Run the app:
-   ```sh
-   flutter run
-   ```
+🎯 **MVP Core Features:**
+- Add, view, edit, delete tasks
+- Mark tasks as complete
+- Local persistence with SQLite database
+- Clean Material Design UI
+- Stable, demo-ready app
 
-## Project Structure
-- `lib/`
-  - `main.dart`: App entry point
-  - `model/`: Data models and database helper
-  - `view/`: UI screens (Home, Calendar, To-Do List, Work Session)
-  - `viewmodel/`: State management logic
-- `android/`: Android platform files
-- `test/`: Widget and unit tests
-
-## Contributing
-Pull requests are welcome! For major changes, please open an issue first to discuss what you would like to change.
-
-## License
-This project is licensed under the MIT License.
-
----
-
-*Focus Leveling helps you work smarter, not harder. Stay productive and track your progress every day!*
+## References
+- [Habitica](https://habitica.com)
+- [Athenify](https://athenify.io)
+- [Forest](https://forestapp.cc)
+- [Focus Friend](https://theverge.com)
