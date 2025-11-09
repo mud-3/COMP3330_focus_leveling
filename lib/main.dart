@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'data/local/database/database_helper.dart';
 import 'data/local/model/todo.dart';
 import 'data/local/repository/SessionRepository.dart';
+import 'data/local/repository/TaskRepository.dart';
 import 'data/local/repository/achievement_repository.dart';
 import 'data/local/repository/analytics_repository.dart';
 import 'data/local/repository/boss_repository.dart';
@@ -17,6 +18,7 @@ void main() async {
   final bossRepo = BossRepository();
   final worldRepo = WorldRepository();
   final sessionRepo = SessionRepository();
+  final taskRepo = TaskRepository();
   // Test DB
   final dbHelper = DatabaseHelper.instance;
   final db = await dbHelper.database;
@@ -99,6 +101,32 @@ void main() async {
 
   // Update user
   print("User updated: XP ${user.xp}, Health ${user.health}, Hours ${user.totalHours.toStringAsFixed(1)}");
+
+  // Insert test tasks
+  await dbHelper.addTodo(Todo(
+    title: "Math HW",
+    subject: "Math",
+    difficulty: 4,
+    estimatedTime: 90,
+    deadline: DateTime.now().add(Duration(hours: 2)),
+  ));
+  await dbHelper.addTodo(Todo(
+    title: "Read Chapter",
+    subject: "English",
+    difficulty: 2,
+    estimatedTime: 30,
+    deadline: DateTime.now().add(Duration(days: 3)),
+  ));
+
+  // Get prioritized
+  final tasks = await taskRepo.getPrioritizedTasks();
+  if (tasks.isNotEmpty) {
+    final first = tasks.first;
+    // call private method via dynamic (only for demo)
+    final score = (taskRepo as dynamic)._calculatePriorityScore(first);
+    print("Do First → ${first.title} (Score: $score)");
+  }
+  print("Next → ${tasks.last.title}");
 
   runApp(const FocusLevelingApp());
 }
