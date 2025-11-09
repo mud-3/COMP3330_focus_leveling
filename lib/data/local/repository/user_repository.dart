@@ -1,6 +1,7 @@
 import 'package:focus_leveling/data/local/database/database_helper.dart';
 import 'package:sqflite/sqflite.dart';
 import '../model/user_profile.dart';
+import 'BreakRepository.dart';
 import 'SessionRepository.dart';
 import 'boss_repository.dart';
 
@@ -170,6 +171,11 @@ class UserRepository {
     );
 
     await updateUser(user);
+    // Auto break if health < 30
+    final breakRepo = BreakRepository();
+    if (await breakRepo.isBreakNeeded()) {
+      await breakRepo.triggerBreakAlert();
+    }
     return user;
   }
 }

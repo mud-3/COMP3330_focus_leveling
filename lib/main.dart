@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'data/local/database/database_helper.dart';
 import 'data/local/model/todo.dart';
+import 'data/local/repository/BreakRepository.dart';
 import 'data/local/repository/SessionRepository.dart';
 import 'data/local/repository/TaskRepository.dart';
 import 'data/local/repository/achievement_repository.dart';
@@ -19,6 +20,7 @@ void main() async {
   final worldRepo = WorldRepository();
   final sessionRepo = SessionRepository();
   final taskRepo = TaskRepository();
+  final breakRepo = BreakRepository();
   // Test DB
   final dbHelper = DatabaseHelper.instance;
   final db = await dbHelper.database;
@@ -127,6 +129,17 @@ void main() async {
     print("Do First → ${first.title} (Score: $score)");
   }
   print("Next → ${tasks.last.title}");
+
+  // Reduce health to <30
+  user = user.copyWith(health: 20);
+  await userRepo.updateUser(user);
+
+  // Trigger break
+  await breakRepo.triggerBreakAlert();
+
+  // Verify restore
+  user = await userRepo.getUser();
+  print("Health after break: ${user.health}%");
 
   runApp(const FocusLevelingApp());
 }
