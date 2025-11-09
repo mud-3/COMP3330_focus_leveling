@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import '../database/database_helper.dart';
-import '../model/todo.dart';
+import '../data/local/database/database_helper.dart';
+import '../data/local/model/todo.dart';
 
 /// ViewModel class for managing the state and logic of the Todo list.
 /// This class extends `ChangeNotifier` to notify listeners about state changes.

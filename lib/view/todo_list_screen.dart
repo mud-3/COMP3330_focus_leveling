@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:focus_leveling/data/local/view/work_session_screen.dart';
+import 'package:focus_leveling/view/work_session_screen.dart';
 import 'package:provider/provider.dart';
 import '../viewmodel/task_viewmodel.dart';
 
