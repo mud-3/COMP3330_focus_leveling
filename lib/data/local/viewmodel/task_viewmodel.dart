@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../model/database_helper.dart';
+import '../database/database_helper.dart';
 import '../model/todo.dart';
 
 /// ViewModel class for managing the state and logic of the Todo list.

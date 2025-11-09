@@ -1,8 +1,28 @@
 import 'package:flutter/material.dart';
-import 'package:focus_leveling/view/home_screen.dart';
+import 'data/local/database/database_helper.dart';
+import 'data/local/model/todo.dart';
+import 'data/local/view/home_screen.dart';
 
-void main() {
-  runApp(const FocusLevelingApp());
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+
+  // Test DB
+  final dbHelper = DatabaseHelper.instance;
+  final db = await dbHelper.database;
+  print("Database ready!");
+
+  // Test: Insert a todo
+  final testTodo = Todo(
+    title: "Finish COMP3330 Project",
+    subject: "Software Engineering",
+    priority: 3,
+    difficulty: 5,
+    estimatedTime: 120,
+    deadline: DateTime.now().add(Duration(days: 3)),
+  );
+
+  final id = await DatabaseHelper.instance.addTodo(testTodo);
+  print("Added Todo ID: $id");
 }
 
 class FocusLevelingApp extends StatelessWidget {
