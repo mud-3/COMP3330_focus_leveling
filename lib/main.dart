@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'data/local/database/database_helper.dart';
 import 'data/local/model/todo.dart';
+import 'data/local/repository/user_repository.dart';
 import 'data/local/view/home_screen.dart';
 
 void main() async {
@@ -23,6 +24,26 @@ void main() async {
 
   final id = await DatabaseHelper.instance.addTodo(testTodo);
   print("Added Todo ID: $id");
+
+  final userRepo = UserRepository();
+  var user = await userRepo.getUser();
+  print("User: Level ${user.level}, XP: ${user.xp}, Health: ${user.health}");
+
+  // Simulate XP gain
+  final xpGain = userRepo.calculateXP(3, 60); // Hard task, 60min
+  final newXp = user.xp + xpGain;
+  final newLevel = userRepo.getLevelFromXP(newXp);
+
+  // Use copyWith() instead of mutating
+  user = user.copyWith(
+    xp: newXp,
+    level: newLevel,
+  );
+
+  await userRepo.updateUser(user);
+  print("XP +$xpGain → Level ${user.level}");
+
+  runApp(const FocusLevelingApp());
 }
 
 class FocusLevelingApp extends StatelessWidget {
