@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'data/local/database/database_helper.dart';
 import 'data/local/model/todo.dart';
-import 'data/local/repository/BreakRepository.dart';
-import 'data/local/repository/SessionRepository.dart';
-import 'data/local/repository/TaskRepository.dart';
+import 'data/local/repository/break_repository.dart';
+import 'data/local/repository/session_repository.dart';
+import 'data/local/repository/task_repository.dart';
 import 'data/local/repository/achievement_repository.dart';
 import 'data/local/repository/analytics_repository.dart';
 import 'data/local/repository/boss_repository.dart';

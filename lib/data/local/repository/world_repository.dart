@@ -8,17 +8,24 @@ class WorldRepository {
     return await db.query('world_zones');
   }
 
-  Future<void> unlockZone(String id, int userLevel) async {
+  Future<void> unlockZoneIfEligible(int userLevel) async {
     final db = await _db.database;
-    final zone = await db.query('world_zones', where: 'id = ?', whereArgs: [id]);
-    if (zone.isEmpty) return;
+    final zones = await getAllZones();
 
-    final minLevel = zone.first['min_level'] as int;
-    if (userLevel >= minLevel) {
-      await db.update('world_zones', {
-        'unlocked': 1,
-        'unlocked_at': DateTime.now().millisecondsSinceEpoch,
-      }, where: 'id = ?', whereArgs: [id]);
+    for (var zone in zones) {
+      final id = zone['id'] as String;
+      final minLevel = zone['min_level'] as int;
+      final isUnlocked = (zone['unlocked'] as int) == 1;
+
+      if (userLevel >= minLevel && !isUnlocked) {
+        await db.update(
+          'world_zones',
+          {'unlocked': 1, 'unlocked_at': DateTime.now().millisecondsSinceEpoch},
+          where: 'id = ?',
+          whereArgs: [id],
+        );
+        print("UNLOCKED ZONE: ${zone['name']}");
+      }
     }
   }
 }

@@ -1,8 +1,11 @@
 import 'package:focus_leveling/data/local/database/database_helper.dart';
+import 'package:focus_leveling/data/local/repository/world_repository.dart';
 import 'package:sqflite/sqflite.dart';
 import '../model/user_profile.dart';
-import 'BreakRepository.dart';
-import 'SessionRepository.dart';
+import 'achievement_repository.dart';
+import 'analytics_repository.dart';
+import 'break_repository.dart';
+import 'session_repository.dart';
 import 'boss_repository.dart';
 
 class UserRepository {
@@ -176,6 +179,24 @@ class UserRepository {
     if (await breakRepo.isBreakNeeded()) {
       await breakRepo.triggerBreakAlert();
     }
+
+    final achievementRepo = AchievementRepository();
+
+    // Check time-based
+    await achievementRepo.checkMidnightGrinder();
+    await achievementRepo.checkMorningBird();
+
+    // Check work-life balance
+    final analyticsRepo = AnalyticsRepository();
+    final todayHours = await analyticsRepo.getTodayHours();
+    await achievementRepo.checkWorkLifeBalancer(todayHours);
+
+    // Check streak
+    await achievementRepo.checkWeekWarrior(user.streak);
+
+    final worldRepo = WorldRepository();
+    await worldRepo.unlockZoneIfEligible(newLevel);
+
     return user;
   }
 }

@@ -13,20 +13,33 @@ class AchievementRepository {
     await _dbHelper.unlockAchievement(id);
   }
   // Check time-based achievements
-  Future<void> checkTimeAchievements(DateTime now) async {
-    final hour = now.hour;
-
+  // Midnight Grinder (0–6 AM)
+  Future<void> checkMidnightGrinder() async {
+    final hour = DateTime.now().hour;
     if (hour >= 0 && hour < 6) {
       await unlock('midnight_grinder');
-    } else if (hour >= 6 && hour < 9) {
+    }
+  }
+
+  // Morning Bird (6–9 AM)
+  Future<void> checkMorningBird() async {
+    final hour = DateTime.now().hour;
+    if (hour >= 6 && hour < 9) {
       await unlock('morning_bird');
     }
   }
 
-  // Check work-life balance (study < 3h/day)
-  Future<void> checkWorkLifeBalance(double todayHours) async {
-    if (todayHours >= 1 && todayHours <= 3) {
+  // Work-Life Balancer (1–3h study today)
+  Future<void> checkWorkLifeBalancer(double todayHours) async {
+    if (todayHours >= 1.0 && todayHours <= 3.0) {
       await unlock('work_life_balancer');
+    }
+  }
+
+  // 7-Day Streak
+  Future<void> checkWeekWarrior(int streak) async {
+    if (streak >= 7) {
+      await unlock('week_warrior');
     }
   }
 }
