@@ -1,12 +1,20 @@
 import 'package:flutter/material.dart';
 import 'data/local/database/database_helper.dart';
 import 'data/local/model/todo.dart';
+import 'data/local/repository/achievement_repository.dart';
 import 'data/local/repository/analytics_repository.dart';
+import 'data/local/repository/boss_repository.dart';
 import 'data/local/repository/user_repository.dart';
+import 'data/local/repository/world_repository.dart';
 import 'data/local/view/home_screen.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  final userRepo = UserRepository();
+  final analyticsRepo = AnalyticsRepository();
+  final achRepo = AchievementRepository();
+  final bossRepo = BossRepository();
+  final worldRepo = WorldRepository();
 
   // Test DB
   final dbHelper = DatabaseHelper.instance;
@@ -25,8 +33,7 @@ void main() async {
 
   final id = await DatabaseHelper.instance.addTodo(testTodo);
   print("Added Todo ID: $id");
-
-  final userRepo = UserRepository();
+  // Test User
   var user = await userRepo.getUser();
   print("User: Level ${user.level}, XP: ${user.xp}, Health: ${user.health}");
 
@@ -43,9 +50,7 @@ void main() async {
 
   await userRepo.updateUser(user);
   print("XP +$xpGain → Level ${user.level}");
-
-  final analyticsRepo = AnalyticsRepository();
-
+  // Test Streak system & gain XP & analysis function
   // 1. Daily streak
   print("Streak: ${user.streak} days");
 
@@ -63,6 +68,16 @@ void main() async {
 
   final completionRate = await analyticsRepo.getCompletionRate();
   print("Completion rate: ${completionRate.toStringAsFixed(1)}%");
+  // Test Zones and Boss
+  // 1. Level up to unlock zones
+  user = await userRepo.addXP(5, 120); // +60 → 120 XP → Level 2
+  await worldRepo.unlockZone('library', user.level);
+
+  // 2. Unlock achievement
+  await achRepo.checkTimeAchievements(DateTime.now());
+
+  // 3. Spawn boss if overdue
+  await userRepo.checkProcrastinationBoss();
 
   runApp(const FocusLevelingApp());
 }

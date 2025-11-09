@@ -92,6 +92,30 @@ class DatabaseHelper {
       )
     ''');
 
+    // === New: Bosses ===
+    await db.execute('''
+      CREATE TABLE bosses (
+        id TEXT PRIMARY KEY,
+        name TEXT NOT NULL,
+        description TEXT,
+        health INTEGER DEFAULT 100,
+        defeated INTEGER DEFAULT 0,
+        defeated_at INTEGER
+      )
+    ''');
+
+    // === New: World Zones ===
+    await db.execute('''
+     CREATE TABLE world_zones (
+       id TEXT PRIMARY KEY,
+       name TEXT NOT NULL,
+       description TEXT,
+       min_level INTEGER,
+       unlocked INTEGER DEFAULT 0,
+       unlocked_at INTEGER
+     )
+     ''');
+
     // Pre-populate achievements
     final batch = db.batch();
     final List<Map<String, dynamic>> defaultAchievements = [
@@ -120,6 +144,25 @@ class DatabaseHelper {
     for (var a in defaultAchievements) {
       batch.insert('achievements', a, conflictAlgorithm: ConflictAlgorithm.ignore);
     }
+    // Insert default boss
+    await db.insert('bosses', {
+      'id': 'procrastination',
+      'name': 'Procrastination Demon',
+      'description': 'Appears when you have 3+ overdue tasks',
+      'health': 100,
+    }, conflictAlgorithm: ConflictAlgorithm.ignore);
+
+    // Insert world zones
+    final zones = [
+      {'id': 'campus', 'name': 'Campus Grounds', 'min_level': 1},
+      {'id': 'library', 'name': 'Silent Library', 'min_level': 5},
+      {'id': 'lab', 'name': 'Research Lab', 'min_level': 10},
+      {'id': 'rooftop', 'name': 'Rooftop Garden', 'min_level': 15},
+    ];
+    for (var z in zones) {
+      await db.insert('world_zones', z, conflictAlgorithm: ConflictAlgorithm.ignore);
+    }
+
     await batch.commit();
   }
 

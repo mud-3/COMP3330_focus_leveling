@@ -1,5 +1,7 @@
 import 'package:focus_leveling/data/local/database/database_helper.dart';
+import 'package:sqflite/sqflite.dart';
 import '../model/user_profile.dart';
+import 'boss_repository.dart';
 
 class UserRepository {
   final DatabaseHelper _dbHelper = DatabaseHelper.instance;
@@ -119,5 +121,28 @@ class UserRepository {
 
     await updateUser(user);
     return user;
+  }
+  // Boss Check
+  Future<void> checkProcrastinationBoss() async {
+    final db = await _dbHelper.database;
+    final now = DateTime
+        .now()
+        .millisecondsSinceEpoch;
+
+    final overdueCount = Sqflite.firstIntValue(await db.rawQuery('''
+    SELECT COUNT(*) FROM todos 
+    WHERE deadline IS NOT NULL 
+      AND deadline < ? 
+      AND completed = 0
+  ''', [now])) ?? 0;
+
+    if (overdueCount >= 3) {
+      final bossRepo = BossRepository();
+      final boss = await bossRepo.getBoss('procrastination');
+      if (boss == null || boss['defeated'] == 1) return;
+
+      // Spawn boss fight!
+      print("BOSS APPEARS: Procrastination Demon!");
+    }
   }
 }
