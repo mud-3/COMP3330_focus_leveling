@@ -2,13 +2,12 @@ import 'package:focus_leveling/data/local/database/database_helper.dart';
 import 'package:sqflite/sqflite.dart';
 
 class AnalyticsRepository {
-  final DatabaseHelper _dbHelper = DatabaseHelper.instance;
+  final DatabaseHelper _db = DatabaseHelper.instance;
 
-  // Weekly study hours per subject
+  // 7-day hours per subject
   Future<Map<String, double>> getWeeklyHoursBySubject() async {
-    final db = await _dbHelper.database;
-    final now = DateTime.now();
-    final weekAgo = now.subtract(Duration(days: 7)).millisecondsSinceEpoch;
+    final db = await _db.database;
+    final weekAgo = DateTime.now().subtract(Duration(days: 7)).millisecondsSinceEpoch;
 
     final result = await db.rawQuery('''
       SELECT subject, SUM(duration) as total_minutes
@@ -28,7 +27,7 @@ class AnalyticsRepository {
 
   // Task completion rate (last 7 days)
   Future<double> getCompletionRate() async {
-    final db = await _dbHelper.database;
+    final db = await _db.database;
     final weekAgo = DateTime.now().subtract(Duration(days: 7)).millisecondsSinceEpoch;
 
     final total = Sqflite.firstIntValue(await db.rawQuery(
@@ -42,9 +41,35 @@ class AnalyticsRepository {
     return total > 0 ? (completed / total) * 100 : 0.0;
   }
 
-  // Total study time today
+  // Streak heatmap: last 30 days
+  Future<List<Map<String, dynamic>>> getStreakHeatmap() async {
+    final db = await _db.database;
+    final now = DateTime.now();
+    final List<Map<String, dynamic>> heatmap = [];
+
+    for (int i = 29; i >= 0; i--) {
+      final date = now.subtract(Duration(days: i));
+      final start = DateTime(date.year, date.month, date.day).millisecondsSinceEpoch;
+      final end = start + 86400000 - 1;
+
+      final result = await db.rawQuery('''
+        SELECT COUNT(*) as sessions
+        FROM sessions
+        WHERE start_time >= ? AND start_time <= ?
+      ''', [start, end]);
+
+      final sessions = (result.first['sessions'] as int?) ?? 0;
+      heatmap.add({
+        'date': date,
+        'value': sessions > 0 ? 1 : 0, // 1 = studied
+      });
+    }
+    return heatmap;
+  }
+
+  // Today's study hours
   Future<double> getTodayHours() async {
-    final db = await _dbHelper.database;
+    final db = await _db.database;
     final today = DateTime.now();
     final startOfDay = DateTime(today.year, today.month, today.day).millisecondsSinceEpoch;
 
