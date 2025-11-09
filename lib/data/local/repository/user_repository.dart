@@ -1,6 +1,7 @@
 import 'package:focus_leveling/data/local/database/database_helper.dart';
 import 'package:sqflite/sqflite.dart';
 import '../model/user_profile.dart';
+import 'SessionRepository.dart';
 import 'boss_repository.dart';
 
 class UserRepository {
@@ -144,5 +145,31 @@ class UserRepository {
       // Spawn boss fight!
       print("BOSS APPEARS: Procrastination Demon!");
     }
+  }
+  // Task Complete
+  Future<UserProfile> completeTaskFromSession({
+    required int sessionId,
+    required int difficulty,
+    required bool onTime,
+  }) async {
+    final sessionRepo = SessionRepository();
+    final session = await sessionRepo.endSession(sessionId: sessionId, difficulty: difficulty);
+
+    var user = await getUser();
+
+    final xpGain = session.xpEarned;
+    final newXp = user.xp + xpGain;
+    final newLevel = getLevelFromXP(newXp);
+    final healthPenalty = onTime ? 0 : 10;
+
+    user = user.copyWith(
+      xp: newXp,
+      level: newLevel,
+      health: (user.health - healthPenalty).clamp(0, 100),
+      totalHours: user.totalHours + (session.duration / 60),
+    );
+
+    await updateUser(user);
+    return user;
   }
 }

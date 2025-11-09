@@ -42,4 +42,24 @@ class StudySession {
       'xp_earned': xpEarned,
     };
   }
+
+  StudySession copyWith({
+    int? id,
+    int? todoId,
+    String? subject,
+    DateTime? startTime,
+    DateTime? endTime,
+    int? duration,
+    int? xpEarned,
+  }) {
+    return StudySession(
+      id: id ?? this.id,
+      todoId: todoId ?? this.todoId,
+      subject: subject ?? this.subject,
+      startTime: startTime ?? this.startTime,
+      endTime: endTime ?? this.endTime,
+      duration: duration ?? this.duration,
+      xpEarned: xpEarned ?? this.xpEarned,
+    );
+  }
 }

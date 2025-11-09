@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'data/local/database/database_helper.dart';
 import 'data/local/model/todo.dart';
+import 'data/local/repository/SessionRepository.dart';
 import 'data/local/repository/achievement_repository.dart';
 import 'data/local/repository/analytics_repository.dart';
 import 'data/local/repository/boss_repository.dart';
@@ -15,7 +16,7 @@ void main() async {
   final achRepo = AchievementRepository();
   final bossRepo = BossRepository();
   final worldRepo = WorldRepository();
-
+  final sessionRepo = SessionRepository();
   // Test DB
   final dbHelper = DatabaseHelper.instance;
   final db = await dbHelper.database;
@@ -78,6 +79,26 @@ void main() async {
 
   // 3. Spawn boss if overdue
   await userRepo.checkProcrastinationBoss();
+
+  // Start session
+  final session = await sessionRepo.startSession(
+    todoId: 1,
+    subject: "Math",
+  );
+  print("Session started: ID ${session.id}");
+
+  // Simulate 25 min study
+  await Future.delayed(Duration(minutes: 25));
+
+  // End session
+  final completedSession = await sessionRepo.endSession(
+    sessionId: session.id!,
+    difficulty: 4,
+  );
+  print("Session ended: ${completedSession.duration} min, ${completedSession.xpEarned} XP");
+
+  // Update user
+  print("User updated: XP ${user.xp}, Health ${user.health}, Hours ${user.totalHours.toStringAsFixed(1)}");
 
   runApp(const FocusLevelingApp());
 }
