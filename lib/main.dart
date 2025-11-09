@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'data/local/database/database_helper.dart';
 import 'data/local/model/todo.dart';
+import 'data/local/repository/analytics_repository.dart';
 import 'data/local/repository/user_repository.dart';
 import 'data/local/view/home_screen.dart';
 
@@ -42,6 +43,26 @@ void main() async {
 
   await userRepo.updateUser(user);
   print("XP +$xpGain → Level ${user.level}");
+
+  final analyticsRepo = AnalyticsRepository();
+
+  // 1. Daily streak
+  print("Streak: ${user.streak} days");
+
+  // 2. Complete a task
+  user = await userRepo.completeTask(
+    difficulty: 4,
+    minutes: 45,
+    onTime: true,
+  );
+  print("Task done! XP: ${user.xp}, Level: ${user.level}, Health: ${user.health}");
+
+  // 3. Analytics
+  final hoursBySubject = await analyticsRepo.getWeeklyHoursBySubject();
+  print("Weekly hours: $hoursBySubject");
+
+  final completionRate = await analyticsRepo.getCompletionRate();
+  print("Completion rate: ${completionRate.toStringAsFixed(1)}%");
 
   runApp(const FocusLevelingApp());
 }

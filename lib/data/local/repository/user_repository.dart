@@ -50,4 +50,74 @@ class UserRepository {
   int getLevelFromXP(int xp) {
     return 1 + (xp ~/ 100); // Level 2 at 100 XP
   }
+  // HEALTH: Reduce health on task start
+  Future<UserProfile> consumeHealth(int amount) async {
+    var user = await getUser();
+    final newHealth = (user.health - amount).clamp(0, 100);
+
+    user = user.copyWith(health: newHealth);
+    await updateUser(user);
+    return user;
+  }
+
+  // HEALTH: Restore on break
+  Future<UserProfile> restoreHealth(int amount) async {
+    var user = await getUser();
+    final newHealth = (user.health + amount).clamp(0, 100);
+
+    user = user.copyWith(health: newHealth);
+    await updateUser(user);
+    return user;
+  }
+
+  // STREAK: Check daily login
+  Future<UserProfile> checkDailyStreak() async {
+    var user = await getUser();
+    final now = DateTime.now();
+    final last = user.lastLoginDate;
+    final daysDiff = now.difference(last).inDays;
+
+    int newStreak = user.streak;
+
+    if (daysDiff == 1) {
+      newStreak++;
+    } else if (daysDiff > 1) {
+      newStreak = 1; // Reset
+    }
+
+    user = user.copyWith(
+      streak: newStreak,
+      lastLoginDate: now,
+    );
+
+    await updateUser(user);
+    return user;
+  }
+  // Add XP + Health + Hours
+  Future<UserProfile> completeTask({
+    required int difficulty,
+    required int minutes,
+    required bool onTime,
+  }) async {
+    var user = await getUser();
+
+    // XP
+    final xpGain = calculateXP(difficulty, minutes);
+    final newXp = user.xp + xpGain;
+    final newLevel = getLevelFromXP(newXp);
+
+    // Health penalty if late
+    final healthPenalty = onTime ? 0 : 10;
+
+    // Update
+    user = user.copyWith(
+      xp: newXp,
+      level: newLevel,
+      health: (user.health - healthPenalty).clamp(0, 100),
+      totalHours: user.totalHours + (minutes / 60),
+    );
+
+    await updateUser(user);
+    return user;
+  }
 }
