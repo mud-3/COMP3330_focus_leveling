@@ -1,4 +1,4 @@
-import 'package:focus_leveling/data/local/database/database_helper.dart';
+import 'package:focus_leveling/models/database/database_helper.dart';
 import '../model/todo.dart';
 
 class TaskRepository {
@@ -18,6 +18,16 @@ class TaskRepository {
     });
 
     return tasks;
+  }
+
+  // Add a new task
+  Future<int> addTask(Todo todo) async {
+    return await _db.addTodo(todo);
+  }
+
+  // Delete a task
+  Future<int> deleteTask(int id) async {
+    return await _db.deleteTodo(id);
   }
 
   // Priority Score = Deadline urgency + Difficulty + Time pressure

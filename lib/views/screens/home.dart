@@ -1,8 +1,7 @@
-// lib/screens/home.dart
 import 'package:flutter/material.dart';
-import 'package:johnhw/screens/taskInfo.dart';
+import 'taskInfo.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import '../model/todo.dart';
+import '/models/model/todo.dart';
 import '../constants/colors.dart';
 import '../widgets/todo_item.dart';
 

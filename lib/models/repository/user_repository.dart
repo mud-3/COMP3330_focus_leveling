@@ -1,5 +1,4 @@
-import 'package:focus_leveling/data/local/database/database_helper.dart';
-import 'package:focus_leveling/data/local/repository/world_repository.dart';
+import 'package:focus_leveling/models/database/database_helper.dart';
 import 'package:sqflite/sqflite.dart';
 import '../model/user_profile.dart';
 import 'achievement_repository.dart';
@@ -193,9 +192,6 @@ class UserRepository {
 
     // Check streak
     await achievementRepo.checkWeekWarrior(user.streak);
-
-    final worldRepo = WorldRepository();
-    await worldRepo.unlockZoneIfEligible(newLevel);
 
     return user;
   }

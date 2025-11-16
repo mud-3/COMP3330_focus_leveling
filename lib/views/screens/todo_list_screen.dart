@@ -1,15 +1,17 @@
 import 'package:flutter/material.dart';
-import 'package:focus_leveling/view/work_session_screen.dart';
+import 'work_session_screen.dart';
 import 'package:provider/provider.dart';
-import '../viewmodel/task_viewmodel.dart';
+import '/viewmodels/task_viewmodel.dart';
+import '/viewmodels/user_viewmodel.dart';
 
 class TodoListScreen extends StatelessWidget {
   const TodoListScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final userVM = Provider.of<UserViewModel>(context, listen: false);
     return ChangeNotifierProvider(
-      create: (_) => TodoListViewModel(),
+      create: (_) => TodoListViewModel(userViewModel: userVM),
       child: Consumer<TodoListViewModel>(
         builder: (context, vm, child) => Scaffold(
           appBar: AppBar(title: const Text('To-Do List')),
@@ -83,7 +85,7 @@ class TodoListScreen extends StatelessWidget {
                       ),
                       leading: Checkbox(
                         value: todo.completed,
-                        onChanged: (_) => vm.toggleTodo(todo),
+                        onChanged: (_) => vm.completeTodo(todo),
                       ),
                       trailing: IconButton(
                         icon: const Icon(Icons.delete),

@@ -1,4 +1,4 @@
-import 'package:focus_leveling/data/local/database/database_helper.dart';
+import 'package:focus_leveling/models/database/database_helper.dart';
 
 class BossRepository {
   final DatabaseHelper _db = DatabaseHelper.instance;

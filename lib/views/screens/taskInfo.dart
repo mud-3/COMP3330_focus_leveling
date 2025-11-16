@@ -1,11 +1,10 @@
-// lib/screens/todo_detail_page.dart
 import 'dart:async';
 import 'package:flutter/material.dart';
-import '../model/todo.dart';
+import '/models/model/todo.dart';
 import '../constants/colors.dart';
 
 class ToDoDetailPage extends StatefulWidget {
-  final ToDo todo;
+  final Todo todo;
 
   const ToDoDetailPage({Key? key, required this.todo}) : super(key: key);
 

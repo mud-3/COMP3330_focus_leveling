@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:table_calendar/table_calendar.dart';
 import 'package:provider/provider.dart';
-import '../data/local/model/todo.dart';
-import '../viewmodel/task_viewmodel.dart';
+import '/models/model/todo.dart';
+import '/viewmodels/task_viewmodel.dart';
 
 class ProgressCalendarScreen extends StatefulWidget {
   const ProgressCalendarScreen({super.key});
@@ -14,7 +14,7 @@ class ProgressCalendarScreen extends StatefulWidget {
 class _ProgressCalendarScreenState extends State<ProgressCalendarScreen> {
   DateTime _focusedDay = DateTime.now();
   DateTime? _selectedDay;
-  CalendarFormat _calendarFormat = CalendarFormat.week; // 👈 Only week view
+  CalendarFormat _calendarFormat = CalendarFormat.week; // 👈 Only week views
 
   @override
   Widget build(BuildContext context) {
@@ -77,7 +77,7 @@ class _ProgressCalendarScreenState extends State<ProgressCalendarScreen> {
           const SizedBox(height: 16),
           Expanded(
             child: _selectedDay == null
-                ? const Center(child: Text('Select a day to view completed tasks'))
+                ? const Center(child: Text('Select a day to views completed tasks'))
                 : ListView(
               children: getTasksForDay(_selectedDay!).map((todo) {
                 return ListTile(
