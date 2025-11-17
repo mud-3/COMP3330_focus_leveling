@@ -1,5 +1,5 @@
-import 'package:focus_leveling/models/database/database_helper.dart';
-import '../model/study_session.dart';
+import 'package:focus_leveling/data/database/database_helper.dart';
+import '../models/study_session.dart';
 
 class SessionRepository {
   final DatabaseHelper _db = DatabaseHelper.instance;

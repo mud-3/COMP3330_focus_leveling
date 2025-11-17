@@ -1,5 +1,5 @@
-import 'package:focus_leveling/models/database/database_helper.dart';
-import '../model/achievement.dart';
+import 'package:focus_leveling/data/database/database_helper.dart';
+import '../models/achievement.dart';
 
 class AchievementRepository {
   final DatabaseHelper _dbHelper = DatabaseHelper.instance;

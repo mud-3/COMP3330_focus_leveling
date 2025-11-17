@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
-import 'taskInfo.dart';
+import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import '/models/model/todo.dart';
+import '/data/models/todo.dart';
 import '../constants/colors.dart';
 import '../widgets/todo_item.dart';
+import '../../viewmodels/task_viewmodel.dart';
 
 class Home extends StatefulWidget {
   const Home({Key? key}) : super(key: key);
@@ -31,7 +32,8 @@ class _HomeState extends State<Home> {
     super.initState();
     _loadXpData();
     _pages = <Widget>[
-      _buildHomePage(),
+      // Home page will be built in build() to get latest provider
+      Container(),
       const Center(child: Text('Business', style: TextStyle(fontSize: 30))),
       const Center(child: Text('School', style: TextStyle(fontSize: 30))),
       const Center(child: Text('Settings', style: TextStyle(fontSize: 30))),
@@ -104,126 +106,256 @@ class _HomeState extends State<Home> {
   }
 
   // -----------------------------------------------------------------
-  // Home Page UI
+  // Add Task Modal
   // -----------------------------------------------------------------
-  Widget _buildHomePage() {
-    final todosList = ToDo.todoList();
-    List<ToDo> _foundToDo = [];
-    final _todoController = TextEditingController();
-    _foundToDo = todosList;
-
-    void _handleViewItem(String id) {
-      final todo = todosList.firstWhere((e) => e.id == id);
-      Navigator.push(
-        context,
-        MaterialPageRoute(builder: (_) => ToDoDetailPage(todo: todo)),
-      );
-    }
-
-    void _deleteToDoItem(String id) {
-      setState(() {
-        todosList.removeWhere((item) => item.id == id);
-      });
-    }
-
-    void _addToDoItem(String text) {
-      setState(() {
-        todosList.add(ToDo(
-          id: DateTime.now().millisecondsSinceEpoch.toString(),
-          dateTime: DateTime.now(),
-          type: "work",
-          todoText: text,
-        ));
-      });
-      _todoController.clear();
-    }
-
-    void _runFilter(String keyword) {
-      List<ToDo> results = keyword.isEmpty
-          ? todosList
-          : todosList
-          .where((item) => item.todoText!
-          .toLowerCase()
-          .contains(keyword.toLowerCase()))
-          .toList();
-      setState(() => _foundToDo = results);
-    }
-
-    return Scaffold(
-      backgroundColor: tdBGColor,
-      appBar: _buildAppBar(),
-      body: Stack(
-        children: [
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 15),
-            child: Column(
-              children: [
-                // XP BAR FIRST
-                _buildXpBar(),
-                // SEARCH BAR UNDER XP BAR
-                _searchBox(_runFilter),
-                Expanded(
-                  child: ListView(
-                    children: [
-                      const Padding(
-                        padding: EdgeInsets.only(top: 20, bottom: 20),
-                        child: Text(
-                          'Upcoming Task',
-                          style: TextStyle(fontSize: 30, fontWeight: FontWeight.w500),
+  void _showAddTaskModal(BuildContext context, TodoListViewModel viewModel) {
+    final titleController = viewModel.titleController;
+    int difficulty = 2;
+    int estimatedTime = 2;
+    String? subject;
+    DateTime? deadline;
+    final List<String> subjects = [
+      'Computer Science', 'Maths', 'English', 'History', 'Physics', 'Chemistry', 'Biology', 'Other'
+    ];
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (context) {
+        return StatefulBuilder(
+          builder: (context, setModalState) {
+            return Padding(
+              padding: EdgeInsets.only(
+                bottom: MediaQuery.of(context).viewInsets.bottom,
+                left: 20, right: 20, top: 20),
+              child: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Center(
+                      child: Container(
+                        width: 40, height: 4,
+                        margin: const EdgeInsets.only(bottom: 16),
+                        decoration: BoxDecoration(
+                          color: Colors.grey[300],
+                          borderRadius: BorderRadius.circular(2),
                         ),
                       ),
-                      for (ToDo todo in _foundToDo.reversed)
-                        ToDoItem(
-                          todo: todo,
-                          onEditItem: null,
-                          onViewItem: null,
-                          onToDoChanged: (_) => _handleViewItem(todo.id!),
-                          onDeleteItem: (_) => _deleteToDoItem(todo.id!),
+                    ),
+                    const Text('Add New Task', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
+                    const SizedBox(height: 16),
+                    TextField(
+                      controller: titleController,
+                      decoration: const InputDecoration(
+                        labelText: 'Title',
+                        border: OutlineInputBorder(),
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    // Difficulty Slider
+                    const Text('Difficulty'),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        const Text('Easy'),
+                        const Text('Normal'),
+                        const Text('Hard'),
+                      ],
+                    ),
+                    Slider(
+                      value: difficulty.toDouble(),
+                      min: 1,
+                      max: 3,
+                      divisions: 2,
+                      label: difficulty == 1 ? 'Easy' : (difficulty == 2 ? 'Normal' : 'Hard'),
+                      onChanged: (val) {
+                        setModalState(() => difficulty = val.round());
+                      },
+                    ),
+                    const SizedBox(height: 16),
+                    // Estimated Time Slider
+                    const Text('Estimated Time'),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        const Text('Short'),
+                        const Text('Normal'),
+                        const Text('Long'),
+                      ],
+                    ),
+                    Slider(
+                      value: estimatedTime.toDouble(),
+                      min: 1,
+                      max: 3,
+                      divisions: 2,
+                      label: estimatedTime == 1 ? 'Short' : (estimatedTime == 2 ? 'Normal' : 'Long'),
+                      onChanged: (val) {
+                        setModalState(() => estimatedTime = val.round());
+                      },
+                    ),
+                    const SizedBox(height: 16),
+                    // Subject
+                    const Text('Subject'),
+                    Wrap(
+                      spacing: 8,
+                      children: subjects.map((s) => ChoiceChip(
+                        label: Text(s),
+                        selected: subject == s,
+                        onSelected: (selected) {
+                          setModalState(() => subject = s);
+                        },
+                      )).toList(),
+                    ),
+                    const SizedBox(height: 16),
+                    // Deadline
+                    Row(
+                      children: [
+                        const Text('Deadline: '),
+                        Text(deadline != null
+                          ? '${deadline!.year}-${deadline!.month.toString().padLeft(2, '0')}-${deadline!.day.toString().padLeft(2, '0')}'
+                          : 'None'),
+                        const SizedBox(width: 8),
+                        ElevatedButton(
+                          onPressed: () async {
+                            final picked = await showDatePicker(
+                              context: context,
+                              initialDate: deadline ?? DateTime.now(),
+                              firstDate: DateTime.now(),
+                              lastDate: DateTime(2100),
+                            );
+                            if (picked != null) setModalState(() => deadline = picked);
+                          },
+                          child: const Text('Pick'),
                         ),
-                    ],
-                  ),
-                )
-              ],
-            ),
-          ),
-          // Add button
-          Align(
-            alignment: Alignment.bottomCenter,
-            child: Row(children: [
-              Expanded(
-                child: Container(
-                  margin: const EdgeInsets.only(bottom: 20, right: 20, left: 20),
-                  padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 5),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    boxShadow: const [
-                      BoxShadow(color: Colors.grey, blurRadius: 10, spreadRadius: 0)
-                    ],
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: TextField(
-                    controller: _todoController,
-                    decoration: const InputDecoration(
-                        hintText: 'Add a new todo item', border: InputBorder.none),
-                  ),
+                      ],
+                    ),
+                    const SizedBox(height: 24),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: ElevatedButton(
+                            onPressed: () async {
+                              await viewModel.addTodoWithDetails(
+                                title: titleController.text,
+                                difficulty: difficulty,
+                                estimatedTime: estimatedTime,
+                                subject: subject,
+                                deadline: deadline,
+                              );
+                              Navigator.pop(context);
+                            },
+                            child: const Text('Add Task'),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 12),
+                  ],
                 ),
               ),
+            );
+          },
+        );
+      },
+    );
+  }
+
+  // -----------------------------------------------------------------
+  // Home Page UI (now uses Provider)
+  // -----------------------------------------------------------------
+  Widget _buildHomePage(BuildContext context) {
+    return Consumer<TodoListViewModel>(
+      builder: (context, viewModel, child) {
+        final todos = viewModel.todos;
+        final todoController = viewModel.titleController;
+        // Search filter state
+        List<Todo> filteredTodos = todos;
+        // For search
+        void _runFilter(String keyword) {
+          if (keyword.isEmpty) {
+            filteredTodos = todos;
+          } else {
+            filteredTodos = todos.where((item) => item.title.toLowerCase().contains(keyword.toLowerCase())).toList();
+          }
+          setState(() {});
+        }
+        return Scaffold(
+          backgroundColor: tdBGColor,
+          appBar: _buildAppBar(),
+          body: Stack(
+            children: [
               Container(
-                margin: const EdgeInsets.only(bottom: 20, right: 20),
-                child: ElevatedButton(
-                  onPressed: () => _addToDoItem(_todoController.text),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: tdBlue,
-                    minimumSize: const Size(60, 60),
-                    elevation: 10,
-                  ),
-                  child: const Text('+', style: TextStyle(fontSize: 40)),
+                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 15),
+                child: Column(
+                  children: [
+                    // XP BAR FIRST
+                    _buildXpBar(),
+                    // SEARCH BAR UNDER XP BAR
+                    _searchBox(_runFilter),
+                    Expanded(
+                      child: ListView(
+                        children: [
+                          const Padding(
+                            padding: EdgeInsets.only(top: 20, bottom: 20),
+                            child: Text(
+                              'Upcoming Quests',
+                              style: TextStyle(fontSize: 30, fontWeight: FontWeight.w500),
+                            ),
+                          ),
+                          for (final todo in filteredTodos.reversed)
+                            ToDoItem(
+                              todo: todo,
+                              onEditItem: (_) {},
+                              onViewItem: (_) {},
+                              onToDoChanged: (_) async {
+                                await viewModel.completeTodo(todo);
+                              },
+                              onDeleteItem: (_) async {
+                                await viewModel.deleteTodo(todo.id!);
+                              },
+                            ),
+                        ],
+                      ),
+                    )
+                  ],
                 ),
               ),
-            ]),
+              // Add button
+              Align(
+                alignment: Alignment.bottomCenter,
+                child: Row(children: [
+                  Expanded(
+                    child: Container(
+                      margin: const EdgeInsets.only(bottom: 20, right: 20, left: 20),
+                      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 5),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        boxShadow: const [
+                          BoxShadow(color: Colors.grey, blurRadius: 10, spreadRadius: 0)
+                        ],
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: GestureDetector(
+                        onTap: () => _showAddTaskModal(context, viewModel),
+                        child: AbsorbPointer(
+                          child: TextField(
+                            controller: todoController,
+                            decoration: const InputDecoration(
+                                hintText: 'Add your new quest', border: InputBorder.none),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ]),
+              ),
+            ],
           ),
-        ],
-      ),
+        );
+      },
     );
   }
 
@@ -240,7 +372,7 @@ class _HomeState extends State<Home> {
         color: Colors.white,
         borderRadius: BorderRadius.circular(12),
         boxShadow: [
-          BoxShadow(color: Colors.grey.withOpacity(0.2), blurRadius: 8, offset: const Offset(0, 2)),
+          BoxShadow(color: Colors.grey.withValues(alpha: 0.2), blurRadius: 8, offset: const Offset(0, 2)),
         ],
       ),
       child: Row(
@@ -324,7 +456,7 @@ class _HomeState extends State<Home> {
                     style: TextStyle(fontWeight: FontWeight.bold),
                   ),
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: tdBlue.withOpacity(0.15),
+                    backgroundColor: tdBlue.withValues(alpha: 0.15),
                     foregroundColor: tdBlue,
                     elevation: 0,
                     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
@@ -356,7 +488,9 @@ class _HomeState extends State<Home> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: _pages[_selectedIndex],
+      body: _selectedIndex == 0
+          ? _buildHomePage(context)
+          : _pages[_selectedIndex],
       bottomNavigationBar: BottomNavigationBar(
         type: BottomNavigationBarType.fixed,
         items: const <BottomNavigationBarItem>[
@@ -372,3 +506,4 @@ class _HomeState extends State<Home> {
     );
   }
 }
+

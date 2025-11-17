@@ -2,7 +2,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '/viewmodels/task_viewmodel.dart';
-import '/models/model/todo.dart';
+import '/data/models/todo.dart';
 
 class WorkSessionScreen extends StatefulWidget {
   const WorkSessionScreen({super.key});

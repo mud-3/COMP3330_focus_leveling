@@ -1,5 +1,5 @@
 import 'package:test/test.dart';
-import 'package:focus_leveling/data/local/repository/user_repository.dart';
+import 'package:focus_leveling/data/repository/user_repository.dart';
 import 'test_helper.dart';
 
 void main() {

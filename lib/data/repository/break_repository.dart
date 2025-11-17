@@ -1,4 +1,4 @@
-import 'package:focus_leveling/models/repository/user_repository.dart';
+import 'package:focus_leveling/data/repository/user_repository.dart';
 
 class BreakRepository {
   final UserRepository _userRepo = UserRepository();

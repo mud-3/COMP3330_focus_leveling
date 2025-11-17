@@ -1,6 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
-import '/models/model/todo.dart';
+import '/data/models/todo.dart';
 import '../constants/colors.dart';
 
 class ToDoDetailPage extends StatefulWidget {
@@ -58,8 +58,8 @@ class _ToDoDetailPageState extends State<ToDoDetailPage> {
         '${secs.toString().padLeft(2, '0')}';
   }
 
-  IconData _getTaskTypeIcon(String? type) {
-    switch (type?.toLowerCase()) {
+  IconData _getTaskTypeIcon(String? subject) {
+    switch (subject?.toLowerCase()) {
       case 'work':
         return Icons.work;
       case 'personal':
@@ -77,8 +77,8 @@ class _ToDoDetailPageState extends State<ToDoDetailPage> {
     }
   }
 
-  Color _getTaskTypeColor(String? type) {
-    switch (type?.toLowerCase()) {
+  Color _getTaskTypeColor(String? subject) {
+    switch (subject?.toLowerCase()) {
       case 'work':
         return Colors.blue;
       case 'personal':
@@ -98,8 +98,7 @@ class _ToDoDetailPageState extends State<ToDoDetailPage> {
 
   @override
   Widget build(BuildContext context) {
-    final color = _getTaskTypeColor(widget.todo.type);
-
+    final color = _getTaskTypeColor(widget.todo.subject);
     return Scaffold(
       backgroundColor: tdBGColor,
       appBar: AppBar(
@@ -109,7 +108,7 @@ class _ToDoDetailPageState extends State<ToDoDetailPage> {
           icon: const Icon(Icons.arrow_back, color: tdBlack),
           onPressed: () => Navigator.pop(context),
         ),
-        title: Text(
+        title: const Text(
           'Task Details',
           style: TextStyle(color: tdBlack, fontWeight: FontWeight.w600),
         ),
@@ -126,7 +125,7 @@ class _ToDoDetailPageState extends State<ToDoDetailPage> {
                 borderRadius: BorderRadius.circular(20),
                 boxShadow: [
                   BoxShadow(
-                    color: Colors.grey.withOpacity(0.1),
+                    color: Colors.grey.withValues(alpha: 0.1),
                     spreadRadius: 2,
                     blurRadius: 10,
                     offset: const Offset(0, 4),
@@ -142,18 +141,18 @@ class _ToDoDetailPageState extends State<ToDoDetailPage> {
                       Container(
                         padding: const EdgeInsets.all(10),
                         decoration: BoxDecoration(
-                          color: color.withOpacity(0.1),
+                          color: color.withValues(alpha: 0.1),
                           borderRadius: BorderRadius.circular(12),
                         ),
                         child: Icon(
-                          _getTaskTypeIcon(widget.todo.type),
+                          _getTaskTypeIcon(widget.todo.subject),
                           color: color,
                           size: 28,
                         ),
                       ),
                       const SizedBox(width: 12),
                       Text(
-                        widget.todo.type?.toUpperCase() ?? 'TASK',
+                        widget.todo.subject?.toUpperCase() ?? 'TASK',
                         style: TextStyle(
                           color: color,
                           fontWeight: FontWeight.bold,
@@ -163,10 +162,9 @@ class _ToDoDetailPageState extends State<ToDoDetailPage> {
                     ],
                   ),
                   const SizedBox(height: 24),
-
                   // Title
                   Text(
-                    widget.todo.todoText ?? 'No Title',
+                    widget.todo.title,
                     style: const TextStyle(
                       fontSize: 22,
                       fontWeight: FontWeight.bold,
@@ -174,10 +172,11 @@ class _ToDoDetailPageState extends State<ToDoDetailPage> {
                     ),
                   ),
                   const SizedBox(height: 16),
-
-                  // Description
+                  // Deadline
                   Text(
-                    widget.todo.dateTime.toString() ?? 'No description available.',
+                    widget.todo.deadline != null
+                        ? 'Due: ' + widget.todo.deadline!.toLocal().toString().split(' ')[0]
+                        : 'No deadline',
                     style: TextStyle(
                       fontSize: 16,
                       color: Colors.grey[700],
@@ -192,7 +191,7 @@ class _ToDoDetailPageState extends State<ToDoDetailPage> {
                       padding: const EdgeInsets.symmetric(
                           horizontal: 32, vertical: 16),
                       decoration: BoxDecoration(
-                        color: color.withOpacity(0.1),
+                        color: color.withValues(alpha: 0.1),
                         borderRadius: BorderRadius.circular(16),
                       ),
                       child: Text(

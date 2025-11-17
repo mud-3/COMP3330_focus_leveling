@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:focus_leveling/models/model/todo.dart';
-import 'package:focus_leveling/models/repository/task_repository.dart';
+import 'package:focus_leveling/data/models/todo.dart';
+import 'package:focus_leveling/data/repository/task_repository.dart';
 import 'package:focus_leveling/viewmodels/user_viewmodel.dart';
 
 /// ViewModel class for managing the state and logic of the Todo list.
@@ -77,6 +77,33 @@ class TodoListViewModel extends ChangeNotifier {
     deadlineController.clear();
     priority = 1;
     difficulty = 3;
+    await loadTodos();
+  }
+
+  /// Adds a new Todo item with all details from the modal sheet.
+  Future<void> addTodoWithDetails({
+    required String title,
+    int? difficulty,
+    int? estimatedTime,
+    String? subject,
+    DateTime? deadline,
+  }) async {
+    if (title.isEmpty) return;
+    final todo = Todo(
+      title: title,
+      subject: subject,
+      priority: 1, // You can add a priority selector if needed
+      difficulty: difficulty ?? 2,
+      estimatedTime: estimatedTime ?? 30,
+      deadline: deadline,
+    );
+    await _taskRepository.addTask(todo);
+    titleController.clear();
+    timeController.clear();
+    subjectController.clear();
+    deadlineController.clear();
+    priority = 1;
+    this.difficulty = 3;
     await loadTodos();
   }
 

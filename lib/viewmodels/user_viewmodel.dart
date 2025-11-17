@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:focus_leveling/models/model/user_profile.dart';
-import 'package:focus_leveling/models/repository/user_repository.dart';
+import 'package:focus_leveling/data/models/user_profile.dart';
+import 'package:focus_leveling/data/repository/user_repository.dart';
 
 class UserViewModel extends ChangeNotifier {
   final UserRepository _userRepository = UserRepository();

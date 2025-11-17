@@ -1,14 +1,13 @@
 import 'package:flutter/material.dart';
-
-import '/models/model/todo.dart';
+import '/data/models/todo.dart';
 import '../constants/colors.dart';
 
 class ToDoItem extends StatelessWidget {
   final Todo todo;
-  final onToDoChanged;
-  final onDeleteItem;
-  final onEditItem;
-  final onViewItem;
+  final void Function(int?) onToDoChanged;
+  final void Function(int?) onDeleteItem;
+  final void Function(int?) onEditItem;
+  final void Function(int?) onViewItem;
 
   const ToDoItem({
     Key? key,
@@ -19,10 +18,101 @@ class ToDoItem extends StatelessWidget {
     required this.onViewItem,
   }) : super(key: key);
 
+  // Function to get icon based on subject
+  IconData _getTaskTypeIcon(String? subject) {
+    switch (subject?.toLowerCase()) {
+      case 'work':
+        return Icons.work;
+      case 'personal':
+        return Icons.person;
+      case 'shopping':
+        return Icons.shopping_cart;
+      case 'health':
+        return Icons.health_and_safety;
+      case 'study':
+        return Icons.school;
+      case 'travel':
+        return Icons.flight;
+      default:
+        return Icons.task_alt;
+    }
+  }
+
+  Color _getTaskTypeColor(String? subject) {
+    switch (subject?.toLowerCase()) {
+      case 'work':
+        return Colors.blue;
+      case 'personal':
+        return Colors.green;
+      case 'shopping':
+        return Colors.orange;
+      case 'health':
+        return Colors.red;
+      case 'study':
+        return Colors.purple;
+      case 'travel':
+        return Colors.teal;
+      default:
+        return tdBlue;
+    }
+  }
+
+  void _showMoreOptions(BuildContext context) {
+    showModalBottomSheet(
+      context: context,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (BuildContext context) {
+        return Container(
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 40,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: Colors.grey[300],
+                  borderRadius: BorderRadius.circular(2),
+                ),
+              ),
+              const SizedBox(height: 20),
+              ListTile(
+                leading: const Icon(Icons.visibility, color: tdBlue),
+                title: const Text('View'),
+                onTap: () {
+                  Navigator.pop(context);
+                  onViewItem(todo.id);
+                },
+              ),
+              ListTile(
+                leading: const Icon(Icons.edit, color: Colors.orange),
+                title: const Text('Edit'),
+                onTap: () {
+                  Navigator.pop(context);
+                  onEditItem(todo.id);
+                },
+              ),
+              ListTile(
+                leading: const Icon(Icons.delete, color: tdRed),
+                title: const Text('Delete'),
+                onTap: () {
+                  Navigator.pop(context);
+                  onDeleteItem(todo.id);
+                },
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Container(
-      margin: EdgeInsets.only(bottom: 20),
+      margin: const EdgeInsets.only(bottom: 20),
       child: ListTile(
         onTap: () {
           onToDoChanged(todo.id);
@@ -30,17 +120,17 @@ class ToDoItem extends StatelessWidget {
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(20),
         ),
-        contentPadding: EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
         tileColor: Colors.white,
         leading: Container(
-          padding: EdgeInsets.all(8),
+          padding: const EdgeInsets.all(8),
           decoration: BoxDecoration(
-            color: tdBlue.withAlpha(25), // Use a fixed color for now
+            color: _getTaskTypeColor(todo.subject).withValues(alpha: (0.1)),
             borderRadius: BorderRadius.circular(10),
           ),
           child: Icon(
-            Icons.task_alt,
-            color: tdBlue,
+            _getTaskTypeIcon(todo.subject),
+            color: _getTaskTypeColor(todo.subject),
             size: 24,
           ),
         ),
@@ -56,11 +146,63 @@ class ToDoItem extends StatelessWidget {
                 decoration: todo.completed ? TextDecoration.lineThrough : null,
               ),
             ),
-            SizedBox(height: 4),
+            const SizedBox(height: 8),
+            // Display difficulty, estimated time, and subject
+            Row(
+              children: [
+                // Difficulty (lightning bolts)
+                Row(
+                  children: List.generate(
+                    todo.difficulty,
+                    (index) => const Icon(
+                      Icons.flash_on,
+                      color: Colors.amber,
+                      size: 16,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                // Estimated time (clocks)
+                Row(
+                  children: [
+                    ...List.generate(
+                      todo.estimatedTime,
+                      (index) => const Icon(
+                        Icons.access_time,
+                        color: tdBlue,
+                        size: 16,
+                      ),
+                    ),
+                    const SizedBox(width: 4),
+                  ],
+                ),
+                const SizedBox(width: 12),
+                // Subject
+                if (todo.subject != null)
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                    decoration: BoxDecoration(
+                      color: _getTaskTypeColor(todo.subject).withValues(alpha: 0.15),
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Text(
+                      todo.subject!,
+                      style: TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w500,
+                        color: _getTaskTypeColor(todo.subject),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 4),
             Text(
-              todo.completedDate?.toString() ?? '',
+              todo.deadline != null
+                  ? 'Due: ' + todo.deadline!.toLocal().toString().split(' ')[0]
+                  : 'No deadline',
               style: TextStyle(
-                fontSize: 14,
+                fontSize: 12,
                 color: Colors.grey[600],
                 decoration: todo.completed ? TextDecoration.lineThrough : null,
               ),
@@ -70,63 +212,13 @@ class ToDoItem extends StatelessWidget {
           ],
         ),
         trailing: Container(
-          padding: EdgeInsets.all(8),
+          padding: const EdgeInsets.all(8),
           decoration: BoxDecoration(
             color: Colors.grey[100],
             borderRadius: BorderRadius.circular(8),
           ),
           child: InkWell(
-            onTap: () {
-              showModalBottomSheet(
-                context: context,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-                ),
-                builder: (BuildContext context) {
-                  return Container(
-                    padding: EdgeInsets.all(20),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Container(
-                          width: 40,
-                          height: 4,
-                          decoration: BoxDecoration(
-                            color: Colors.grey[300],
-                            borderRadius: BorderRadius.circular(2),
-                          ),
-                        ),
-                        SizedBox(height: 20),
-                        ListTile(
-                          leading: Icon(Icons.visibility, color: tdBlue),
-                          title: Text('View'),
-                          onTap: () {
-                            Navigator.pop(context);
-                            onViewItem(todo.id);
-                          },
-                        ),
-                        ListTile(
-                          leading: Icon(Icons.edit, color: Colors.orange),
-                          title: Text('Edit'),
-                          onTap: () {
-                            Navigator.pop(context);
-                            onEditItem(todo.id);
-                          },
-                        ),
-                        ListTile(
-                          leading: Icon(Icons.delete, color: tdRed),
-                          title: Text('Delete'),
-                          onTap: () {
-                            Navigator.pop(context);
-                            onDeleteItem(todo.id);
-                          },
-                        ),
-                      ],
-                    ),
-                  );
-                },
-              );
-            },
+            onTap: () => _showMoreOptions(context),
             child: Icon(
               Icons.more_horiz,
               color: Colors.grey[600],

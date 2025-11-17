@@ -1,5 +1,5 @@
-import 'package:focus_leveling/models/database/database_helper.dart';
-import '../model/todo.dart';
+import 'package:focus_leveling/data/database/database_helper.dart';
+import '../models/todo.dart';
 
 class TaskRepository {
   final DatabaseHelper _db = DatabaseHelper.instance;

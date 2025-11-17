@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:table_calendar/table_calendar.dart';
 import 'package:provider/provider.dart';
-import '/models/model/todo.dart';
+import '/data/models/todo.dart';
 import '/viewmodels/task_viewmodel.dart';
 
 class ProgressCalendarScreen extends StatefulWidget {

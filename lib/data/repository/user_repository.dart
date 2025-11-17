@@ -1,6 +1,6 @@
-import 'package:focus_leveling/models/database/database_helper.dart';
+import 'package:focus_leveling/data/database/database_helper.dart';
 import 'package:sqflite/sqflite.dart';
-import '../model/user_profile.dart';
+import '../models/user_profile.dart';
 import 'achievement_repository.dart';
 import 'analytics_repository.dart';
 import 'break_repository.dart';
