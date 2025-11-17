@@ -10,27 +10,29 @@ class ToDoItem extends StatelessWidget {
   final void Function(int?) onViewItem;
 
   const ToDoItem({
-    Key? key,
+    super.key,
     required this.todo,
     required this.onToDoChanged,
     required this.onDeleteItem,
     required this.onEditItem,
     required this.onViewItem,
-  }) : super(key: key);
+  });
 
   // Function to get icon based on subject
   IconData _getTaskTypeIcon(String? subject) {
     switch (subject?.toLowerCase()) {
+      case 'study':
+        return Icons.school;
       case 'work':
         return Icons.work;
       case 'personal':
         return Icons.person;
-      case 'shopping':
-        return Icons.shopping_cart;
+      case 'sports':
+        return Icons.sports_soccer;
       case 'health':
         return Icons.health_and_safety;
-      case 'study':
-        return Icons.school;
+      case 'relaxation':
+        return Icons.sports_esports;
       case 'travel':
         return Icons.flight;
       default:
@@ -44,7 +46,7 @@ class ToDoItem extends StatelessWidget {
         return Colors.blue;
       case 'personal':
         return Colors.green;
-      case 'shopping':
+      case 'sports':
         return Colors.orange;
       case 'health':
         return Colors.red;
@@ -52,6 +54,8 @@ class ToDoItem extends StatelessWidget {
         return Colors.purple;
       case 'travel':
         return Colors.teal;
+      case 'relaxation':
+        return Colors.indigo;
       default:
         return tdBlue;
     }
@@ -199,7 +203,7 @@ class ToDoItem extends StatelessWidget {
             const SizedBox(height: 4),
             Text(
               todo.deadline != null
-                  ? 'Due: ' + todo.deadline!.toLocal().toString().split(' ')[0]
+                  ? 'Due: ${todo.deadline!.toLocal().toString().split(' ')[0]}'
                   : 'No deadline',
               style: TextStyle(
                 fontSize: 12,

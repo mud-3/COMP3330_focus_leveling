@@ -115,7 +115,7 @@ class _HomeState extends State<Home> {
     String? subject;
     DateTime? deadline;
     final List<String> subjects = [
-      'Computer Science', 'Maths', 'English', 'History', 'Physics', 'Chemistry', 'Biology', 'Other'
+      'Work', 'Personal', 'Sports', 'Health', 'Study', 'Travel', 'relaxation', 'Other'
     ];
     showModalBottomSheet(
       context: context,
