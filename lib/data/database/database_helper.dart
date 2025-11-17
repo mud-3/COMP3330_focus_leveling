@@ -20,7 +20,7 @@ class DatabaseHelper {
 
     return await openDatabase(
       path,
-      version: 2, // Increased from 1
+      version: 2, // Using sessions table for tracking times
       onCreate: _createDB,
       onUpgrade: _onUpgrade,
     );
@@ -38,7 +38,8 @@ class DatabaseHelper {
       estimated_time INTEGER NOT NULL,
       deadline INTEGER,
       completed INTEGER NOT NULL DEFAULT 0,
-      completed_date TEXT
+      completed_date TEXT,
+      start_time TEXT
     )
     ''');
 
@@ -208,6 +209,16 @@ class DatabaseHelper {
       final batch = db.batch();
       // ... insert achievements
       await batch.commit();
+    }
+
+    if (oldVersion < 3) {
+      // Add start_time column to todos table
+      await db.execute('ALTER TABLE todos ADD COLUMN start_time TEXT');
+    }
+
+    if (oldVersion < 3) {
+      // Add start_time column to todos table
+      await db.execute('ALTER TABLE todos ADD COLUMN start_time TEXT');
     }
   }
 

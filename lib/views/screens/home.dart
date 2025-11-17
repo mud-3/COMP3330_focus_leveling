@@ -128,8 +128,8 @@ class _HomeState extends State<Home> {
           builder: (context, setModalState) {
             return Padding(
               padding: EdgeInsets.only(
-                bottom: MediaQuery.of(context).viewInsets.bottom,
-                left: 20, right: 20, top: 20),
+                  bottom: MediaQuery.of(context).viewInsets.bottom,
+                  left: 20, right: 20, top: 20),
               child: SingleChildScrollView(
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
@@ -215,8 +215,8 @@ class _HomeState extends State<Home> {
                       children: [
                         const Text('Deadline: '),
                         Text(deadline != null
-                          ? '${deadline!.year}-${deadline!.month.toString().padLeft(2, '0')}-${deadline!.day.toString().padLeft(2, '0')}'
-                          : 'None'),
+                            ? '${deadline!.year}-${deadline!.month.toString().padLeft(2, '0')}-${deadline!.day.toString().padLeft(2, '0')}'
+                            : 'None'),
                         const SizedBox(width: 8),
                         ElevatedButton(
                           onPressed: () async {
