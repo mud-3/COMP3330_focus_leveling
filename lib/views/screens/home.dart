@@ -6,6 +6,7 @@ import '../constants/colors.dart';
 import '../widgets/todo_item.dart';
 import '../../viewmodels/task_viewmodel.dart';
 import 'work_session_screen.dart';
+import 'calendar_screen.dart';
 
 
 class Home extends StatefulWidget {
@@ -33,13 +34,6 @@ class _HomeState extends State<Home> {
   void initState() {
     super.initState();
     _loadXpData();
-    _pages = <Widget>[
-      // Home page will be built in build() to get latest provider
-      Container(),
-      const Center(child: Text('Business', style: TextStyle(fontSize: 30))),
-      const Center(child: Text('School', style: TextStyle(fontSize: 30))),
-      const Center(child: Text('Settings', style: TextStyle(fontSize: 30))),
-    ];
   }
 
   Future<void> _loadXpData() async {
@@ -535,15 +529,21 @@ class _HomeState extends State<Home> {
   // -----------------------------------------------------------------
   @override
   Widget build(BuildContext context) {
+    // Build pages dynamically
+    final pages = <Widget>[
+      _buildHomePage(context),
+      const CalendarScreen(),
+      const Center(child: Text('School', style: TextStyle(fontSize: 30))),
+      const Center(child: Text('Settings', style: TextStyle(fontSize: 30))),
+    ];
+
     return Scaffold(
-      body: _selectedIndex == 0
-          ? _buildHomePage(context)
-          : _pages[_selectedIndex],
+      body: pages[_selectedIndex],
       bottomNavigationBar: BottomNavigationBar(
         type: BottomNavigationBarType.fixed,
         items: const <BottomNavigationBarItem>[
           BottomNavigationBarItem(icon: Icon(Icons.home), label: 'Home'),
-          BottomNavigationBarItem(icon: Icon(Icons.business), label: 'Business'),
+          BottomNavigationBarItem(icon: Icon(Icons.calendar_today), label: 'Calendar'),
           BottomNavigationBarItem(icon: Icon(Icons.school), label: 'School'),
           BottomNavigationBarItem(icon: Icon(Icons.settings), label: 'Settings'),
         ],
@@ -554,4 +554,3 @@ class _HomeState extends State<Home> {
     );
   }
 }
-
