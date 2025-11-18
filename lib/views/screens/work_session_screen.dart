@@ -1,158 +1,379 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import '/viewmodels/task_viewmodel.dart';
-import '/data/models/todo.dart';
+import 'package:focus_leveling/data/models/todo.dart';
+import 'package:focus_leveling/viewmodels/session_viewmodel.dart';
+import 'package:focus_leveling/viewmodels/task_viewmodel.dart';
+import 'package:focus_leveling/data/repository/task_repository.dart';
+
+enum EnergyLevel { low, medium, high }
 
 class WorkSessionScreen extends StatefulWidget {
-  const WorkSessionScreen({super.key});
+  const WorkSessionScreen({Key? key}) : super(key: key);
 
   @override
   State<WorkSessionScreen> createState() => _WorkSessionScreenState();
 }
 
 class _WorkSessionScreenState extends State<WorkSessionScreen> {
-  int? availableMinutes;
-  Todo? selectedTask;
-  int secondsLeft = 0;
-  Timer? timer;
-  bool isWorking = false;
+  EnergyLevel? _selectedEnergy;
+  List<Todo> _sortedTasks = [];
+  Todo? _selectedTask;
+  Timer? _timer;
+  final TaskRepository _taskRepository = TaskRepository();
 
-  final TextEditingController _timeInput = TextEditingController();
-
-  void _selectTask(TodoListViewModel vm) {
-    if (availableMinutes == null) return;
-
-    final candidates = vm.todos
-        .where((t) => !t.completed && t.estimatedTime <= availableMinutes!)
-        .toList();
-
-    if (candidates.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('No suitable task found!')),
-      );
-      return;
-    }
-
-    candidates.sort((a, b) => b.priority.compareTo(a.priority));
-    candidates.sort((b, a) => b.estimatedTime.compareTo(a.estimatedTime));
-    setState(() {
-      selectedTask = candidates.first;
-      secondsLeft = selectedTask!.estimatedTime * 60;
-    });
-  }
-
-  void _startTimer(TodoListViewModel vm) {
-    if (selectedTask == null) return;
-
-    setState(() => isWorking = true);
-
-    timer = Timer.periodic(const Duration(seconds: 1), (t) {
-      if (secondsLeft > 0) {
-        setState(() => secondsLeft--);
-      } else {
-        t.cancel();
-        setState(() => isWorking = false);
-        vm.completeTodo(selectedTask!);
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('✅ Completed "${selectedTask!.title}"')),
-        );
-      }
-    });
+  @override
+  void initState() {
+    super.initState();
+    _loadTasks();
   }
 
   @override
   void dispose() {
-    timer?.cancel();
-    _timeInput.dispose();
+    _timer?.cancel();
     super.dispose();
+  }
+
+  Future<void> _loadTasks() async {
+    final tasks = await _taskRepository.getPrioritizedTasks();
+    setState(() {
+      _sortedTasks = tasks.where((t) => !t.completed).toList();
+    });
+  }
+
+  List<Todo> _getFilteredTasks() {
+    if (_selectedEnergy == null) return [];
+
+    final tasks = List<Todo>.from(_sortedTasks);
+
+    if (_selectedEnergy == EnergyLevel.low) {
+      // Low energy: easiest and least time consuming
+      tasks.sort((a, b) {
+        final scoreA = a.difficulty + (a.estimatedTime / 60);
+        final scoreB = b.difficulty + (b.estimatedTime / 60);
+        return scoreA.compareTo(scoreB);
+      });
+    } else if (_selectedEnergy == EnergyLevel.high) {
+      // High energy: most difficult but least time consuming
+      tasks.sort((a, b) {
+        final timeCompare = a.estimatedTime.compareTo(b.estimatedTime);
+        if (timeCompare != 0) return timeCompare;
+        return b.difficulty.compareTo(a.difficulty);
+      });
+    } else {
+      // Medium energy: balanced
+      tasks.sort((a, b) => a.estimatedTime.compareTo(b.estimatedTime));
+    }
+
+    return tasks;
+  }
+
+  void _startTimer(SessionViewModel sessionVM) {
+    _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
+      sessionVM.updateElapsedTime();
+    });
+  }
+
+  void _stopTimer() {
+    _timer?.cancel();
+  }
+
+  Future<void> _startWorkSession(Todo task, SessionViewModel sessionVM) async {
+    await sessionVM.startSession(
+      todoId: task.id!,
+      subject: task.subject ?? 'General',
+    );
+    setState(() {
+      _selectedTask = task;
+    });
+    _startTimer(sessionVM);
+  }
+
+  Future<void> _stopWorkSession(SessionViewModel sessionVM, TodoListViewModel taskVM) async {
+    _stopTimer();
+
+    if (_selectedTask == null) return;
+
+    await sessionVM.stopSession(_selectedTask!.difficulty);
+
+    if (!mounted) return;
+
+    // Ask if task is completed
+    final isCompleted = await showDialog<bool>(
+      context: context,
+      barrierDismissible: false,
+      builder: (context) => AlertDialog(
+        title: const Text('Task Completed?'),
+        content: const Text('Have you completed this task?'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Not Yet'),
+          ),
+          ElevatedButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Yes, Completed!'),
+          ),
+        ],
+      ),
+    );
+
+    if (isCompleted == true) {
+      // Mark task as completed
+      await taskVM.completeTodo(_selectedTask!);
+      if (!mounted) return;
+      Navigator.pop(context);
+    } else {
+      // Update task with new estimates
+      if (!mounted) return;
+      _showUpdateTaskDialog(taskVM);
+    }
+  }
+
+  void _showUpdateTaskDialog(TodoListViewModel taskVM) {
+    final difficultyController = TextEditingController(
+      text: _selectedTask!.difficulty.toString(),
+    );
+    final timeController = TextEditingController(
+      text: _selectedTask!.estimatedTime.toString(),
+    );
+
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (context) => AlertDialog(
+        title: const Text('Update Task'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            TextField(
+              controller: difficultyController,
+              decoration: const InputDecoration(
+                labelText: 'New Difficulty (1-5)',
+              ),
+              keyboardType: TextInputType.number,
+            ),
+            const SizedBox(height: 16),
+            TextField(
+              controller: timeController,
+              decoration: const InputDecoration(
+                labelText: 'Estimated Time Left (minutes)',
+              ),
+              keyboardType: TextInputType.number,
+            ),
+          ],
+        ),
+        actions: [
+          ElevatedButton(
+            onPressed: () async {
+              final newDiff = int.tryParse(difficultyController.text) ?? _selectedTask!.difficulty;
+              final newTime = int.tryParse(timeController.text) ?? _selectedTask!.estimatedTime;
+
+              // Update task using repository method
+              await _taskRepository.updateTask(
+                _selectedTask!.id!,
+                difficulty: newDiff,
+                estimatedTime: newTime,
+              );
+
+              await taskVM.loadTodos();
+              if (!mounted) return;
+              Navigator.pop(context);
+              Navigator.pop(context);
+            },
+            child: const Text('Update & Return'),
+          ),
+
+        ],
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
-    return ChangeNotifierProvider(
-      create: (_) => TodoListViewModel(),
-      child: Consumer<TodoListViewModel>(
-        builder: (context, vm, _) => Scaffold(
-          appBar: AppBar(title: const Text('Smart Work Session')),
-          body: Padding(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                if (!isWorking && selectedTask == null) ...[
-                  const Text(
-                    'How long do you want to work? (minutes)',
-                    style: TextStyle(fontSize: 18),
-                  ),
-                  const SizedBox(height: 10),
-                  TextField(
-                    controller: _timeInput,
-                    keyboardType: TextInputType.number,
-                    decoration: const InputDecoration(
-                      border: OutlineInputBorder(),
-                      labelText: 'Enter time in minutes',
-                    ),
-                  ),
-                  const SizedBox(height: 20),
-                  ElevatedButton(
-                    onPressed: () {
-                      final val = int.tryParse(_timeInput.text);
-                      if (val != null && val > 0) {
-                        setState(() => availableMinutes = val);
-                        _selectTask(vm);
-                      }
-                    },
-                    child: const Text('Find Task'),
-                  ),
-                ] else if (!isWorking && selectedTask != null) ...[
-                  Text(
-                    'Next Task:',
-                    style: Theme.of(context).textTheme.titleLarge,
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    '${selectedTask!.title}\nPriority: ${selectedTask!.priority} | Est: ${selectedTask!.estimatedTime} min',
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(fontSize: 18),
-                  ),
-                  const SizedBox(height: 20),
-                  ElevatedButton.icon(
-                    icon: const Icon(Icons.play_arrow),
-                    label: const Text('Start Working'),
-                    onPressed: () => _startTimer(vm),
-                  ),
-                ] else if (isWorking) ...[
-                  Text(
-                    selectedTask!.title,
-                    style: Theme.of(context).textTheme.titleLarge,
-                  ),
-                  const SizedBox(height: 20),
-                  Text(
-                    '${(secondsLeft ~/ 60).toString().padLeft(2, '0')}:${(secondsLeft % 60).toString().padLeft(2, '0')}',
-                    style: const TextStyle(fontSize: 60, fontWeight: FontWeight.bold),
-                  ),
-                  const SizedBox(height: 20),
-                  LinearProgressIndicator(
-                    value: 1 - (secondsLeft / (selectedTask!.estimatedTime * 60)),
-                  ),
-                  const SizedBox(height: 20),
-                  ElevatedButton.icon(
-                    icon: const Icon(Icons.stop),
-                    label: const Text('Cancel'),
-                    onPressed: () {
-                      timer?.cancel();
-                      setState(() {
-                        isWorking = false;
-                        selectedTask = null;
-                      });
-                    },
-                  ),
-                ],
-              ],
-            ),
+    final sessionVM = Provider.of<SessionViewModel>(context);
+    final taskVM = Provider.of<TodoListViewModel>(context);
+
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Start Leveling Up'),
+      ),
+      body: _selectedTask == null
+          ? _buildTaskSelectionView(sessionVM)
+          : _buildWorkingView(sessionVM, taskVM),
+    );
+  }
+
+  Widget _buildTaskSelectionView(SessionViewModel sessionVM) {
+    if (_selectedEnergy == null) {
+      return _buildEnergySelection();
+    }
+
+    final filteredTasks = _getFilteredTasks();
+
+    return Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.all(16.0),
+          child: Row(
+            children: [
+              const Text('Energy Level: ', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+              Chip(label: Text(_selectedEnergy!.name.toUpperCase())),
+              const Spacer(),
+              TextButton(
+                onPressed: () => setState(() => _selectedEnergy = null),
+                child: const Text('Change'),
+              ),
+            ],
           ),
         ),
+        Expanded(
+          child: ListView.builder(
+            itemCount: filteredTasks.length,
+            itemBuilder: (context, index) {
+              final task = filteredTasks[index];
+              return Card(
+                margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                child: ListTile(
+                  title: Text(task.title),
+                  subtitle: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      if (task.subject != null) Text('Subject: ${task.subject}'),
+                      Row(
+                        children: [
+                          ...List.generate(task.difficulty, (i) => const Icon(Icons.bolt, size: 16, color: Colors.amber)),
+                          const SizedBox(width: 8),
+                          const Icon(Icons.access_time, size: 16),
+                          Text(' ${task.estimatedTime} min'),
+                        ],
+                      ),
+                      if (task.deadline != null)
+                        Text('Deadline: ${task.deadline!.toLocal().toString().split(' ')[0]}',
+                            style: const TextStyle(color: Colors.red, fontSize: 12)),
+                    ],
+                  ),
+                  trailing: const Icon(Icons.arrow_forward),
+                  onTap: () => _startWorkSession(task, sessionVM),
+                ),
+              );
+            },
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildEnergySelection() {
+    return Center(
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          const Text(
+            'How is your energy level right now?',
+            style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+          ),
+          const SizedBox(height: 32),
+          _energyButton('Low Energy', '🔋', EnergyLevel.low, Colors.orange),
+          const SizedBox(height: 16),
+          _energyButton('Medium Energy', '⚡', EnergyLevel.medium, Colors.blue),
+          const SizedBox(height: 16),
+          _energyButton('High Energy', '🔥', EnergyLevel.high, Colors.green),
+        ],
+      ),
+    );
+  }
+
+  Widget _energyButton(String label, String emoji, EnergyLevel level, Color color) {
+    return ElevatedButton(
+      onPressed: () => setState(() => _selectedEnergy = level),
+      style: ElevatedButton.styleFrom(
+        backgroundColor: color,
+        minimumSize: const Size(250, 60),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(emoji, style: const TextStyle(fontSize: 24)),
+          const SizedBox(width: 12),
+          Text(label, style: const TextStyle(fontSize: 18)),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildWorkingView(SessionViewModel sessionVM, TodoListViewModel taskVM) {
+    final elapsed = sessionVM.elapsedTime;
+    final hours = elapsed.inHours;
+    final minutes = elapsed.inMinutes % 60;
+    final seconds = elapsed.inSeconds % 60;
+
+    return Padding(
+      padding: const EdgeInsets.all(24.0),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Text(
+            _selectedTask!.title,
+            style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+            textAlign: TextAlign.center,
+          ),
+          const SizedBox(height: 16),
+          if (_selectedTask!.subject != null)
+            Text('Subject: ${_selectedTask!.subject}', style: const TextStyle(fontSize: 16)),
+          const SizedBox(height: 8),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              ...List.generate(_selectedTask!.difficulty, (i) =>
+              const Icon(Icons.bolt, size: 20, color: Colors.amber)),
+              const SizedBox(width: 16),
+              const Icon(Icons.access_time, size: 20),
+              Text(' ${_selectedTask!.estimatedTime} min'),
+            ],
+          ),
+          const SizedBox(height: 48),
+          Text(
+            '${hours.toString().padLeft(2, '0')}:${minutes.toString().padLeft(2, '0')}:${seconds.toString().padLeft(2, '0')}',
+            style: const TextStyle(fontSize: 72, fontWeight: FontWeight.bold),
+          ),
+          const SizedBox(height: 48),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              if (sessionVM.isRunning)
+                ElevatedButton.icon(
+                  onPressed: () {
+                    sessionVM.pauseSession();
+                    _stopTimer();
+                  },
+                  icon: const Icon(Icons.pause),
+                  label: const Text('Pause'),
+                  style: ElevatedButton.styleFrom(minimumSize: const Size(120, 50)),
+                ),
+              if (sessionVM.isPaused)
+                ElevatedButton.icon(
+                  onPressed: () {
+                    sessionVM.resumeSession();
+                    _startTimer(sessionVM);
+                  },
+                  icon: const Icon(Icons.play_arrow),
+                  label: const Text('Resume'),
+                  style: ElevatedButton.styleFrom(minimumSize: const Size(120, 50)),
+                ),
+              const SizedBox(width: 16),
+              ElevatedButton.icon(
+                onPressed: () => _stopWorkSession(sessionVM, taskVM),
+                icon: const Icon(Icons.stop),
+                label: const Text('Stop'),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.red,
+                  minimumSize: const Size(120, 50),
+                ),
+              ),
+            ],
+          ),
+        ],
       ),
     );
   }

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'viewmodels/task_viewmodel.dart';
+import 'viewmodels/session_viewmodel.dart';
 import 'package:provider/provider.dart';
 import 'views/screens/home.dart';
 
@@ -16,8 +17,11 @@ class FocusLevelingApp extends StatelessWidget {
   Widget build(BuildContext context) {
     SystemChrome.setSystemUIOverlayStyle(
         SystemUiOverlayStyle(statusBarColor: Colors.transparent));
-    return ChangeNotifierProvider(
-      create: (_) => TodoListViewModel(),
+    return MultiProvider(
+      providers: [
+        ChangeNotifierProvider(create: (_) => TodoListViewModel()),
+        ChangeNotifierProvider(create: (_) => SessionViewModel()),
+      ],
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
         title: 'Focus Leveling',
@@ -25,5 +29,6 @@ class FocusLevelingApp extends StatelessWidget {
         home: Home(),
       ),
     );
+
   }
 }

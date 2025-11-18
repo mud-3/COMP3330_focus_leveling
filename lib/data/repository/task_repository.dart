@@ -72,4 +72,27 @@ class TaskRepository {
       whereArgs: [id],
     );
   }
+
+
+// Update task difficulty and estimated time
+  Future<void> updateTask(int id, {int? difficulty, int? estimatedTime}) async {
+    final db = await _db.database;
+    final updates = <String, dynamic>{};
+
+    if (difficulty != null) {
+      updates['difficulty'] = difficulty.clamp(1, 5);
+    }
+    if (estimatedTime != null) {
+      updates['estimated_time'] = estimatedTime;
+    }
+
+    if (updates.isNotEmpty) {
+      await db.update(
+        'todos',
+        updates,
+        where: 'id = ?',
+        whereArgs: [id],
+      );
+    }
+  }
 }

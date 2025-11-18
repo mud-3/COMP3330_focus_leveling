@@ -5,6 +5,8 @@ import '/data/models/todo.dart';
 import '../constants/colors.dart';
 import '../widgets/todo_item.dart';
 import '../../viewmodels/task_viewmodel.dart';
+import 'work_session_screen.dart';
+
 
 class Home extends StatefulWidget {
   const Home({Key? key}) : super(key: key);
@@ -266,6 +268,17 @@ class _HomeState extends State<Home> {
   // -----------------------------------------------------------------
   // Home Page UI (now uses Provider)
   // -----------------------------------------------------------------
+// Navigate to Work Session Screen
+  void _navigateToWorkSession() {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => const WorkSessionScreen(),
+      ),
+    );
+  }
+
+
   Widget _buildHomePage(BuildContext context) {
     return Consumer<TodoListViewModel>(
       builder: (context, viewModel, child) {
@@ -293,6 +306,8 @@ class _HomeState extends State<Home> {
                   children: [
                     // XP BAR FIRST
                     _buildXpBar(),
+                    // NAVIGATE TO WORK SESSION BUTTON
+                    _navigateToWorkSessionButton(),
                     // SEARCH BAR UNDER XP BAR
                     _searchBox(_runFilter),
                     Expanded(
@@ -404,6 +419,39 @@ class _HomeState extends State<Home> {
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _navigateToWorkSessionButton() {
+    return Container(
+      width: double.infinity,
+      margin: const EdgeInsets.symmetric(vertical: 12),
+      child: ElevatedButton(
+        onPressed: _navigateToWorkSession,
+        style: ElevatedButton.styleFrom(
+          backgroundColor: tdBlue,
+          foregroundColor: Colors.white,
+          padding: const EdgeInsets.symmetric(vertical: 16),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
+          elevation: 4,
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: const [
+            Icon(Icons.rocket_launch, size: 24),
+            SizedBox(width: 12),
+            Text(
+              'Start Leveling Up!',
+              style: TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
