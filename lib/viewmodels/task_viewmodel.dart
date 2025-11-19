@@ -137,4 +137,20 @@ class TodoListViewModel extends ChangeNotifier {
     );
     await loadTodos();
   }
+
+  /// Toggle a Todo's completed state. If it is completed, mark it as not completed;
+  /// if it is not completed, mark it as completed and award XP.
+  Future<void> toggleTodo(Todo todo) async {
+    if (todo.completed) {
+      // Uncomplete task
+      await _taskRepository.setTaskCompleted(todo.id!, false);
+    } else {
+      // Complete task and award XP
+      await _taskRepository.completeTask(todo.id!);
+      if (userViewModel != null) {
+        await userViewModel!.addXP(todo.difficulty, todo.estimatedTime);
+      }
+    }
+    await loadTodos();
+  }
 }

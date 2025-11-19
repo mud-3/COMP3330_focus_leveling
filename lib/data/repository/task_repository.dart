@@ -73,6 +73,20 @@ class TaskRepository {
     );
   }
 
+  /// Set the completed flag for a task explicitly. When [completed] is false,
+  /// this will also clear the completed_date.
+  Future<void> setTaskCompleted(int id, bool completed) async {
+    final db = await _db.database;
+    await db.update(
+      'todos',
+      {
+        'completed': completed ? 1 : 0,
+        'completed_date': completed ? DateTime.now().toIso8601String() : null,
+      },
+      where: 'id = ?',
+      whereArgs: [id],
+    );
+  }
 
 // Update task difficulty and estimated time
   Future<void> updateTask(int id, {int? difficulty, int? estimatedTime}) async {

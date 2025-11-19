@@ -470,11 +470,9 @@ class _HomeState extends State<Home> {
           setState(() {});
         }
 
-        // Sort: incomplete first, completed last
-        filteredTodos.sort((a, b) {
-          if (a.completed == b.completed) return 0;
-          return a.completed ? 1 : -1;
-        });
+        // Separate upcoming (uncompleted) and completed quests
+        final upcoming = filteredTodos.where((t) => !t.completed).toList();
+        final completed = filteredTodos.where((t) => t.completed).toList();
 
         return Scaffold(
           backgroundColor: tdBGColor,
@@ -485,34 +483,55 @@ class _HomeState extends State<Home> {
                 padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 15),
                 child: Column(
                   children: [
-                    // Replace custom XP bar with reusable UserBadge
                     const UserBadge(),
-                    // NAVIGATE TO WORK SESSION BUTTON
                     _navigateToWorkSessionButton(),
-                    // SEARCH BAR UNDER XP BAR
                     _searchBox(_runFilter),
                     Expanded(
                       child: ListView(
                         children: [
                           const Padding(
-                            padding: EdgeInsets.only(top: 20, bottom: 20),
+                            padding: EdgeInsets.only(top: 20, bottom: 12),
                             child: Text(
                               'Upcoming Quests',
                               style: TextStyle(fontSize: 30, fontWeight: FontWeight.w500),
                             ),
                           ),
-                          for (final todo in filteredTodos.reversed)
+                          for (final todo in upcoming.reversed)
                             ToDoItem(
                               todo: todo,
                               onEditItem: (_) {},
                               onViewItem: (_) {},
                               onToDoChanged: (_) async {
-                                await todoVM.completeTodo(todo);
+                                await todoVM.toggleTodo(todo);
                               },
                               onDeleteItem: (_) async {
                                 await todoVM.deleteTodo(todo.id!);
                               },
                             ),
+                          if (completed.isNotEmpty) ...[
+                            const SizedBox(height: 24),
+                            const Text(
+                              'Completed Quests',
+                              style: TextStyle(
+                                fontSize: 20,
+                                fontWeight: FontWeight.bold,
+                                color: tdGrey,
+                              ),
+                            ),
+                            const SizedBox(height: 8),
+                            for (final todo in completed.reversed)
+                              ToDoItem(
+                                todo: todo,
+                                onEditItem: (_) {},
+                                onViewItem: (_) {},
+                                onToDoChanged: (_) async {
+                                  await todoVM.toggleTodo(todo);
+                                },
+                                onDeleteItem: (_) async {
+                                  await todoVM.deleteTodo(todo.id!);
+                                },
+                              ),
+                          ],
                         ],
                       ),
                     )
