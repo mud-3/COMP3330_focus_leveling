@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'viewmodels/user_viewmodel.dart';
 import 'viewmodels/task_viewmodel.dart';
 import 'viewmodels/session_viewmodel.dart';
+import 'viewmodels/analytics_viewmodel.dart';
 import 'package:provider/provider.dart';
 import 'views/screens/home.dart';
 
@@ -27,6 +28,7 @@ class FocusLevelingApp extends StatelessWidget {
           ),
         ),
         ChangeNotifierProvider(create: (_) => SessionViewModel()),
+        ChangeNotifierProvider(create: (_) => AnalyticsViewModel()),
       ],
       child: MaterialApp(
         debugShowCheckedModeBanner: false,

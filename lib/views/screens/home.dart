@@ -9,6 +9,7 @@ import '../../viewmodels/session_viewmodel.dart';
 import '../widgets/user_badge.dart';
 import 'work_session_screen.dart';
 import 'calendar_screen.dart';
+import 'analytics_screen.dart';
 
 
 class Home extends StatefulWidget {
@@ -672,7 +673,7 @@ class _HomeState extends State<Home> {
     final pages = <Widget>[
       _buildHomePage(context),
       const CalendarScreen(),
-      const Center(child: Text('School', style: TextStyle(fontSize: 30))),
+      const AnalyticsScreen(),
       const Center(child: Text('Settings', style: TextStyle(fontSize: 30))),
     ];
 
@@ -683,7 +684,7 @@ class _HomeState extends State<Home> {
         items: const <BottomNavigationBarItem>[
           BottomNavigationBarItem(icon: Icon(Icons.home), label: 'Home'),
           BottomNavigationBarItem(icon: Icon(Icons.calendar_today), label: 'Calendar'),
-          BottomNavigationBarItem(icon: Icon(Icons.school), label: 'School'),
+          BottomNavigationBarItem(icon: Icon(Icons.insights), label: 'Analytics'),
           BottomNavigationBarItem(icon: Icon(Icons.settings), label: 'Settings'),
         ],
         currentIndex: _selectedIndex,
