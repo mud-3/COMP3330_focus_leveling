@@ -7,6 +7,7 @@ import 'analytics_repository.dart';
 import 'break_repository.dart';
 import 'session_repository.dart';
 import 'boss_repository.dart';
+import '../../domain/logic/leveling_system.dart';
 
 class UserRepository {
   final DatabaseHelper _dbHelper = DatabaseHelper.instance;
@@ -37,9 +38,8 @@ class UserRepository {
 
   Future<UserProfile> addXP(int difficulty, int minutes) async {
     var user = await getUser();
-    final xpGain = calculateXP(difficulty, minutes);
-    final newXp = user.xp + xpGain;
-    final newLevel = getLevelFromXP(newXp);
+    final xpGain = LevelingSystem.calculateTaskXp(difficulty, minutes);
+    final (newLevel, newXp) = LevelingSystem.addXp(user.level, user.xp, xpGain);
 
     user = user.copyWith(
       xp: newXp,
@@ -49,14 +49,7 @@ class UserRepository {
     await updateUser(user);
     return user;
   }
-  // XP Calculation
-  int calculateXP(int difficulty, int minutes) {
-    return difficulty * minutes ~/ 10; // e.g., Hard (3) x 60min = 18 XP
-  }
 
-  int getLevelFromXP(int xp) {
-    return 1 + (xp ~/ 100); // Level 2 at 100 XP
-  }
   // HEALTH: Reduce health on task start
   Future<UserProfile> consumeHealth(int amount) async {
     var user = await getUser();
@@ -109,9 +102,8 @@ class UserRepository {
     var user = await getUser();
 
     // XP
-    final xpGain = calculateXP(difficulty, minutes);
-    final newXp = user.xp + xpGain;
-    final newLevel = getLevelFromXP(newXp);
+    final xpGain = LevelingSystem.calculateTaskXp(difficulty, minutes);
+    final (newLevel, newXp) = LevelingSystem.addXp(user.level, user.xp, xpGain);
 
     // Health penalty if late
     final healthPenalty = onTime ? 0 : 10;
@@ -137,8 +129,8 @@ class UserRepository {
     final overdueCount = Sqflite.firstIntValue(await db.rawQuery('''
     SELECT COUNT(*) FROM todos 
     WHERE deadline IS NOT NULL 
-      AND deadline < ? 
-      AND completed = 0
+    AND deadline < ? 
+    AND completed = 0
   ''', [now])) ?? 0;
 
     if (overdueCount >= 3) {
@@ -166,8 +158,7 @@ class UserRepository {
     var user = await getUser();
 
     final xpGain = session.xpEarned ?? 0;
-    final newXp = user.xp + xpGain;
-    final newLevel = getLevelFromXP(newXp);
+    final (newLevel, newXp) = LevelingSystem.addXp(user.level, user.xp, xpGain);
     final healthPenalty = onTime ? 0 : 10;
 
     user = user.copyWith(
@@ -230,8 +221,7 @@ class UserRepository {
 
     // Not checked in today: grant XP
     var user = await getUser();
-    final newXp = user.xp + xpReward;
-    final newLevel = getLevelFromXP(newXp);
+    final (newLevel, newXp) = LevelingSystem.addXp(user.level, user.xp, xpReward);
 
     user = user.copyWith(
       xp: newXp,

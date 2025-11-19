@@ -48,3 +48,4 @@ data/local/debug_data.db
 # Keystore (do NOT commit)
 android/app/*.keystore
 android/key.properties
+lib/.DS_Store
