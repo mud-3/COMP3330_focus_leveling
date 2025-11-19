@@ -312,84 +312,119 @@ class _CalendarScreenState extends State<CalendarScreen> {
       );
     }
 
-    return ListView.builder(
-      padding: const EdgeInsets.all(16),
-      itemCount: 24, // 24 hours
-      itemBuilder: (context, hour) {
-        final hourSessions = _sessions.where((session) {
-          final startHour = session.startTime.hour;
-          final endTime = session.endTime ?? DateTime.now();
-          final endHour = endTime.hour;
-          return startHour <= hour && endHour >= hour;
-        }).toList();
+    // Scrollable 24-hour timeline with session blocks
+    const totalHours = 24;
+    const hourHeight = 60.0; // Each hour row is 60px tall
 
-        return Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
+    return SingleChildScrollView(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      child: SizedBox(
+        height: totalHours * hourHeight,
+        child: Stack(
           children: [
-            // Hour label
-            SizedBox(
-              width: 60,
-              child: Text(
-                '${hour.toString().padLeft(2, '0')}:00',
-                style: const TextStyle(fontSize: 12, color: Colors.grey),
-              ),
+            // Hour labels + background grid lines
+            Column(
+              children: List.generate(totalHours, (hour) {
+                return SizedBox(
+                  height: hourHeight,
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      SizedBox(
+                        width: 60,
+                        child: Text(
+                          '${hour.toString().padLeft(2, '0')}:00',
+                          style: const TextStyle(fontSize: 12, color: Colors.grey),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Container(
+                          decoration: BoxDecoration(
+                            border: Border(
+                              top: BorderSide(color: Colors.grey.shade300, width: 0.5),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                );
+              }),
             ),
-            // Time block area
-            Expanded(
-              child: Container(
-                height: 60,
-                decoration: BoxDecoration(
-                  border: Border(
-                    top: BorderSide(color: Colors.grey.shade300, width: 0.5),
+            // Session blocks overlay (positioned absolutely within the 24h container)
+            ..._sessions.map((session) {
+              final start = session.startTime;
+              final end = session.endTime ?? start;
+
+              // Skip sessions outside the selected date
+              final dayStart = DateTime(_selectedDate.year, _selectedDate.month, _selectedDate.day);
+              final dayEnd = DateTime(_selectedDate.year, _selectedDate.month, _selectedDate.day, 23, 59, 59);
+
+              if (end.isBefore(dayStart) || start.isAfter(dayEnd)) {
+                return const SizedBox.shrink();
+              }
+
+              // Calculate position from start of day in minutes
+              final startMinutes = start.difference(dayStart).inMinutes.clamp(0, totalHours * 60);
+              final endMinutes = end.difference(dayStart).inMinutes.clamp(0, totalHours * 60);
+
+              // Convert minutes to pixels
+              final top = (startMinutes / 60.0) * hourHeight;
+              final heightMinutes = (endMinutes - startMinutes).clamp(5, totalHours * 60);
+              final height = (heightMinutes / 60.0) * hourHeight;
+
+              return Positioned(
+                top: top,
+                left: 68, // 60 (label width) + 8 (spacing)
+                right: 0,
+                height: height,
+                child: Container(
+                  margin: const EdgeInsets.symmetric(vertical: 1, horizontal: 4),
+                  padding: const EdgeInsets.all(6),
+                  decoration: BoxDecoration(
+                    color: tdBlue.withValues(alpha: 0.85),
+                    borderRadius: BorderRadius.circular(6),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withValues(alpha: 0.1),
+                        blurRadius: 2,
+                        offset: const Offset(0, 1),
+                      ),
+                    ],
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        session.subject,
+                        style: const TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.white,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        '${start.hour.toString().padLeft(2, '0')}:${start.minute.toString().padLeft(2, '0')} - ${end.hour.toString().padLeft(2, '0')}:${end.minute.toString().padLeft(2, '0')}',
+                        style: const TextStyle(fontSize: 9, color: Colors.white70),
+                      ),
+                      if (height > 40) ...[
+                        const SizedBox(height: 2),
+                        Text(
+                          _formatDuration(session.duration ?? 0),
+                          style: const TextStyle(fontSize: 9, color: Colors.white70),
+                        ),
+                      ],
+                    ],
                   ),
                 ),
-                child: Stack(
-                  children: hourSessions.map((session) {
-                    return _buildSessionBlock(session, hour);
-                  }).toList(),
-                ),
-              ),
-            ),
+              );
+            }).toList(),
           ],
-        );
-      },
-    );
-  }
-
-  Widget _buildSessionBlock(StudySession session, int hour) {
-    final startTime = session.startTime;
-    final endTime = session.endTime ?? DateTime.now();
-
-    // Calculate position and height in minutes
-    final startMinute = startTime.hour == hour ? startTime.minute : 0;
-    final endMinute = endTime.hour == hour ? endTime.minute : 60;
-
-    final topOffset = (startMinute / 60) * 60;
-    final rawHeight = ((endMinute - startMinute) / 60) * 60;
-    final height = rawHeight <= 0 ? 2.0 : rawHeight; // ensure a minimal visible block
-
-    if (height <= 0) return Container();
-
-    return Positioned(
-      top: topOffset,
-      left: 0,
-      right: 0,
-      height: height,
-      child: Container(
-        margin: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
-        padding: const EdgeInsets.all(4),
-        decoration: BoxDecoration(
-          color: tdBlue.withValues(alpha: 0.8),
-          borderRadius: BorderRadius.circular(4),
-        ),
-        child: Text(
-          '${session.subject} (${_formatDuration(session.duration ?? 0)})',
-          style: const TextStyle(
-            fontSize: 10,
-            color: Colors.white,
-            fontWeight: FontWeight.bold,
-          ),
-          overflow: TextOverflow.ellipsis,
         ),
       ),
     );
