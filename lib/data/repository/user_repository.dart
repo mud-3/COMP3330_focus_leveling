@@ -195,4 +195,53 @@ class UserRepository {
 
     return user;
   }
+
+  // Daily check-in: returns (success, updated user)
+  Future<(bool, UserProfile)> dailyCheckIn({int xpReward = 50}) async {
+    final db = await _dbHelper.database;
+    final now = DateTime.now();
+    final todayKey = now.toIso8601String().substring(0, 10);
+
+    // Simple key-value table for app meta data
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS app_meta (
+        key TEXT PRIMARY KEY,
+        value TEXT
+      )
+    ''');
+
+    final res = await db.query(
+      'app_meta',
+      where: 'key = ?',
+      whereArgs: ['last_check_in'],
+      limit: 1,
+    );
+
+    if (res.isNotEmpty && res.first['value'] == todayKey) {
+      // Already checked in today
+      final user = await getUser();
+      return (false, user);
+    }
+
+    // Not checked in today: grant XP
+    var user = await getUser();
+    final newXp = user.xp + xpReward;
+    final newLevel = getLevelFromXP(newXp);
+
+    user = user.copyWith(
+      xp: newXp,
+      level: newLevel,
+    );
+    await updateUser(user);
+
+    // Persist last check-in date
+    final value = <String, Object?>{'key': 'last_check_in', 'value': todayKey};
+    await db.insert(
+      'app_meta',
+      value,
+      conflictAlgorithm: ConflictAlgorithm.replace,
+    );
+
+    return (true, user);
+  }
 }

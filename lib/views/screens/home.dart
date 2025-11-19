@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import '/data/models/todo.dart';
 import '../constants/colors.dart';
 import '../widgets/todo_item.dart';
 import '../../viewmodels/task_viewmodel.dart';
+import '../../viewmodels/user_viewmodel.dart';
 import 'work_session_screen.dart';
 import 'calendar_screen.dart';
 
@@ -21,35 +21,14 @@ class _HomeState extends State<Home> {
   // Bottom navigation
   // -----------------------------------------------------------------
   int _selectedIndex = 0;
-  late final List<Widget> _pages;
-
-  // -----------------------------------------------------------------
-  // XP System
-  // -----------------------------------------------------------------
-  int currentXp = 245;
-  int maxXp = 1000;
-  int level = 12;
 
   @override
   void initState() {
     super.initState();
-    _loadXpData();
-  }
-
-  Future<void> _loadXpData() async {
-    final prefs = await SharedPreferences.getInstance();
-    setState(() {
-      currentXp = prefs.getInt('xp') ?? 245;
-      maxXp = prefs.getInt('maxXp') ?? 1000;
-      level = prefs.getInt('level') ?? 12;
+    // Ensure user data is loaded once widget tree is built.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      context.read<UserViewModel>().loadUser();
     });
-  }
-
-  Future<void> _saveXp() async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setInt('xp', currentXp);
-    await prefs.setInt('maxXp', maxXp);
-    await prefs.setInt('level', level);
   }
 
   void _onItemTapped(int index) {
@@ -59,12 +38,11 @@ class _HomeState extends State<Home> {
   // -----------------------------------------------------------------
   // Daily Check-in
   // -----------------------------------------------------------------
-  Future<void> _handleCheckIn() async {
-    final prefs = await SharedPreferences.getInstance();
-    final String today = DateTime.now().toIso8601String().substring(0, 10);
-    final String? lastCheckIn = prefs.getString('lastCheckIn');
+  Future<void> _handleCheckIn(UserViewModel userVM) async {
+    final success = await userVM.dailyCheckIn();
+    if (!mounted) return;
 
-    if (lastCheckIn == today) {
+    if (!success) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('You have already checked in today!'),
@@ -73,18 +51,6 @@ class _HomeState extends State<Home> {
       );
       return;
     }
-
-    setState(() {
-      currentXp += 50;
-      if (currentXp >= maxXp) {
-        currentXp -= maxXp;
-        level += 1;
-        maxXp = (maxXp * 1.5).round();
-      }
-    });
-
-    await prefs.setString('lastCheckIn', today);
-    await _saveXp();
 
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
@@ -274,10 +240,10 @@ class _HomeState extends State<Home> {
 
 
   Widget _buildHomePage(BuildContext context) {
-    return Consumer<TodoListViewModel>(
-      builder: (context, viewModel, child) {
-        final todos = viewModel.todos;
-        final todoController = viewModel.titleController;
+    return Consumer2<TodoListViewModel, UserViewModel>(
+      builder: (context, todoVM, userVM, child) {
+        final todos = todoVM.todos;
+        final todoController = todoVM.titleController;
         // Search filter state
         List<Todo> filteredTodos = todos;
         // For search
@@ -291,15 +257,14 @@ class _HomeState extends State<Home> {
         }
         return Scaffold(
           backgroundColor: tdBGColor,
-          appBar: _buildAppBar(),
+          appBar: _buildAppBar(userVM),
           body: Stack(
             children: [
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 15),
                 child: Column(
                   children: [
-                    // XP BAR FIRST
-                    _buildXpBar(),
+                    _buildXpBar(userVM),
                     // NAVIGATE TO WORK SESSION BUTTON
                     _navigateToWorkSessionButton(),
                     // SEARCH BAR UNDER XP BAR
@@ -320,10 +285,10 @@ class _HomeState extends State<Home> {
                               onEditItem: (_) {},
                               onViewItem: (_) {},
                               onToDoChanged: (_) async {
-                                await viewModel.completeTodo(todo);
+                                await todoVM.completeTodo(todo);
                               },
                               onDeleteItem: (_) async {
-                                await viewModel.deleteTodo(todo.id!);
+                                await todoVM.deleteTodo(todo.id!);
                               },
                             ),
                         ],
@@ -348,7 +313,7 @@ class _HomeState extends State<Home> {
                         borderRadius: BorderRadius.circular(10),
                       ),
                       child: GestureDetector(
-                        onTap: () => _showAddTaskModal(context, viewModel),
+                        onTap: () => _showAddTaskModal(context, todoVM),
                         child: AbsorbPointer(
                           child: TextField(
                             controller: todoController,
@@ -371,8 +336,33 @@ class _HomeState extends State<Home> {
   // -----------------------------------------------------------------
   // XP Bar
   // -----------------------------------------------------------------
-  Widget _buildXpBar() {
-    double progress = currentXp / maxXp;
+  Widget _buildXpBar(UserViewModel userVM) {
+    final user = userVM.user;
+    if (user == null) {
+      return Container(
+        margin: const EdgeInsets.symmetric(vertical: 12),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(12),
+          boxShadow: [
+            BoxShadow(color: Colors.grey.withValues(alpha: 0.2), blurRadius: 8, offset: const Offset(0, 2)),
+          ],
+        ),
+        child: const SizedBox(
+          height: 24,
+          child: Align(
+            alignment: Alignment.centerLeft,
+            child: CircularProgressIndicator(strokeWidth: 2),
+          ),
+        ),
+      );
+    }
+
+    final currentXp = user.xp;
+    final maxXp = userVM.maxXp;
+    final level = user.level;
+    final progress = maxXp == 0 ? 0.0 : currentXp / maxXp;
 
     return Container(
       margin: const EdgeInsets.symmetric(vertical: 12),
@@ -398,7 +388,7 @@ class _HomeState extends State<Home> {
                 ClipRRect(
                   borderRadius: BorderRadius.circular(4),
                   child: LinearProgressIndicator(
-                    value: progress,
+                    value: progress.clamp(0.0, 1.0),
                     backgroundColor: Colors.grey[300],
                     valueColor: const AlwaysStoppedAnimation<Color>(tdBlue),
                     minHeight: 8,
@@ -477,21 +467,22 @@ class _HomeState extends State<Home> {
   // -----------------------------------------------------------------
   // AppBar with Check-in Button
   // -----------------------------------------------------------------
-  AppBar _buildAppBar() {
+  AppBar _buildAppBar(UserViewModel userVM) {
+    final name = userVM.user?.name ?? 'Warrior';
     return AppBar(
       backgroundColor: tdBGColor,
       elevation: 0,
       title: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          const Text('Welcome, Warrior'),
+          Text('Welcome, $name'),
           Row(
             children: [
               // CHECK-IN BUTTON: Icon + Text
               Padding(
                 padding: const EdgeInsets.only(right: 16),
                 child: ElevatedButton.icon(
-                  onPressed: _handleCheckIn,
+                  onPressed: () => _handleCheckIn(userVM),
                   icon: const Icon(Icons.card_giftcard, size: 20),
                   label: const Text(
                     'Check In',

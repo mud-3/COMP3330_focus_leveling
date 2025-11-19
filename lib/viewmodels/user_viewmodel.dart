@@ -25,9 +25,15 @@ class UserViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
+  Future<bool> dailyCheckIn({int xpReward = 50}) async {
+    final (success, updatedUser) = await _userRepository.dailyCheckIn(xpReward: xpReward);
+    _user = updatedUser;
+    notifyListeners();
+    return success;
+  }
+
   int _getMaxXp(int level) {
     // Example: XP needed increases per level
     return 1000 + (level - 1) * 200;
   }
 }
-
