@@ -458,18 +458,24 @@ class _HomeState extends State<Home> {
     return Consumer2<TodoListViewModel, UserViewModel>(
       builder: (context, todoVM, userVM, child) {
         final todos = todoVM.todos;
-        // removed unused todoController
-        // Search filter state
         List<Todo> filteredTodos = todos;
-        // For search
         void _runFilter(String keyword) {
           if (keyword.isEmpty) {
             filteredTodos = todos;
           } else {
-            filteredTodos = todos.where((item) => item.title.toLowerCase().contains(keyword.toLowerCase())).toList();
+            filteredTodos = todos
+                .where((item) => item.title.toLowerCase().contains(keyword.toLowerCase()))
+                .toList();
           }
           setState(() {});
         }
+
+        // Sort: incomplete first, completed last
+        filteredTodos.sort((a, b) {
+          if (a.completed == b.completed) return 0;
+          return a.completed ? 1 : -1;
+        });
+
         return Scaffold(
           backgroundColor: tdBGColor,
           appBar: _buildAppBar(userVM),

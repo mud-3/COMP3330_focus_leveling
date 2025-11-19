@@ -42,8 +42,8 @@ class TodoListViewModel extends ChangeNotifier {
   /// Updates the `todos` list and notifies listeners.
   Future<void> loadTodos() async {
     final loaded = await _taskRepository.getPrioritizedTasks();
-    // Only show incomplete tasks in the main list
-    todos = loaded.where((t) => !t.completed).toList();
+    // Show all tasks, including completed ones, so we can render them differently
+    todos = loaded;
     notifyListeners();
   }
 

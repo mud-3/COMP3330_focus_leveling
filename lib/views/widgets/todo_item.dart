@@ -115,6 +115,9 @@ class ToDoItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isCompleted = todo.completed;
+    final baseTextColor = isCompleted ? Colors.grey : tdBlack;
+
     return Container(
       margin: const EdgeInsets.only(bottom: 20),
       child: ListTile(
@@ -125,11 +128,11 @@ class ToDoItem extends StatelessWidget {
           borderRadius: BorderRadius.circular(20),
         ),
         contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-        tileColor: Colors.white,
+        tileColor: isCompleted ? Colors.grey.shade100 : Colors.white,
         leading: Container(
           padding: const EdgeInsets.all(8),
           decoration: BoxDecoration(
-            color: _getTaskTypeColor(todo.subject).withValues(alpha: (0.1)),
+            color: _getTaskTypeColor(todo.subject).withValues(alpha: 0.1),
             borderRadius: BorderRadius.circular(10),
           ),
           child: Icon(
@@ -141,39 +144,49 @@ class ToDoItem extends StatelessWidget {
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              todo.title,
-              style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.w600,
-                color: tdBlack,
-                decoration: todo.completed ? TextDecoration.lineThrough : null,
-              ),
-            ),
-            const SizedBox(height: 8),
-            // Display difficulty, estimated time, and subject
             Row(
               children: [
-                // Difficulty (lightning bolts)
+                Expanded(
+                  child: Text(
+                    todo.title,
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
+                      color: baseTextColor,
+                      decoration:
+                          isCompleted ? TextDecoration.lineThrough : TextDecoration.none,
+                    ),
+                  ),
+                ),
+                if (isCompleted)
+                  const Icon(
+                    Icons.close,
+                    size: 18,
+                    color: Colors.grey,
+                  ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            Row(
+              children: [
                 Row(
                   children: List.generate(
                     todo.difficulty,
-                    (index) => const Icon(
+                    (index) => Icon(
                       Icons.flash_on,
-                      color: Colors.amber,
+                      color: isCompleted ? Colors.grey : Colors.amber,
                       size: 16,
                     ),
                   ),
                 ),
                 const SizedBox(width: 12),
-                // Estimated time (clocks)
                 Row(
                   children: [
                     ...List.generate(
                       todo.estimatedTime,
-                      (index) => const Icon(
+                      (index) => Icon(
                         Icons.access_time,
-                        color: tdBlue,
+                        color: isCompleted ? Colors.grey : tdBlue,
                         size: 16,
                       ),
                     ),
@@ -181,7 +194,6 @@ class ToDoItem extends StatelessWidget {
                   ],
                 ),
                 const SizedBox(width: 12),
-                // Subject
                 if (todo.subject != null)
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
@@ -207,8 +219,8 @@ class ToDoItem extends StatelessWidget {
                   : 'No deadline',
               style: TextStyle(
                 fontSize: 12,
-                color: Colors.grey[600],
-                decoration: todo.completed ? TextDecoration.lineThrough : null,
+                color: isCompleted ? Colors.grey : Colors.grey[600],
+                decoration: isCompleted ? TextDecoration.lineThrough : null,
               ),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
@@ -234,3 +246,4 @@ class ToDoItem extends StatelessWidget {
     );
   }
 }
+
