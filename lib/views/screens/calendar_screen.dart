@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import '../../data/models/study_session.dart';
-import '../../data/repository/session_repository.dart';
-import '../../data/repository/task_repository.dart';
+import '../../viewmodels/session_viewmodel.dart';
 import '../constants/colors.dart';
 
 class CalendarScreen extends StatefulWidget {
@@ -12,8 +12,7 @@ class CalendarScreen extends StatefulWidget {
 }
 
 class _CalendarScreenState extends State<CalendarScreen> {
-  final SessionRepository _sessionRepo = SessionRepository();
-  final TaskRepository _taskRepo = TaskRepository();
+  late SessionViewModel _sessionVM;
 
   bool _isWeeklyView = true;
   DateTime _selectedDate = DateTime.now();
@@ -22,8 +21,9 @@ class _CalendarScreenState extends State<CalendarScreen> {
   bool _isLoading = true;
 
   @override
-  void initState() {
-    super.initState();
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _sessionVM = Provider.of<SessionViewModel>(context);
     _loadData();
   }
 
@@ -31,13 +31,12 @@ class _CalendarScreenState extends State<CalendarScreen> {
     setState(() => _isLoading = true);
 
     if (_isWeeklyView) {
-      _sessions = await _sessionRepo.getSessionsByDate(_selectedDate);
+      _sessions = await _sessionVM.getSessionsByDate(_selectedDate);
     } else {
-      // Load month data
       final firstDay = DateTime(_selectedDate.year, _selectedDate.month, 1);
       final lastDay = DateTime(_selectedDate.year, _selectedDate.month + 1, 0);
-      _sessions = await _sessionRepo.getSessionsByDate(_selectedDate);
-      _xpByDate = await _sessionRepo.getXpByDateRange(firstDay, lastDay);
+      _sessions = await _sessionVM.getSessionsByDate(_selectedDate);
+      _xpByDate = await _sessionVM.getXpByDateRange(firstDay, lastDay);
     }
 
     setState(() => _isLoading = false);
@@ -66,12 +65,11 @@ class _CalendarScreenState extends State<CalendarScreen> {
         elevation: 0,
         title: const Text('Calendar'),
         actions: [
-          // Test data button
           IconButton(
             icon: const Icon(Icons.science),
             tooltip: 'Add Test Data',
             onPressed: () async {
-              await _sessionRepo.addFakeTestSessions();
+              await _sessionVM.addFakeTestSessions();
               ScaffoldMessenger.of(context).showSnackBar(
                 const SnackBar(
                   content: Text('Test data added! Refreshing...'),
@@ -81,7 +79,6 @@ class _CalendarScreenState extends State<CalendarScreen> {
               _loadData();
             },
           ),
-          // Clear data button
           IconButton(
             icon: const Icon(Icons.delete_sweep),
             tooltip: 'Clear All Data',
@@ -106,7 +103,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
               );
 
               if (confirm == true) {
-                await _sessionRepo.clearAllSessions();
+                await _sessionVM.clearAllSessions();
                 ScaffoldMessenger.of(context).showSnackBar(
                   const SnackBar(
                     content: Text('All sessions cleared!'),
@@ -368,7 +365,8 @@ class _CalendarScreenState extends State<CalendarScreen> {
     final endMinute = endTime.hour == hour ? endTime.minute : 60;
 
     final topOffset = (startMinute / 60) * 60;
-    final height = ((endMinute - startMinute) / 60) * 60;
+    final rawHeight = ((endMinute - startMinute) / 60) * 60;
+    final height = rawHeight <= 0 ? 2.0 : rawHeight; // ensure a minimal visible block
 
     if (height <= 0) return Container();
 

@@ -115,9 +115,10 @@ class SessionRepository {
     final Map<String, int> xpByDate = {};
 
     for (final session in sessions) {
-      if (session.xpEarned != null && session.xpEarned! > 0) {
+      final xp = session.xpEarned;
+      if (xp != null && xp > 0) {
         final dateKey = _getDateKey(session.startTime);
-        xpByDate[dateKey] = (xpByDate[dateKey] ?? 0) + session.xpEarned!;
+        xpByDate[dateKey] = (xpByDate[dateKey] ?? 0) + xp;
       }
     }
 
@@ -287,5 +288,55 @@ class SessionRepository {
     final db = await _db.database;
     await db.delete('sessions');
     print('🗑️ Cleared all sessions');
+  }
+
+  /// Record a manual (past) session that was not tracked live in the app.
+  /// This inserts a session row with explicit start/end time and duration.
+  /// XP is not calculated here; use [UserRepository.completeTaskFromSession]
+  /// to finalize XP and user stats based on this session.
+  Future<int> recordManualSession({
+    required String subject,
+    required DateTime startTime,
+    required DateTime endTime,
+  }) async {
+    final db = await _db.database;
+    final durationMinutes = endTime.difference(startTime).inMinutes;
+    if (durationMinutes <= 0) {
+      throw ArgumentError('End time must be after start time');
+    }
+
+    final sessionId = await db.insert('sessions', {
+      'todo_id': null,
+      'subject': subject,
+      'start_time': startTime.millisecondsSinceEpoch,
+      'end_time': endTime.millisecondsSinceEpoch,
+      'duration': durationMinutes,
+      'xp_earned': null,
+    });
+
+    return sessionId;
+  }
+
+  /// DEV ONLY: Shift a session's start_time backward by [delta] in the DB.
+  /// This effectively increases its duration for XP and calendar calculations.
+  Future<void> devShiftSessionStart({
+    required int sessionId,
+    required Duration delta,
+  }) async {
+    final db = await _db.database;
+    final result = await db.query('sessions', where: 'id = ?', whereArgs: [sessionId], limit: 1);
+    if (result.isEmpty) return;
+    final map = result.first;
+    final startMillis = map['start_time'] as int?;
+    if (startMillis == null) return;
+    final startTime = DateTime.fromMillisecondsSinceEpoch(startMillis);
+    final shifted = startTime.subtract(delta);
+
+    await db.update(
+      'sessions',
+      {'start_time': shifted.millisecondsSinceEpoch},
+      where: 'id = ?',
+      whereArgs: [sessionId],
+    );
   }
 }

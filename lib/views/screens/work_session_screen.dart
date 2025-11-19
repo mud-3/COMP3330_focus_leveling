@@ -4,7 +4,7 @@ import 'package:provider/provider.dart';
 import 'package:focus_leveling/data/models/todo.dart';
 import 'package:focus_leveling/viewmodels/session_viewmodel.dart';
 import 'package:focus_leveling/viewmodels/task_viewmodel.dart';
-import 'package:focus_leveling/data/repository/task_repository.dart';
+import 'package:focus_leveling/viewmodels/user_viewmodel.dart';
 
 enum EnergyLevel { low, medium, high }
 
@@ -20,7 +20,6 @@ class _WorkSessionScreenState extends State<WorkSessionScreen> {
   List<Todo> _sortedTasks = [];
   Todo? _selectedTask;
   Timer? _timer;
-  final TaskRepository _taskRepository = TaskRepository();
 
   @override
   void initState() {
@@ -35,9 +34,10 @@ class _WorkSessionScreenState extends State<WorkSessionScreen> {
   }
 
   Future<void> _loadTasks() async {
-    final tasks = await _taskRepository.getPrioritizedTasks();
+    final taskVM = context.read<TodoListViewModel>();
+    await taskVM.loadTodos();
     setState(() {
-      _sortedTasks = tasks.where((t) => !t.completed).toList();
+      _sortedTasks = taskVM.todos.where((t) => !t.completed).toList();
     });
   }
 
@@ -94,7 +94,18 @@ class _WorkSessionScreenState extends State<WorkSessionScreen> {
 
     if (_selectedTask == null) return;
 
-    await sessionVM.stopSession(_selectedTask!.difficulty);
+    final userVM = context.read<UserViewModel>();
+
+    // 1) End the live session and get the completed session (with id/duration/xp_earned)
+    final completedSession = await sessionVM.stopSession(_selectedTask!.difficulty);
+
+    // 2) Apply XP/health/totalHours based on this completed session, without re-ending it
+    await userVM.completeTaskFromSession(
+      sessionId: completedSession.id!,
+      difficulty: _selectedTask!.difficulty,
+      onTime: true,
+      endedSession: completedSession,
+    );
 
     if (!mounted) return;
 
@@ -169,22 +180,31 @@ class _WorkSessionScreenState extends State<WorkSessionScreen> {
               final newDiff = int.tryParse(difficultyController.text) ?? _selectedTask!.difficulty;
               final newTime = int.tryParse(timeController.text) ?? _selectedTask!.estimatedTime;
 
-              // Update task using repository method
-              await _taskRepository.updateTask(
-                _selectedTask!.id!,
+              await taskVM.updateTodo(
+                id: _selectedTask!.id!,
                 difficulty: newDiff,
                 estimatedTime: newTime,
               );
 
-              await taskVM.loadTodos();
               if (!mounted) return;
               Navigator.pop(context);
               Navigator.pop(context);
             },
             child: const Text('Update & Return'),
           ),
-
         ],
+      ),
+    );
+  }
+
+  void _addDevTenMinutes(SessionViewModel sessionVM) {
+    // Bump the current session's start time by 10 minutes backward (dev/testing only).
+    sessionVM.devAddTimeToCurrentSession(const Duration(minutes: 10));
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('+10 minutes added to session (dev only)'),
+        duration: Duration(seconds: 1),
       ),
     );
   }
@@ -337,7 +357,18 @@ class _WorkSessionScreenState extends State<WorkSessionScreen> {
             '${hours.toString().padLeft(2, '0')}:${minutes.toString().padLeft(2, '0')}:${seconds.toString().padLeft(2, '0')}',
             style: const TextStyle(fontSize: 72, fontWeight: FontWeight.bold),
           ),
-          const SizedBox(height: 48),
+          const SizedBox(height: 16),
+          // Developer-only button to add 10 minutes
+          if (sessionVM.isRunning)
+            TextButton.icon(
+              onPressed: () => _addDevTenMinutes(sessionVM),
+              icon: const Icon(Icons.build_circle, color: Colors.grey),
+              label: const Text(
+                'Dev +10m',
+                style: TextStyle(color: Colors.grey),
+              ),
+            ),
+          const SizedBox(height: 32),
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [

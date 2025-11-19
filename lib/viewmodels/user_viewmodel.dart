@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:focus_leveling/data/models/user_profile.dart';
 import 'package:focus_leveling/data/repository/user_repository.dart';
+import 'package:focus_leveling/data/models/study_session.dart';
 
 class UserViewModel extends ChangeNotifier {
   final UserRepository _userRepository = UserRepository();
@@ -30,6 +31,22 @@ class UserViewModel extends ChangeNotifier {
     _user = updatedUser;
     notifyListeners();
     return success;
+  }
+
+  /// Apply XP/health/totalHours from a completed session stored in the DB.
+  Future<void> completeTaskFromSession({
+    required int sessionId,
+    required int difficulty,
+    required bool onTime,
+    StudySession? endedSession,
+  }) async {
+    _user = await _userRepository.completeTaskFromSession(
+      sessionId: sessionId,
+      difficulty: difficulty,
+      onTime: onTime,
+      endedSession: endedSession,
+    );
+    notifyListeners();
   }
 
   int _getMaxXp(int level) {

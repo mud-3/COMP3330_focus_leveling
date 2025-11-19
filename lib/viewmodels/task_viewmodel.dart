@@ -122,6 +122,19 @@ class TodoListViewModel extends ChangeNotifier {
     await _taskRepository.deleteTask(id);
     await loadTodos();
   }
+
+  /// Updates an existing Todo item using the repository.
+  /// Only the fields provided will be updated.
+  Future<void> updateTodo({
+    required int id,
+    int? difficulty,
+    int? estimatedTime,
+  }) async {
+    await _taskRepository.updateTask(
+      id,
+      difficulty: difficulty,
+      estimatedTime: estimatedTime,
+    );
+    await loadTodos();
+  }
 }
-
-

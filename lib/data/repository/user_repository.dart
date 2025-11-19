@@ -1,5 +1,6 @@
 import 'package:focus_leveling/data/database/database_helper.dart';
 import 'package:sqflite/sqflite.dart';
+import '../models/study_session.dart';
 import '../models/user_profile.dart';
 import 'achievement_repository.dart';
 import 'analytics_repository.dart';
@@ -154,13 +155,17 @@ class UserRepository {
     required int sessionId,
     required int difficulty,
     required bool onTime,
+    StudySession? endedSession,
   }) async {
     final sessionRepo = SessionRepository();
-    final session = await sessionRepo.endSession(sessionId: sessionId, difficulty: difficulty);
+    // If an ended session is provided (from SessionViewModel.stopSession), use it
+    // directly to avoid calling endSession twice and to keep XP/duration consistent.
+    final session = endedSession ??
+        await sessionRepo.endSession(sessionId: sessionId, difficulty: difficulty);
 
     var user = await getUser();
 
-    final xpGain = session.xpEarned;
+    final xpGain = session.xpEarned ?? 0;
     final newXp = user.xp + xpGain;
     final newLevel = getLevelFromXP(newXp);
     final healthPenalty = onTime ? 0 : 10;

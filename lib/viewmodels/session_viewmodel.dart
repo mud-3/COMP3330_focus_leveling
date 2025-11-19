@@ -103,4 +103,50 @@ class SessionViewModel extends ChangeNotifier {
     _pausedDuration = Duration.zero;
     notifyListeners();
   }
+
+  Future<List<StudySession>> getSessionsByDate(DateTime date) {
+    return _sessionRepository.getSessionsByDate(date);
+  }
+
+  Future<Map<String, int>> getXpByDateRange(DateTime start, DateTime end) {
+    return _sessionRepository.getXpByDateRange(start, end);
+  }
+
+  Future<void> addFakeTestSessions() async {
+    await _sessionRepository.addFakeTestSessions();
+  }
+
+  Future<void> clearAllSessions() async {
+    await _sessionRepository.clearAllSessions();
+  }
+
+  /// Record a manual (past) session that was not tracked live in the app.
+  /// Returns the created session id.
+  Future<int> recordManualSession({
+    required String subject,
+    required DateTime startTime,
+    required DateTime endTime,
+  }) async {
+    return _sessionRepository.recordManualSession(
+      subject: subject,
+      startTime: startTime,
+      endTime: endTime,
+    );
+  }
+
+  /// DEV ONLY: Shift the current running session's start time backwards in the DB
+  /// and in-memory so duration/XP/calendar reflect the added time.
+  Future<void> devAddTimeToCurrentSession(Duration delta) async {
+    if (_currentSession == null) return;
+    // Update DB start_time
+    await _sessionRepository.devShiftSessionStart(
+      sessionId: _currentSession!.id!,
+      delta: delta,
+    );
+    // Update in-memory startTime for the stopwatch
+    if (_sessionState == SessionState.running && _startTime != null) {
+      _startTime = _startTime!.subtract(delta);
+      updateElapsedTime();
+    }
+  }
 }
