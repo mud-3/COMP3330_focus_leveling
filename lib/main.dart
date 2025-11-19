@@ -20,15 +20,19 @@ class FocusLevelingApp extends StatelessWidget {
         SystemUiOverlayStyle(statusBarColor: Colors.transparent));
     return MultiProvider(
       providers: [
-        ChangeNotifierProvider(create: (_) => TodoListViewModel()),
-        ChangeNotifierProvider(create: (_) => SessionViewModel()),
         ChangeNotifierProvider(create: (_) => UserViewModel()),
+        ChangeNotifierProvider(
+          create: (context) => TodoListViewModel(
+            userViewModel: Provider.of<UserViewModel>(context, listen: false),
+          ),
+        ),
+        ChangeNotifierProvider(create: (_) => SessionViewModel()),
       ],
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
         title: 'Focus Leveling',
         theme: ThemeData(primarySwatch: Colors.blue),
-        home: Home(),
+        home: const Home(),
       ),
     );
 

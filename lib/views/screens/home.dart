@@ -5,6 +5,7 @@ import '../constants/colors.dart';
 import '../widgets/todo_item.dart';
 import '../../viewmodels/task_viewmodel.dart';
 import '../../viewmodels/user_viewmodel.dart';
+import '../widgets/user_badge.dart';
 import 'work_session_screen.dart';
 import 'calendar_screen.dart';
 
@@ -264,7 +265,8 @@ class _HomeState extends State<Home> {
                 padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 15),
                 child: Column(
                   children: [
-                    _buildXpBar(userVM),
+                    // Replace custom XP bar with reusable UserBadge
+                    const UserBadge(),
                     // NAVIGATE TO WORK SESSION BUTTON
                     _navigateToWorkSessionButton(),
                     // SEARCH BAR UNDER XP BAR
@@ -330,80 +332,6 @@ class _HomeState extends State<Home> {
           ),
         );
       },
-    );
-  }
-
-  // -----------------------------------------------------------------
-  // XP Bar
-  // -----------------------------------------------------------------
-  Widget _buildXpBar(UserViewModel userVM) {
-    final user = userVM.user;
-    if (user == null) {
-      return Container(
-        margin: const EdgeInsets.symmetric(vertical: 12),
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(12),
-          boxShadow: [
-            BoxShadow(color: Colors.grey.withValues(alpha: 0.2), blurRadius: 8, offset: const Offset(0, 2)),
-          ],
-        ),
-        child: const SizedBox(
-          height: 24,
-          child: Align(
-            alignment: Alignment.centerLeft,
-            child: CircularProgressIndicator(strokeWidth: 2),
-          ),
-        ),
-      );
-    }
-
-    final currentXp = user.xp;
-    final maxXp = userVM.maxXp;
-    final level = user.level;
-    final progress = maxXp == 0 ? 0.0 : currentXp / maxXp;
-
-    return Container(
-      margin: const EdgeInsets.symmetric(vertical: 12),
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
-        boxShadow: [
-          BoxShadow(color: Colors.grey.withValues(alpha: 0.2), blurRadius: 8, offset: const Offset(0, 2)),
-        ],
-      ),
-      child: Row(
-        children: [
-          Text(
-            'Lv. $level',
-            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: tdBlue),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(4),
-                  child: LinearProgressIndicator(
-                    value: progress.clamp(0.0, 1.0),
-                    backgroundColor: Colors.grey[300],
-                    valueColor: const AlwaysStoppedAnimation<Color>(tdBlue),
-                    minHeight: 8,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  '$currentXp / $maxXp XP',
-                  style: TextStyle(fontSize: 12, color: Colors.grey[700]),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
     );
   }
 
