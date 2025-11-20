@@ -9,6 +9,24 @@ class TodoListViewModel extends ChangeNotifier {
   /// List of Todo items.
   List<Todo> todos = [];
 
+  /// Controller for the title input field.
+  final TextEditingController titleController = TextEditingController();
+
+  /// Controller for the time input field.
+  final TextEditingController timeController = TextEditingController();
+
+  /// Controller for the subject input field (optional).
+  final TextEditingController subjectController = TextEditingController();
+
+  /// Controller for the deadline input field (optional, as string).
+  final TextEditingController deadlineController = TextEditingController();
+
+  /// Priority level for a new Todo item. Defaults to 1.
+  int priority = 1;
+
+  /// Difficulty level for a new Todo item. Defaults to 3.
+  int difficulty = 3;
+
   /// UserViewModel instance to manage user-related actions like adding XP.
   UserViewModel? userViewModel;
 
@@ -29,8 +47,41 @@ class TodoListViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Adds a new Todo item with all details.
-  Future<void> addTodo({
+  /// Adds a new Todo item using the repository.
+  /// Clears the input fields and resets the priority/difficulty after adding.
+  /// Reloads the Todo list and notifies listeners.
+  Future<void> addTodo() async {
+    if (titleController.text.isEmpty) return;
+    final estTime = int.tryParse(timeController.text) ?? 30;
+    final subject = subjectController.text.isNotEmpty ? subjectController.text : null;
+    DateTime? deadline;
+    if (deadlineController.text.isNotEmpty) {
+      try {
+        deadline = DateTime.parse(deadlineController.text);
+      } catch (_) {
+        deadline = null;
+      }
+    }
+    final todo = Todo(
+      title: titleController.text,
+      subject: subject,
+      priority: priority,
+      difficulty: difficulty,
+      estimatedTime: estTime,
+      deadline: deadline,
+    );
+    await _taskRepository.addTask(todo);
+    titleController.clear();
+    timeController.clear();
+    subjectController.clear();
+    deadlineController.clear();
+    priority = 1;
+    difficulty = 3;
+    await loadTodos();
+  }
+
+  /// Adds a new Todo item with all details from the modal sheet.
+  Future<void> addTodoWithDetails({
     required String title,
     int? difficulty,
     int? estimatedTime,
@@ -47,6 +98,12 @@ class TodoListViewModel extends ChangeNotifier {
       deadline: deadline,
     );
     await _taskRepository.addTask(todo);
+    titleController.clear();
+    timeController.clear();
+    subjectController.clear();
+    deadlineController.clear();
+    priority = 1;
+    this.difficulty = 3;
     await loadTodos();
   }
 

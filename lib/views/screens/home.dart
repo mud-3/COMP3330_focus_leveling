@@ -10,8 +10,6 @@ import '../widgets/user_badge.dart';
 import 'work_session_screen.dart';
 import 'calendar_screen.dart';
 import 'analytics_screen.dart';
-import '../widgets/add_task_sheet.dart';
-import '../widgets/record_session_sheet.dart';
 
 
 class Home extends StatefulWidget {
@@ -75,28 +73,370 @@ class _HomeState extends State<Home> {
   // -----------------------------------------------------------------
   // Add Task Modal
   // -----------------------------------------------------------------
-  void _showAddTaskModal(BuildContext context) {
+  void _showAddTaskModal(BuildContext context, TodoListViewModel viewModel) {
+    final titleController = viewModel.titleController;
+    int difficulty = 2;
+    int estimatedTime = 2;
+    String? subject;
+    DateTime? deadline;
+    final List<String> subjects = [
+      'Work', 'Personal', 'Sports', 'Health', 'Study', 'Travel', 'relaxation', 'Other'
+    ];
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
-      builder: (context) => const AddTaskBottomSheet(),
+      builder: (context) {
+        return StatefulBuilder(
+          builder: (context, setModalState) {
+            return Padding(
+              padding: EdgeInsets.only(
+                  bottom: MediaQuery.of(context).viewInsets.bottom,
+                  left: 20, right: 20, top: 20),
+              child: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Center(
+                      child: Container(
+                        width: 40, height: 4,
+                        margin: const EdgeInsets.only(bottom: 16),
+                        decoration: BoxDecoration(
+                          color: Colors.grey[300],
+                          borderRadius: BorderRadius.circular(2),
+                        ),
+                      ),
+                    ),
+                    const Text('Add New Task', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
+                    const SizedBox(height: 16),
+                    TextField(
+                      controller: titleController,
+                      decoration: const InputDecoration(
+                        labelText: 'Title',
+                        border: OutlineInputBorder(),
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    // Difficulty Slider
+                    const Text('Difficulty'),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        const Text('Easy'),
+                        const Text('Normal'),
+                        const Text('Hard'),
+                      ],
+                    ),
+                    Slider(
+                      value: difficulty.toDouble(),
+                      min: 1,
+                      max: 3,
+                      divisions: 2,
+                      label: difficulty == 1 ? 'Easy' : (difficulty == 2 ? 'Normal' : 'Hard'),
+                      onChanged: (val) {
+                        setModalState(() => difficulty = val.round());
+                      },
+                    ),
+                    const SizedBox(height: 16),
+                    // Estimated Time Slider
+                    const Text('Estimated Time'),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        const Text('Short'),
+                        const Text('Normal'),
+                        const Text('Long'),
+                      ],
+                    ),
+                    Slider(
+                      value: estimatedTime.toDouble(),
+                      min: 1,
+                      max: 3,
+                      divisions: 2,
+                      label: estimatedTime == 1 ? 'Short' : (estimatedTime == 2 ? 'Normal' : 'Long'),
+                      onChanged: (val) {
+                        setModalState(() => estimatedTime = val.round());
+                      },
+                    ),
+                    const SizedBox(height: 16),
+                    // Subject
+                    const Text('Subject'),
+                    Wrap(
+                      spacing: 8,
+                      children: subjects.map((s) => ChoiceChip(
+                        label: Text(s),
+                        selected: subject == s,
+                        onSelected: (selected) {
+                          setModalState(() => subject = s);
+                        },
+                      )).toList(),
+                    ),
+                    const SizedBox(height: 16),
+                    // Deadline
+                    Row(
+                      children: [
+                        const Text('Deadline: '),
+                        Text(deadline != null
+                            ? '${deadline!.year}-${deadline!.month.toString().padLeft(2, '0')}-${deadline!.day.toString().padLeft(2, '0')}'
+                            : 'None'),
+                        const SizedBox(width: 8),
+                        ElevatedButton(
+                          onPressed: () async {
+                            final picked = await showDatePicker(
+                              context: context,
+                              initialDate: deadline ?? DateTime.now(),
+                              firstDate: DateTime.now(),
+                              lastDate: DateTime(2100),
+                            );
+                            if (picked != null) setModalState(() => deadline = picked);
+                          },
+                          child: const Text('Pick'),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 24),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: ElevatedButton(
+                            onPressed: () async {
+                              await viewModel.addTodoWithDetails(
+                                title: titleController.text,
+                                difficulty: difficulty,
+                                estimatedTime: estimatedTime,
+                                subject: subject,
+                                deadline: deadline,
+                              );
+                              Navigator.pop(context);
+                            },
+                            child: const Text('Add Task'),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 12),
+                  ],
+                ),
+              ),
+            );
+          },
+        );
+      },
     );
   }
 
   // -----------------------------------------------------------------
   // Record Manual Session Modal
   // -----------------------------------------------------------------
-  void _showRecordSessionModal(BuildContext context) {
+  void _showRecordSessionModal(BuildContext context) async {
+    final userVM = context.read<UserViewModel>();
+    final sessionVM = context.read<SessionViewModel>();
+
+    final titleController = TextEditingController();
+    int difficulty = 2; // 1-3 similar to tasks
+    DateTime? startTime = DateTime.now().subtract(const Duration(hours: 1));
+    DateTime? endTime = DateTime.now();
+
+    Future<void> pickDateTime({
+      required bool isStart,
+      required void Function(StateSetter, DateTime) onPicked,
+      required StateSetter setModalState,
+    }) async {
+      final initial = isStart ? (startTime ?? DateTime.now()) : (endTime ?? DateTime.now());
+      final date = await showDatePicker(
+        context: context,
+        initialDate: initial,
+        firstDate: DateTime(2000),
+        lastDate: DateTime(2100),
+      );
+      if (date == null) return;
+      final time = await showTimePicker(
+        context: context,
+        initialTime: TimeOfDay.fromDateTime(initial),
+      );
+      if (time == null) return;
+      final combined = DateTime(date.year, date.month, date.day, time.hour, time.minute);
+      onPicked(setModalState, combined);
+    }
+
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
-      builder: (context) => const RecordSessionBottomSheet(),
+      builder: (context) {
+        return StatefulBuilder(
+          builder: (context, setModalState) {
+            return Padding(
+              padding: EdgeInsets.only(
+                bottom: MediaQuery.of(context).viewInsets.bottom,
+                left: 20,
+                right: 20,
+                top: 20,
+              ),
+              child: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Center(
+                      child: Container(
+                        width: 40,
+                        height: 4,
+                        margin: const EdgeInsets.only(bottom: 16),
+                        decoration: BoxDecoration(
+                          color: Colors.grey[300],
+                          borderRadius: BorderRadius.circular(2),
+                        ),
+                      ),
+                    ),
+                    const Text(
+                      'Record Past Session',
+                      style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                    ),
+                    const SizedBox(height: 16),
+                    TextField(
+                      controller: titleController,
+                      decoration: const InputDecoration(
+                        labelText: 'Quest / Session name',
+                        border: OutlineInputBorder(),
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    const Text('Difficulty'),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: const [
+                        Text('Easy'),
+                        Text('Normal'),
+                        Text('Hard'),
+                      ],
+                    ),
+                    Slider(
+                      value: difficulty.toDouble(),
+                      min: 1,
+                      max: 3,
+                      divisions: 2,
+                      label: difficulty == 1
+                          ? 'Easy'
+                          : (difficulty == 2 ? 'Normal' : 'Hard'),
+                      onChanged: (val) {
+                        setModalState(() => difficulty = val.round());
+                      },
+                    ),
+                    const SizedBox(height: 16),
+                    const Text('Start Time'),
+                    const SizedBox(height: 4),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Expanded(
+                          child: Text(
+                            startTime != null
+                                ? '${startTime!.year}-${startTime!.month.toString().padLeft(2, '0')}-${startTime!.day.toString().padLeft(2, '0')} '
+                                  '${startTime!.hour.toString().padLeft(2, '0')}:${startTime!.minute.toString().padLeft(2, '0')}'
+                                : 'Not set',
+                          ),
+                        ),
+                        TextButton(
+                          onPressed: () => pickDateTime(
+                            isStart: true,
+                            setModalState: setModalState,
+                            onPicked: (s, dt) {
+                              s(() => startTime = dt);
+                            },
+                          ),
+                          child: const Text('Pick'),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 16),
+                    const Text('End Time'),
+                    const SizedBox(height: 4),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Expanded(
+                          child: Text(
+                            endTime != null
+                                ? '${endTime!.year}-${endTime!.month.toString().padLeft(2, '0')}-${endTime!.day.toString().padLeft(2, '0')} '
+                                  '${endTime!.hour.toString().padLeft(2, '0')}:${endTime!.minute.toString().padLeft(2, '0')}'
+                                : 'Not set',
+                          ),
+                        ),
+                        TextButton(
+                          onPressed: () => pickDateTime(
+                            isStart: false,
+                            setModalState: setModalState,
+                            onPicked: (s, dt) {
+                              s(() => endTime = dt);
+                            },
+                          ),
+                          child: const Text('Pick'),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 24),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: ElevatedButton.icon(
+                            onPressed: () async {
+                              if (titleController.text.trim().isEmpty ||
+                                  startTime == null ||
+                                  endTime == null ||
+                                  endTime!.isBefore(startTime!)) {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  const SnackBar(
+                                    content: Text('Please fill all fields and ensure end time is after start time.'),
+                                    backgroundColor: Colors.red,
+                                  ),
+                                );
+                                return;
+                              }
+
+                              // 1) Persist session via SessionViewModel/SessionRepository
+                              final sessionId = await sessionVM.recordManualSession(
+                                subject: titleController.text.trim(),
+                                startTime: startTime!,
+                                endTime: endTime!,
+                              );
+
+                              // 2) Apply XP/health/totalHours via UserViewModel/UserRepository
+                              await userVM.completeTaskFromSession(
+                                sessionId: sessionId,
+                                difficulty: difficulty,
+                                onTime: true,
+                              );
+
+                              if (!mounted) return;
+                              Navigator.pop(context);
+
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(
+                                  content: Text('Session recorded! XP and calendar updated.'),
+                                  backgroundColor: Colors.green,
+                                ),
+                              );
+                            },
+                            icon: const Icon(Icons.save),
+                            label: const Text('Save Session'),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 12),
+                  ],
+                ),
+              ),
+            );
+          },
+        );
+      },
     );
   }
 
@@ -207,7 +547,7 @@ class _HomeState extends State<Home> {
                       child: Container(
                         margin: const EdgeInsets.only(bottom: 20, right: 10, left: 20),
                         child: ElevatedButton.icon(
-                          onPressed: () => _showAddTaskModal(context),
+                          onPressed: () => _showAddTaskModal(context, todoVM),
                           icon: const Icon(Icons.add_task),
                           label: const Text('Add Quest'),
                           style: ElevatedButton.styleFrom(
