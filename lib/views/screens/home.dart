@@ -28,6 +28,7 @@ class _HomeState extends State<Home> {
   @override
   void initState() {
     super.initState();
+
     // Ensure user data is loaded once widget tree is built.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       context.read<UserViewModel>().loadUser();
@@ -485,7 +486,6 @@ class _HomeState extends State<Home> {
                   children: [
                     const UserBadge(),
                     _navigateToWorkSessionButton(),
-                    _searchBox(_runFilter),
                     Expanded(
                       child: ListView(
                         children: [
@@ -614,29 +614,7 @@ class _HomeState extends State<Home> {
     );
   }
 
-  // -----------------------------------------------------------------
-  // Search Box
-  // -----------------------------------------------------------------
-  Widget _searchBox(ValueChanged<String> onChanged) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 15),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(20),
-      ),
-      child: TextField(
-        onChanged: onChanged,
-        decoration: const InputDecoration(
-          contentPadding: EdgeInsets.zero,
-          prefixIcon: Icon(Icons.search, color: tdBlack, size: 20),
-          prefixIconConstraints: BoxConstraints(maxHeight: 20, minWidth: 25),
-          border: InputBorder.none,
-          hintText: 'Search',
-          hintStyle: TextStyle(color: tdGrey),
-        ),
-      ),
-    );
-  }
+
 
   // -----------------------------------------------------------------
   // AppBar with Check-in Button
