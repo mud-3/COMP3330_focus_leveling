@@ -684,11 +684,23 @@ class _HomeState extends State<Home> {
       body: pages[_selectedIndex],
       bottomNavigationBar: BottomNavigationBar(
         type: BottomNavigationBarType.fixed,
-        items: const <BottomNavigationBarItem>[
-          BottomNavigationBarItem(icon: Icon(Icons.home), label: 'Home'),
-          BottomNavigationBarItem(icon: Icon(Icons.calendar_today), label: 'Calendar'),
-          BottomNavigationBarItem(icon: Icon(Icons.insights), label: 'Analytics'),
-          BottomNavigationBarItem(icon: Icon(Icons.settings), label: 'Settings'),
+        items: <BottomNavigationBarItem>[
+          BottomNavigationBarItem(
+            icon: Image.asset('assets/images/icon/home_icon.png', width: 32, height: 32),
+            label: 'Home',
+          ),
+          BottomNavigationBarItem(
+              icon: Image.asset('assets/images/icon/mission_icon.png', width: 30, height: 30),
+              label: 'Calendar'
+          ),
+           BottomNavigationBarItem(
+               icon: Image.asset('assets/images/icon/analytics_icon.png', width: 30, height: 30),
+               label: 'Analytics'
+           ),
+           BottomNavigationBarItem(
+               icon: Image.asset('assets/images/icon/setting_icon.png', width: 30, height: 30),
+               label: 'Settings'
+           ),
         ],
         currentIndex: _selectedIndex,
         selectedItemColor: Colors.amber[800],
