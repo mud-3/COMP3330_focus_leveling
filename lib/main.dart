@@ -5,6 +5,7 @@ import 'viewmodels/task_viewmodel.dart';
 import 'viewmodels/session_viewmodel.dart';
 import 'viewmodels/analytics_viewmodel.dart';
 import 'viewmodels/home_viewmodel.dart';
+import 'viewmodels/category_viewmodel.dart';
 import 'package:provider/provider.dart';
 import 'views/screens/home.dart';
 
@@ -31,6 +32,7 @@ class FocusLevelingApp extends StatelessWidget {
         ChangeNotifierProvider(create: (_) => SessionViewModel()),
         ChangeNotifierProvider(create: (_) => AnalyticsViewModel()),
         ChangeNotifierProvider(create: (_) => HomeViewModel()),
+        ChangeNotifierProvider(create: (_) => CategoryViewModel()),
       ],
       child: MaterialApp(
         debugShowCheckedModeBanner: false,

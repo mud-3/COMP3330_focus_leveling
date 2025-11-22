@@ -3,6 +3,8 @@ class StudySession {
   final int? todoId;
   final int? categoryId;
   final String? categoryName; // Transient
+  final int? categoryColor; // Transient
+  final String? todoTitle; // Transient
   final DateTime startTime;
   final DateTime? endTime;
   final int duration; // minutes
@@ -13,6 +15,8 @@ class StudySession {
     this.todoId,
     this.categoryId,
     this.categoryName,
+    this.categoryColor,
+    this.todoTitle,
     required this.startTime,
     this.endTime,
     this.duration = 0,
@@ -25,6 +29,8 @@ class StudySession {
       todoId: map['todo_id'],
       categoryId: map['category_id'],
       categoryName: map['category_name'], // Needs JOIN
+      categoryColor: map['category_color'], // Needs JOIN
+      todoTitle: map['todo_title'], // Needs JOIN
       startTime: DateTime.fromMillisecondsSinceEpoch(map['start_time']),
       endTime: map['end_time'] != null
           ? DateTime.fromMillisecondsSinceEpoch(map['end_time'])
@@ -51,6 +57,8 @@ class StudySession {
     int? todoId,
     int? categoryId,
     String? categoryName,
+    int? categoryColor,
+    String? todoTitle,
     DateTime? startTime,
     DateTime? endTime,
     int? duration,
@@ -61,6 +69,8 @@ class StudySession {
       todoId: todoId ?? this.todoId,
       categoryId: categoryId ?? this.categoryId,
       categoryName: categoryName ?? this.categoryName,
+      categoryColor: categoryColor ?? this.categoryColor,
+      todoTitle: todoTitle ?? this.todoTitle,
       startTime: startTime ?? this.startTime,
       endTime: endTime ?? this.endTime,
       duration: duration ?? this.duration,

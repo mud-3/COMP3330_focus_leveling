@@ -4,9 +4,9 @@ import '../models/category.dart';
 class CategoryRepository {
   final DatabaseHelper _dbHelper = DatabaseHelper.instance;
 
-  Future<int> addCategory(String name) async {
+  Future<int> addCategory(Category category) async {
     final db = await _dbHelper.database;
-    return await db.insert('categories', {'name': name, 'xp': 0});
+    return await db.insert('categories', category.toMap());
   }
 
   Future<List<Category>> getCategories() async {

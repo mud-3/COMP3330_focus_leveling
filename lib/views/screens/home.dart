@@ -13,6 +13,7 @@ import 'analytics_screen.dart';
 import '../widgets/add_task_modal.dart';
 import '../widgets/record_session_modal.dart';
 import '../widgets/home_app_bar.dart';
+import 'manage_categories_screen.dart';
 
 class Home extends StatefulWidget {
   const Home({Key? key}) : super(key: key);
@@ -88,6 +89,8 @@ class _HomeState extends State<Home> {
                   children: [
                     const UserBadge(),
                     _navigateToWorkSessionButton(),
+                    _buildManageCategoriesButton(context),
+                    _buildManageCategoriesButton(context),
                     Expanded(
                       child: ListView(
                         children: [
@@ -219,6 +222,32 @@ class _HomeState extends State<Home> {
               style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
             ),
           ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildManageCategoriesButton(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      margin: const EdgeInsets.only(bottom: 12),
+      child: OutlinedButton.icon(
+        onPressed: () {
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (context) => const ManageCategoriesScreen(),
+            ),
+          );
+        },
+        icon: const Icon(Icons.category, color: tdBlue),
+        label: const Text('Manage Categories', style: TextStyle(color: tdBlue)),
+        style: OutlinedButton.styleFrom(
+          side: const BorderSide(color: tdBlue),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
+          padding: const EdgeInsets.symmetric(vertical: 12),
         ),
       ),
     );

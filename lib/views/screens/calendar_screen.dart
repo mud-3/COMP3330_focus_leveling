@@ -439,7 +439,9 @@ class _CalendarScreenState extends State<CalendarScreen> {
                   ),
                   padding: const EdgeInsets.all(6),
                   decoration: BoxDecoration(
-                    color: tdBlue.withValues(alpha: 0.85),
+                    color: session.categoryColor != null
+                        ? Color(session.categoryColor!)
+                        : tdBlue.withValues(alpha: 0.85),
                     borderRadius: BorderRadius.circular(6),
                     boxShadow: [
                       BoxShadow(
@@ -454,7 +456,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Text(
-                        session.categoryName ?? 'General',
+                        session.todoTitle ?? session.categoryName ?? 'Session',
                         style: const TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.bold,
@@ -463,6 +465,18 @@ class _CalendarScreenState extends State<CalendarScreen> {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
+                      if (session.categoryName != null &&
+                          session.todoTitle != null)
+                        Text(
+                          session.categoryName!,
+                          style: const TextStyle(
+                            fontSize: 9,
+                            color: Colors.white70,
+                            fontStyle: FontStyle.italic,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
                       const SizedBox(height: 2),
                       Text(
                         '${start.hour.toString().padLeft(2, '0')}:${start.minute.toString().padLeft(2, '0')} - ${end.hour.toString().padLeft(2, '0')}:${end.minute.toString().padLeft(2, '0')}',

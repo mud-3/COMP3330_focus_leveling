@@ -20,7 +20,7 @@ class DatabaseHelper {
 
     return await openDatabase(
       path,
-      version: 4, // Bumped for Categories
+      version: 5, // Bumped for Category Colors/Icons
       onCreate: _createDB,
       onUpgrade: _onUpgrade,
     );
@@ -32,23 +32,30 @@ class DatabaseHelper {
       CREATE TABLE categories (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         name TEXT NOT NULL UNIQUE,
-        xp INTEGER DEFAULT 0
+        xp INTEGER DEFAULT 0,
+        color INTEGER DEFAULT 4280391411, -- 0xFF2196F3 (Blue)
+        icon INTEGER DEFAULT 59530 -- 0xe88a (Label)
       )
     ''');
 
     // Insert default categories
     final defaultCategories = [
-      'Work',
-      'Personal',
-      'Sports',
-      'Health',
-      'Study',
-      'Travel',
-      'Relaxation',
-      'Other',
+      {'name': 'Work', 'color': 0xFF2196F3, 'icon': 0xe8f9}, // work
+      {'name': 'Personal', 'color': 0xFF4CAF50, 'icon': 0xe7fd}, // person
+      {'name': 'Sports', 'color': 0xFFFF9800, 'icon': 0xeb43}, // fitness_center
+      {'name': 'Health', 'color': 0xFFF44336, 'icon': 0xe87d}, // favorite
+      {'name': 'Study', 'color': 0xFF9C27B0, 'icon': 0xe80c}, // school
+      {'name': 'Travel', 'color': 0xFF00BCD4, 'icon': 0xe904}, // flight
+      {'name': 'Relaxation', 'color': 0xFF607D8B, 'icon': 0xeb40}, // spa
+      {'name': 'Other', 'color': 0xFF9E9E9E, 'icon': 0xe88a}, // label
     ];
-    for (var name in defaultCategories) {
-      await db.insert('categories', {'name': name, 'xp': 0});
+    for (var cat in defaultCategories) {
+      await db.insert('categories', {
+        'name': cat['name'],
+        'xp': 0,
+        'color': cat['color'],
+        'icon': cat['icon'],
+      });
     }
 
     // === Existing Todo Table (Updated) ===
@@ -343,6 +350,20 @@ class DatabaseHelper {
             whereArgs: [session['id']],
           );
         }
+      }
+    }
+
+    if (oldVersion < 5) {
+      // Add color and icon columns to categories
+      try {
+        await db.execute(
+          'ALTER TABLE categories ADD COLUMN color INTEGER DEFAULT 4280391411',
+        );
+        await db.execute(
+          'ALTER TABLE categories ADD COLUMN icon INTEGER DEFAULT 59530',
+        );
+      } catch (e) {
+        // Ignore if already exists
       }
     }
   }

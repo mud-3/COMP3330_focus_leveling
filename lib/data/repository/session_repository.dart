@@ -72,9 +72,10 @@ class SessionRepository {
 
     final result = await db.rawQuery(
       '''
-      SELECT s.*, c.name as category_name
+      SELECT s.*, c.name as category_name, c.color as category_color, t.title as todo_title
       FROM sessions s
       LEFT JOIN categories c ON s.category_id = c.id
+      LEFT JOIN todos t ON s.todo_id = t.id
       WHERE s.start_time >= ?
     ''',
       [startOfDay],
@@ -102,9 +103,10 @@ class SessionRepository {
 
     final result = await db.rawQuery(
       '''
-      SELECT s.*, c.name as category_name
+      SELECT s.*, c.name as category_name, c.color as category_color, t.title as todo_title
       FROM sessions s
       LEFT JOIN categories c ON s.category_id = c.id
+      LEFT JOIN todos t ON s.todo_id = t.id
       WHERE s.start_time >= ? AND s.start_time <= ?
       ORDER BY s.start_time ASC
     ''',
@@ -136,9 +138,10 @@ class SessionRepository {
 
     final result = await db.rawQuery(
       '''
-      SELECT s.*, c.name as category_name
+      SELECT s.*, c.name as category_name, c.color as category_color, t.title as todo_title
       FROM sessions s
       LEFT JOIN categories c ON s.category_id = c.id
+      LEFT JOIN todos t ON s.todo_id = t.id
       WHERE s.start_time >= ? AND s.start_time <= ?
       ORDER BY s.start_time ASC
     ''',
@@ -183,7 +186,7 @@ class SessionRepository {
 
     for (final session in sessions) {
       final xp = session.xpEarned;
-      if (xp != null && xp > 0) {
+      if (xp > 0) {
         final dateKey = _getDateKey(session.startTime);
         xpByDate[dateKey] = (xpByDate[dateKey] ?? 0) + xp;
       }

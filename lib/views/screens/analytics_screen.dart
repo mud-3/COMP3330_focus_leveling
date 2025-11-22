@@ -140,7 +140,14 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                             widthFactor: ratio.clamp(0.0, 1.0) as double,
                             child: Container(
                               decoration: BoxDecoration(
-                                color: tdBlue,
+                                color: Color(
+                                  vm.categories
+                                      .firstWhere(
+                                        (c) => c.name == category,
+                                        orElse: () => vm.categories.first,
+                                      )
+                                      .color,
+                                ),
                                 borderRadius: BorderRadius.circular(6),
                               ),
                             ),
@@ -195,8 +202,13 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                 return ListTile(
                   contentPadding: EdgeInsets.zero,
                   leading: CircleAvatar(
-                    backgroundColor: tdBlue.withValues(alpha: 0.1),
-                    child: const Icon(Icons.emoji_events, color: Colors.amber),
+                    backgroundColor: Color(
+                      category.color,
+                    ).withValues(alpha: 0.1),
+                    child: Icon(
+                      IconData(category.icon, fontFamily: 'MaterialIcons'),
+                      color: Color(category.color),
+                    ),
                   ),
                   title: Text(
                     category.name,
