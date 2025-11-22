@@ -20,26 +20,52 @@ class DatabaseHelper {
 
     return await openDatabase(
       path,
-      version: 2, // Using sessions table for tracking times
+      version: 4, // Bumped for Categories
       onCreate: _createDB,
       onUpgrade: _onUpgrade,
     );
   }
 
   Future _createDB(Database db, int version) async {
-    // === Existing Todo Table (Keep!) ===
+    // === Categories Table ===
+    await db.execute('''
+      CREATE TABLE categories (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        name TEXT NOT NULL UNIQUE,
+        xp INTEGER DEFAULT 0
+      )
+    ''');
+
+    // Insert default categories
+    final defaultCategories = [
+      'Work',
+      'Personal',
+      'Sports',
+      'Health',
+      'Study',
+      'Travel',
+      'Relaxation',
+      'Other',
+    ];
+    for (var name in defaultCategories) {
+      await db.insert('categories', {'name': name, 'xp': 0});
+    }
+
+    // === Existing Todo Table (Updated) ===
     await db.execute('''
     CREATE TABLE todos (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       title TEXT NOT NULL,
-      subject TEXT,
+      subject TEXT, -- Deprecated, use category_id
+      category_id INTEGER, -- NEW
       priority INTEGER NOT NULL DEFAULT 2,
       difficulty INTEGER NOT NULL DEFAULT 3,
       estimated_time INTEGER NOT NULL,
       deadline INTEGER,
       completed INTEGER NOT NULL DEFAULT 0,
       completed_date TEXT,
-      start_time TEXT
+      start_time TEXT,
+      FOREIGN KEY (category_id) REFERENCES categories (id)
     )
     ''');
 
@@ -66,7 +92,7 @@ class DatabaseHelper {
       'health': 100,
       'streak': 0,
       'total_hours': 0.0,
-      'last_login_date': 0
+      'last_login_date': 0,
     }, conflictAlgorithm: ConflictAlgorithm.replace);
 
     // === New: Study Sessions ===
@@ -74,12 +100,14 @@ class DatabaseHelper {
       CREATE TABLE sessions (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         todo_id INTEGER,
-        subject TEXT,
+        subject TEXT, -- Deprecated
+        category_id INTEGER, -- NEW
         start_time INTEGER,
         end_time INTEGER,
         duration INTEGER DEFAULT 0,
         xp_earned INTEGER DEFAULT 0,
-        FOREIGN KEY (todo_id) REFERENCES todos (id) ON DELETE CASCADE
+        FOREIGN KEY (todo_id) REFERENCES todos (id) ON DELETE CASCADE,
+        FOREIGN KEY (category_id) REFERENCES categories (id)
       )
     ''');
 
@@ -123,27 +151,31 @@ class DatabaseHelper {
       {
         'id': 'early_bird',
         'title': 'Early Bird',
-        'description': 'Complete a task before 9 AM'
+        'description': 'Complete a task before 9 AM',
       },
       {
         'id': 'night_owl',
         'title': 'Night Owl',
-        'description': 'Study past 11 PM'
+        'description': 'Study past 11 PM',
       },
       {
         'id': 'week_streak',
         'title': 'Week Warrior',
-        'description': 'Maintain a 7-day streak'
+        'description': 'Maintain a 7-day streak',
       },
       {
         'id': 'marathon',
         'title': 'Marathon Studier',
-        'description': 'Study for 3+ hours in one session'
+        'description': 'Study for 3+ hours in one session',
       },
     ];
 
     for (var a in defaultAchievements) {
-      batch.insert('achievements', a, conflictAlgorithm: ConflictAlgorithm.ignore);
+      batch.insert(
+        'achievements',
+        a,
+        conflictAlgorithm: ConflictAlgorithm.ignore,
+      );
     }
     // Insert default boss
     await db.insert('bosses', {
@@ -161,7 +193,11 @@ class DatabaseHelper {
       {'id': 'rooftop', 'name': 'Rooftop Garden', 'min_level': 15},
     ];
     for (var z in zones) {
-      await db.insert('world_zones', z, conflictAlgorithm: ConflictAlgorithm.ignore);
+      await db.insert(
+        'world_zones',
+        z,
+        conflictAlgorithm: ConflictAlgorithm.ignore,
+      );
     }
 
     await batch.commit();
@@ -218,7 +254,96 @@ class DatabaseHelper {
 
     if (oldVersion < 3) {
       // Add start_time column to todos table
-      await db.execute('ALTER TABLE todos ADD COLUMN start_time TEXT');
+      try {
+        await db.execute('ALTER TABLE todos ADD COLUMN start_time TEXT');
+      } catch (e) {
+        // Ignore if already exists
+      }
+    }
+
+    if (oldVersion < 4) {
+      // === New: Categories ===
+      await db.execute('''
+        CREATE TABLE categories (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          name TEXT NOT NULL UNIQUE,
+          xp INTEGER DEFAULT 0
+        )
+      ''');
+
+      // Insert default categories
+      final defaultCategories = [
+        'Work',
+        'Personal',
+        'Sports',
+        'Health',
+        'Study',
+        'Travel',
+        'Relaxation',
+        'Other',
+      ];
+      for (var name in defaultCategories) {
+        await db.insert('categories', {'name': name, 'xp': 0});
+      }
+
+      // Add category_id to todos and sessions
+      await db.execute('ALTER TABLE todos ADD COLUMN category_id INTEGER');
+      await db.execute('ALTER TABLE sessions ADD COLUMN category_id INTEGER');
+
+      // Migrate existing data (Subject -> Category ID)
+      // 1. Get all todos
+      final todos = await db.query('todos');
+      for (var todo in todos) {
+        final subject = todo['subject'] as String?;
+        if (subject != null && subject.isNotEmpty) {
+          // Find or create category
+          var catRes = await db.query(
+            'categories',
+            where: 'name = ?',
+            whereArgs: [subject],
+          );
+          int catId;
+          if (catRes.isNotEmpty) {
+            catId = catRes.first['id'] as int;
+          } else {
+            catId = await db.insert('categories', {'name': subject, 'xp': 0});
+          }
+          // Update todo
+          await db.update(
+            'todos',
+            {'category_id': catId},
+            where: 'id = ?',
+            whereArgs: [todo['id']],
+          );
+        }
+      }
+
+      // 2. Get all sessions
+      final sessions = await db.query('sessions');
+      for (var session in sessions) {
+        final subject = session['subject'] as String?;
+        if (subject != null && subject.isNotEmpty) {
+          // Find or create category
+          var catRes = await db.query(
+            'categories',
+            where: 'name = ?',
+            whereArgs: [subject],
+          );
+          int catId;
+          if (catRes.isNotEmpty) {
+            catId = catRes.first['id'] as int;
+          } else {
+            catId = await db.insert('categories', {'name': subject, 'xp': 0});
+          }
+          // Update session
+          await db.update(
+            'sessions',
+            {'category_id': catId},
+            where: 'id = ?',
+            whereArgs: [session['id']],
+          );
+        }
+      }
     }
   }
 
@@ -246,17 +371,17 @@ class DatabaseHelper {
 
   Future<int> deleteTodo(int id) async {
     final db = await instance.database;
-    return await db.delete(
-      'todos',
-      where: 'id = ?',
-      whereArgs: [id],
-    );
+    return await db.delete('todos', where: 'id = ?', whereArgs: [id]);
   }
 
   // === New: User Profile ===
   Future<Map<String, dynamic>?> getUserProfile() async {
     final db = await instance.database;
-    final result = await db.query('user_profile', where: 'id = ?', whereArgs: [1]);
+    final result = await db.query(
+      'user_profile',
+      where: 'id = ?',
+      whereArgs: [1],
+    );
     return result.isNotEmpty ? result.first : null;
   }
 

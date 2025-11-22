@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../viewmodels/task_viewmodel.dart';
+import '../../data/models/category.dart';
 
 class AddTaskModal extends StatefulWidget {
   const AddTaskModal({Key? key}) : super(key: key);
@@ -12,23 +13,19 @@ class AddTaskModal extends StatefulWidget {
 class _AddTaskModalState extends State<AddTaskModal> {
   int difficulty = 2;
   int estimatedTime = 2;
-  String? subject;
+  int? selectedCategoryId;
   DateTime? deadline;
-  final List<String> subjects = [
-    'Work',
-    'Personal',
-    'Sports',
-    'Health',
-    'Study',
-    'Travel',
-    'relaxation',
-    'Other',
-  ];
 
   @override
   Widget build(BuildContext context) {
-    final viewModel = context.read<TodoListViewModel>();
+    final viewModel = context.watch<TodoListViewModel>();
     final titleController = viewModel.titleController;
+    final categories = viewModel.categories;
+
+    // Set default category if not set
+    if (selectedCategoryId == null && categories.isNotEmpty) {
+      selectedCategoryId = categories.first.id;
+    }
 
     return Padding(
       padding: EdgeInsets.only(
@@ -67,7 +64,7 @@ class _AddTaskModalState extends State<AddTaskModal> {
             ),
             const SizedBox(height: 16),
             // Difficulty Slider
-            const Text('Difficulty'),
+            const Text('Difficulty (1-3)'),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: const [Text('Easy'), Text('Normal'), Text('Hard')],
@@ -104,21 +101,24 @@ class _AddTaskModalState extends State<AddTaskModal> {
               },
             ),
             const SizedBox(height: 16),
-            // Subject
-            const Text('Subject'),
-            Wrap(
-              spacing: 8,
-              children: subjects
-                  .map(
-                    (s) => ChoiceChip(
-                      label: Text(s),
-                      selected: subject == s,
-                      onSelected: (selected) {
-                        setState(() => subject = s);
-                      },
-                    ),
-                  )
-                  .toList(),
+            // Category Dropdown
+            const Text('Category'),
+            const SizedBox(height: 8),
+            DropdownButtonFormField<int>(
+              value: selectedCategoryId,
+              items: categories.map((Category c) {
+                return DropdownMenuItem<int>(value: c.id, child: Text(c.name));
+              }).toList(),
+              onChanged: (val) {
+                setState(() => selectedCategoryId = val);
+              },
+              decoration: const InputDecoration(
+                border: OutlineInputBorder(),
+                contentPadding: EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 8,
+                ),
+              ),
             ),
             const SizedBox(height: 16),
             // Deadline
@@ -155,7 +155,7 @@ class _AddTaskModalState extends State<AddTaskModal> {
                         title: titleController.text,
                         difficulty: difficulty,
                         estimatedTime: estimatedTime,
-                        subject: subject,
+                        categoryId: selectedCategoryId,
                         deadline: deadline,
                       );
                       if (!mounted) return;

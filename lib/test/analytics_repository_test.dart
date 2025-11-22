@@ -13,13 +13,13 @@ void main() {
     sessionRepo = SessionRepository();
   });
 
-  test('Weekly hours by subject', () async {
-    await sessionRepo.startSession(todoId: 1, subject: "Math");
+  test('Weekly hours by category', () async {
+    await sessionRepo.startSession(todoId: 1, categoryId: 1); // 1 = Work
     await Future.delayed(Duration(seconds: 1));
     await sessionRepo.endSession(sessionId: 1, difficulty: 3);
 
-    final hours = await analytics.getWeeklyHoursBySubject();
-    expect(hours['Math'], greaterThan(0));
+    final hours = await analytics.getWeeklyHoursByCategory();
+    expect(hours['Work'], greaterThan(0));
   });
 
   test('Completion rate 100% when all done', () async {

@@ -25,11 +25,11 @@ class SessionViewModel extends ChangeNotifier {
   // Start a new study session
   Future<void> startSession({
     required int todoId,
-    required String subject,
+    required int categoryId,
   }) async {
     _currentSession = await _sessionRepository.startSession(
       todoId: todoId,
-      subject: subject,
+      categoryId: categoryId,
     );
     _startTime = DateTime.now();
     _sessionState = SessionState.running;
@@ -121,14 +121,14 @@ class SessionViewModel extends ChangeNotifier {
   }
 
   /// Record a manual (past) session that was not tracked live in the app.
-  /// Returns the created session id.
-  Future<int> recordManualSession({
-    required String subject,
+  /// Returns the created session.
+  Future<StudySession> recordManualSession({
+    required int categoryId,
     required DateTime startTime,
     required DateTime endTime,
   }) async {
     return _sessionRepository.recordManualSession(
-      subject: subject,
+      categoryId: categoryId,
       startTime: startTime,
       endTime: endTime,
     );

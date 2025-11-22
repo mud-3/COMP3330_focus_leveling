@@ -1,7 +1,8 @@
 class StudySession {
   final int? id;
   final int? todoId;
-  final String subject;
+  final int? categoryId;
+  final String? categoryName; // Transient
   final DateTime startTime;
   final DateTime? endTime;
   final int duration; // minutes
@@ -10,7 +11,8 @@ class StudySession {
   StudySession({
     this.id,
     this.todoId,
-    required this.subject,
+    this.categoryId,
+    this.categoryName,
     required this.startTime,
     this.endTime,
     this.duration = 0,
@@ -21,7 +23,8 @@ class StudySession {
     return StudySession(
       id: map['id'],
       todoId: map['todo_id'],
-      subject: map['subject'] ?? 'General',
+      categoryId: map['category_id'],
+      categoryName: map['category_name'], // Needs JOIN
       startTime: DateTime.fromMillisecondsSinceEpoch(map['start_time']),
       endTime: map['end_time'] != null
           ? DateTime.fromMillisecondsSinceEpoch(map['end_time'])
@@ -35,7 +38,7 @@ class StudySession {
     return {
       'id': id,
       'todo_id': todoId,
-      'subject': subject,
+      'category_id': categoryId,
       'start_time': startTime.millisecondsSinceEpoch,
       'end_time': endTime?.millisecondsSinceEpoch,
       'duration': duration,
@@ -46,7 +49,8 @@ class StudySession {
   StudySession copyWith({
     int? id,
     int? todoId,
-    String? subject,
+    int? categoryId,
+    String? categoryName,
     DateTime? startTime,
     DateTime? endTime,
     int? duration,
@@ -55,7 +59,8 @@ class StudySession {
     return StudySession(
       id: id ?? this.id,
       todoId: todoId ?? this.todoId,
-      subject: subject ?? this.subject,
+      categoryId: categoryId ?? this.categoryId,
+      categoryName: categoryName ?? this.categoryName,
       startTime: startTime ?? this.startTime,
       endTime: endTime ?? this.endTime,
       duration: duration ?? this.duration,

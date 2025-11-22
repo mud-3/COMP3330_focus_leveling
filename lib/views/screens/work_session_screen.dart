@@ -81,7 +81,7 @@ class _WorkSessionScreenState extends State<WorkSessionScreen> {
   Future<void> _startWorkSession(Todo task, SessionViewModel sessionVM) async {
     await sessionVM.startSession(
       todoId: task.id!,
-      subject: task.subject ?? 'General',
+      categoryId: task.categoryId ?? 1, // Default to 1 if null
     );
 
     // Start Health Decay
@@ -270,6 +270,8 @@ class _WorkSessionScreenState extends State<WorkSessionScreen> {
     );
   }
 
+  // ... (skipping unchanged parts)
+
   Widget _buildTaskSelectionView(SessionViewModel sessionVM) {
     if (_selectedEnergy == null) {
       return _buildEnergySelection();
@@ -308,8 +310,8 @@ class _WorkSessionScreenState extends State<WorkSessionScreen> {
                   subtitle: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      if (task.subject != null)
-                        Text('Subject: ${task.subject}'),
+                      if (task.categoryName != null)
+                        Text('Category: ${task.categoryName}'),
                       Row(
                         children: [
                           ...List.generate(
@@ -389,6 +391,8 @@ class _WorkSessionScreenState extends State<WorkSessionScreen> {
     );
   }
 
+  // ... (skipping unchanged parts)
+
   Widget _buildWorkingView(
     SessionViewModel sessionVM,
     TodoListViewModel taskVM,
@@ -411,9 +415,9 @@ class _WorkSessionScreenState extends State<WorkSessionScreen> {
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: 16),
-          if (_selectedTask!.subject != null)
+          if (_selectedTask!.categoryName != null)
             Text(
-              'Subject: ${_selectedTask!.subject}',
+              'Category: ${_selectedTask!.categoryName}',
               style: const TextStyle(fontSize: 16),
             ),
           const SizedBox(height: 8),

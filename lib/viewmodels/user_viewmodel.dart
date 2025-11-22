@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:focus_leveling/data/models/user_profile.dart';
 import 'package:focus_leveling/data/repository/user_repository.dart';
+import 'package:focus_leveling/data/repository/category_repository.dart';
 import 'package:focus_leveling/data/models/study_session.dart';
 import 'package:focus_leveling/data/services/gamification_service.dart';
 import 'package:focus_leveling/data/repository/session_repository.dart';
@@ -19,6 +20,7 @@ class UserViewModel extends ChangeNotifier {
   final AchievementRepository _achievementRepository = AchievementRepository();
   final AnalyticsRepository _analyticsRepository = AnalyticsRepository();
   final BreakRepository _breakRepository = BreakRepository();
+  final CategoryRepository _categoryRepository = CategoryRepository();
   // final BossRepository _bossRepository = BossRepository(); // Unused for now
 
   UserProfile? _user;
@@ -49,6 +51,18 @@ class UserViewModel extends ChangeNotifier {
 
     await _userRepository.updateUser(_user!);
     notifyListeners();
+  }
+
+  Future<void> addCategoryXP(
+    int categoryId,
+    int difficulty,
+    int durationMinutes,
+  ) async {
+    final xpEarned = _gamificationService.calculateXP(
+      difficulty,
+      durationMinutes,
+    );
+    await _categoryRepository.addXpToCategory(categoryId, xpEarned);
   }
 
   Future<bool> dailyCheckIn({int xpReward = 50}) async {
@@ -102,12 +116,15 @@ class UserViewModel extends ChangeNotifier {
     if (_user == null) return;
 
     // 1. Get Session Data
-    final session =
-        endedSession ??
-        await _sessionRepository.endSession(
-          sessionId: sessionId,
-          difficulty: difficulty,
-        );
+    StudySession session;
+    if (endedSession != null) {
+      session = endedSession;
+    } else {
+      session = await _sessionRepository.endSession(
+        sessionId: sessionId,
+        difficulty: difficulty,
+      );
+    }
 
     // 2. Calculate Updates
     final xpGain = session.xpEarned ?? 0;
@@ -130,7 +147,12 @@ class UserViewModel extends ChangeNotifier {
     // 3. Persist User
     await _userRepository.updateUser(_user!);
 
-    // 4. Side Effects (Achievements, Breaks, Bosses)
+    // 4. Update Category XP
+    if (session.categoryId != null) {
+      await addCategoryXP(session.categoryId!, difficulty, session.duration);
+    }
+
+    // 5. Side Effects (Achievements, Breaks, Bosses)
     await _checkSideEffects(onTime);
 
     notifyListeners();

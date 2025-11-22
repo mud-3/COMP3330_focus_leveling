@@ -88,7 +88,9 @@ class _CalendarScreenState extends State<CalendarScreen> {
                 context: context,
                 builder: (context) => AlertDialog(
                   title: const Text('Clear All Sessions?'),
-                  content: const Text('This will delete all session data. This action cannot be undone.'),
+                  content: const Text(
+                    'This will delete all session data. This action cannot be undone.',
+                  ),
                   actions: [
                     TextButton(
                       onPressed: () => Navigator.pop(context, false),
@@ -96,7 +98,10 @@ class _CalendarScreenState extends State<CalendarScreen> {
                     ),
                     TextButton(
                       onPressed: () => Navigator.pop(context, true),
-                      child: const Text('Clear', style: TextStyle(color: Colors.red)),
+                      child: const Text(
+                        'Clear',
+                        style: TextStyle(color: Colors.red),
+                      ),
                     ),
                   ],
                 ),
@@ -118,7 +123,9 @@ class _CalendarScreenState extends State<CalendarScreen> {
             padding: const EdgeInsets.only(right: 16),
             child: ElevatedButton.icon(
               onPressed: _toggleView,
-              icon: Icon(_isWeeklyView ? Icons.calendar_month : Icons.view_week),
+              icon: Icon(
+                _isWeeklyView ? Icons.calendar_month : Icons.view_week,
+              ),
               label: Text(_isWeeklyView ? 'Monthly' : 'Weekly'),
               style: ElevatedButton.styleFrom(
                 backgroundColor: tdBlue.withValues(alpha: 0.15),
@@ -134,9 +141,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
           : Column(
               children: [
                 // Top part: Date selector
-                _isWeeklyView
-                    ? _buildWeeklyDateBar()
-                    : _buildMonthlyCalendar(),
+                _isWeeklyView ? _buildWeeklyDateBar() : _buildMonthlyCalendar(),
                 // Bottom part: Time blocks
                 Expanded(child: _buildTimeBlocks()),
               ],
@@ -145,7 +150,9 @@ class _CalendarScreenState extends State<CalendarScreen> {
   }
 
   Widget _buildWeeklyDateBar() {
-    final startOfWeek = _selectedDate.subtract(Duration(days: _selectedDate.weekday - 1));
+    final startOfWeek = _selectedDate.subtract(
+      Duration(days: _selectedDate.weekday - 1),
+    );
 
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 12),
@@ -154,7 +161,8 @@ class _CalendarScreenState extends State<CalendarScreen> {
         mainAxisAlignment: MainAxisAlignment.spaceEvenly,
         children: List.generate(7, (index) {
           final date = startOfWeek.add(Duration(days: index));
-          final isSelected = date.day == _selectedDate.day &&
+          final isSelected =
+              date.day == _selectedDate.day &&
               date.month == _selectedDate.month &&
               date.year == _selectedDate.year;
 
@@ -214,17 +222,24 @@ class _CalendarScreenState extends State<CalendarScreen> {
               IconButton(
                 icon: const Icon(Icons.chevron_left),
                 onPressed: () {
-                  _onDateSelected(DateTime(_selectedDate.year, _selectedDate.month - 1));
+                  _onDateSelected(
+                    DateTime(_selectedDate.year, _selectedDate.month - 1),
+                  );
                 },
               ),
               Text(
                 '${_getMonthName(_selectedDate.month)} ${_selectedDate.year}',
-                style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                style: const TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
               IconButton(
                 icon: const Icon(Icons.chevron_right),
                 onPressed: () {
-                  _onDateSelected(DateTime(_selectedDate.year, _selectedDate.month + 1));
+                  _onDateSelected(
+                    DateTime(_selectedDate.year, _selectedDate.month + 1),
+                  );
                 },
               ),
             ],
@@ -234,18 +249,20 @@ class _CalendarScreenState extends State<CalendarScreen> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceEvenly,
             children: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
-                .map((day) => Expanded(
-                      child: Center(
-                        child: Text(
-                          day,
-                          style: const TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.bold,
-                            color: Colors.grey,
-                          ),
+                .map(
+                  (day) => Expanded(
+                    child: Center(
+                      child: Text(
+                        day,
+                        style: const TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.grey,
                         ),
                       ),
-                    ))
+                    ),
+                  ),
+                )
                 .toList(),
           ),
           const SizedBox(height: 8),
@@ -265,12 +282,18 @@ class _CalendarScreenState extends State<CalendarScreen> {
                 return Container(); // Empty cell
               }
 
-              final date = DateTime(_selectedDate.year, _selectedDate.month, dayOffset + 1);
-              final dateKey = '${date.year}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
+              final date = DateTime(
+                _selectedDate.year,
+                _selectedDate.month,
+                dayOffset + 1,
+              );
+              final dateKey =
+                  '${date.year}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
               final xp = _xpByDate[dateKey] ?? 0;
               final color = _getXpColor(xp);
 
-              final isSelected = date.day == _selectedDate.day &&
+              final isSelected =
+                  date.day == _selectedDate.day &&
                   date.month == _selectedDate.month &&
                   date.year == _selectedDate.year;
 
@@ -280,7 +303,9 @@ class _CalendarScreenState extends State<CalendarScreen> {
                   margin: const EdgeInsets.all(2),
                   decoration: BoxDecoration(
                     color: color,
-                    border: isSelected ? Border.all(color: tdBlue, width: 2) : null,
+                    border: isSelected
+                        ? Border.all(color: tdBlue, width: 2)
+                        : null,
                     borderRadius: BorderRadius.circular(4),
                   ),
                   child: Center(
@@ -288,7 +313,9 @@ class _CalendarScreenState extends State<CalendarScreen> {
                       (dayOffset + 1).toString(),
                       style: TextStyle(
                         fontSize: 14,
-                        fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+                        fontWeight: isSelected
+                            ? FontWeight.bold
+                            : FontWeight.normal,
                         color: xp > 50 ? Colors.white : Colors.black,
                       ),
                     ),
@@ -334,7 +361,10 @@ class _CalendarScreenState extends State<CalendarScreen> {
                         width: 60,
                         child: Text(
                           '${hour.toString().padLeft(2, '0')}:00',
-                          style: const TextStyle(fontSize: 12, color: Colors.grey),
+                          style: const TextStyle(
+                            fontSize: 12,
+                            color: Colors.grey,
+                          ),
                         ),
                       ),
                       const SizedBox(width: 8),
@@ -342,7 +372,10 @@ class _CalendarScreenState extends State<CalendarScreen> {
                         child: Container(
                           decoration: BoxDecoration(
                             border: Border(
-                              top: BorderSide(color: Colors.grey.shade300, width: 0.5),
+                              top: BorderSide(
+                                color: Colors.grey.shade300,
+                                width: 0.5,
+                              ),
                             ),
                           ),
                         ),
@@ -358,20 +391,40 @@ class _CalendarScreenState extends State<CalendarScreen> {
               final end = session.endTime ?? start;
 
               // Skip sessions outside the selected date
-              final dayStart = DateTime(_selectedDate.year, _selectedDate.month, _selectedDate.day);
-              final dayEnd = DateTime(_selectedDate.year, _selectedDate.month, _selectedDate.day, 23, 59, 59);
+              final dayStart = DateTime(
+                _selectedDate.year,
+                _selectedDate.month,
+                _selectedDate.day,
+              );
+              final dayEnd = DateTime(
+                _selectedDate.year,
+                _selectedDate.month,
+                _selectedDate.day,
+                23,
+                59,
+                59,
+              );
 
               if (end.isBefore(dayStart) || start.isAfter(dayEnd)) {
                 return const SizedBox.shrink();
               }
 
               // Calculate position from start of day in minutes
-              final startMinutes = start.difference(dayStart).inMinutes.clamp(0, totalHours * 60);
-              final endMinutes = end.difference(dayStart).inMinutes.clamp(0, totalHours * 60);
+              final startMinutes = start
+                  .difference(dayStart)
+                  .inMinutes
+                  .clamp(0, totalHours * 60);
+              final endMinutes = end
+                  .difference(dayStart)
+                  .inMinutes
+                  .clamp(0, totalHours * 60);
 
               // Convert minutes to pixels
               final top = (startMinutes / 60.0) * hourHeight;
-              final heightMinutes = (endMinutes - startMinutes).clamp(5, totalHours * 60);
+              final heightMinutes = (endMinutes - startMinutes).clamp(
+                5,
+                totalHours * 60,
+              );
               final height = (heightMinutes / 60.0) * hourHeight;
 
               return Positioned(
@@ -380,7 +433,10 @@ class _CalendarScreenState extends State<CalendarScreen> {
                 right: 0,
                 height: height,
                 child: Container(
-                  margin: const EdgeInsets.symmetric(vertical: 1, horizontal: 4),
+                  margin: const EdgeInsets.symmetric(
+                    vertical: 1,
+                    horizontal: 4,
+                  ),
                   padding: const EdgeInsets.all(6),
                   decoration: BoxDecoration(
                     color: tdBlue.withValues(alpha: 0.85),
@@ -398,7 +454,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Text(
-                        session.subject,
+                        session.categoryName ?? 'General',
                         style: const TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.bold,
@@ -410,13 +466,19 @@ class _CalendarScreenState extends State<CalendarScreen> {
                       const SizedBox(height: 2),
                       Text(
                         '${start.hour.toString().padLeft(2, '0')}:${start.minute.toString().padLeft(2, '0')} - ${end.hour.toString().padLeft(2, '0')}:${end.minute.toString().padLeft(2, '0')}',
-                        style: const TextStyle(fontSize: 9, color: Colors.white70),
+                        style: const TextStyle(
+                          fontSize: 9,
+                          color: Colors.white70,
+                        ),
                       ),
                       if (height > 40) ...[
                         const SizedBox(height: 2),
                         Text(
-                          _formatDuration(session.duration ?? 0),
-                          style: const TextStyle(fontSize: 9, color: Colors.white70),
+                          _formatDuration(session.duration),
+                          style: const TextStyle(
+                            fontSize: 9,
+                            color: Colors.white70,
+                          ),
                         ),
                       ],
                     ],
@@ -445,8 +507,18 @@ class _CalendarScreenState extends State<CalendarScreen> {
 
   String _getMonthName(int month) {
     const months = [
-      'January', 'February', 'March', 'April', 'May', 'June',
-      'July', 'August', 'September', 'October', 'November', 'December'
+      'January',
+      'February',
+      'March',
+      'April',
+      'May',
+      'June',
+      'July',
+      'August',
+      'September',
+      'October',
+      'November',
+      'December',
     ];
     return months[month - 1];
   }

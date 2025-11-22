@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../viewmodels/session_viewmodel.dart';
 import '../../viewmodels/user_viewmodel.dart';
+import '../../viewmodels/task_viewmodel.dart';
+import '../../data/models/category.dart';
 
 class RecordSessionModal extends StatefulWidget {
   const RecordSessionModal({Key? key}) : super(key: key);
@@ -11,14 +13,13 @@ class RecordSessionModal extends StatefulWidget {
 }
 
 class _RecordSessionModalState extends State<RecordSessionModal> {
-  final titleController = TextEditingController();
   int difficulty = 2;
+  int? selectedCategoryId;
   DateTime? startTime = DateTime.now().subtract(const Duration(hours: 1));
   DateTime? endTime = DateTime.now();
 
   @override
   void dispose() {
-    titleController.dispose();
     super.dispose();
   }
 
@@ -56,6 +57,13 @@ class _RecordSessionModalState extends State<RecordSessionModal> {
   Widget build(BuildContext context) {
     final userVM = context.read<UserViewModel>();
     final sessionVM = context.read<SessionViewModel>();
+    final todoVM = context.watch<TodoListViewModel>(); // Watch for categories
+    final categories = todoVM.categories;
+
+    // Set default category if not set
+    if (selectedCategoryId == null && categories.isNotEmpty) {
+      selectedCategoryId = categories.first.id;
+    }
 
     return Padding(
       padding: EdgeInsets.only(
@@ -85,15 +93,27 @@ class _RecordSessionModalState extends State<RecordSessionModal> {
               style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 16),
-            TextField(
-              controller: titleController,
+            // Category Dropdown
+            const Text('Category'),
+            const SizedBox(height: 8),
+            DropdownButtonFormField<int>(
+              value: selectedCategoryId,
+              items: categories.map((Category c) {
+                return DropdownMenuItem<int>(value: c.id, child: Text(c.name));
+              }).toList(),
+              onChanged: (val) {
+                setState(() => selectedCategoryId = val);
+              },
               decoration: const InputDecoration(
-                labelText: 'Quest / Session name',
                 border: OutlineInputBorder(),
+                contentPadding: EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 8,
+                ),
               ),
             ),
             const SizedBox(height: 16),
-            const Text('Difficulty'),
+            const Text('Difficulty (1-3)'),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: const [Text('Easy'), Text('Normal'), Text('Hard')],
@@ -166,7 +186,7 @@ class _RecordSessionModalState extends State<RecordSessionModal> {
                 Expanded(
                   child: ElevatedButton.icon(
                     onPressed: () async {
-                      if (titleController.text.trim().isEmpty ||
+                      if (selectedCategoryId == null ||
                           startTime == null ||
                           endTime == null ||
                           endTime!.isBefore(startTime!)) {
@@ -182,19 +202,19 @@ class _RecordSessionModalState extends State<RecordSessionModal> {
                       }
 
                       // 1) Persist session via SessionViewModel/SessionRepository
-                      final sessionId = await sessionVM.recordManualSession(
-                        subject: titleController.text.trim(),
+                      final session = await sessionVM.recordManualSession(
+                        categoryId: selectedCategoryId!,
                         startTime: startTime!,
                         endTime: endTime!,
                       );
 
                       // 2) Apply XP/health/totalHours via UserViewModel/UserRepository
                       await userVM.completeTaskFromSession(
-                        sessionId: sessionId,
+                        sessionId: session.id!,
                         difficulty: difficulty,
                         onTime: true,
+                        endedSession: session,
                       );
-
                       if (!mounted) return;
                       Navigator.pop(context);
 

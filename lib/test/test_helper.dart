@@ -6,7 +6,6 @@ import 'package:focus_leveling/data/database/database_helper.dart';
 /// Sets up an in-memory test database and runs the schema
 Future<void> setUpTestDatabase() async {
   // 1. Initialize FFI (replaces sqfliteFfiInit)
-  DatabaseFactory? databaseFactoryFfi;
 
   // 2. Force a fresh in-memory DB
   final dbPath = inMemoryDatabasePath;

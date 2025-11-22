@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:focus_leveling/viewmodels/analytics_viewmodel.dart';
 import '../constants/colors.dart';
+import 'package:focus_leveling/data/services/gamification_service.dart';
 
 class AnalyticsScreen extends StatefulWidget {
   const AnalyticsScreen({Key? key}) : super(key: key);
@@ -34,22 +35,24 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
           body: vm.isLoading
               ? const Center(child: CircularProgressIndicator())
               : vm.error != null
-                  ? Center(child: Text('Error: ${vm.error}'))
-                  : RefreshIndicator(
-                      onRefresh: vm.loadAnalytics,
-                      child: ListView(
-                        padding: const EdgeInsets.all(16),
-                        children: [
-                          _buildTodaySummary(vm),
-                          const SizedBox(height: 16),
-                          _buildWeeklyHoursChart(vm),
-                          const SizedBox(height: 16),
-                          _buildCompletionRateCard(vm),
-                          const SizedBox(height: 16),
-                          _buildStreakHeatmap(vm),
-                        ],
-                      ),
-                    ),
+              ? Center(child: Text('Error: ${vm.error}'))
+              : RefreshIndicator(
+                  onRefresh: vm.loadAnalytics,
+                  child: ListView(
+                    padding: const EdgeInsets.all(16),
+                    children: [
+                      _buildTodaySummary(vm),
+                      const SizedBox(height: 16),
+                      _buildWeeklyHoursChart(vm),
+                      const SizedBox(height: 16),
+                      _buildTrophyRoom(vm),
+                      const SizedBox(height: 16),
+                      _buildCompletionRateCard(vm),
+                      const SizedBox(height: 16),
+                      _buildStreakHeatmap(vm),
+                    ],
+                  ),
+                ),
         );
       },
     );
@@ -78,8 +81,10 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
     );
   }
 
+  // ... (inside class)
+
   Widget _buildWeeklyHoursChart(AnalyticsViewModel vm) {
-    if (vm.weeklyHoursBySubject.isEmpty) {
+    if (vm.weeklyHoursByCategory.isEmpty) {
       return const Card(
         child: Padding(
           padding: EdgeInsets.all(16.0),
@@ -88,7 +93,10 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
       );
     }
 
-    final maxHours = vm.weeklyHoursBySubject.values.fold<double>(0, (p, c) => c > p ? c : p);
+    final maxHours = vm.weeklyHoursByCategory.values.fold<double>(
+      0,
+      (p, c) => c > p ? c : p,
+    );
 
     return Card(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
@@ -98,13 +106,13 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const Text(
-              'Weekly Hours by Subject',
+              'Weekly Hours by Category',
               style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 12),
             Column(
-              children: vm.weeklyHoursBySubject.entries.map((entry) {
-                final subject = entry.key;
+              children: vm.weeklyHoursByCategory.entries.map((entry) {
+                final category = entry.key;
                 final hours = entry.value;
                 final ratio = maxHours > 0 ? hours / maxHours : 0;
                 return Padding(
@@ -112,9 +120,9 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                   child: Row(
                     children: [
                       SizedBox(
-                        width: 80,
+                        width: 100,
                         child: Text(
-                          subject,
+                          category,
                           style: const TextStyle(fontSize: 12),
                           overflow: TextOverflow.ellipsis,
                         ),
@@ -140,11 +148,71 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                         ),
                       ),
                       const SizedBox(width: 8),
-                      Text('${hours.toStringAsFixed(1)}h', style: const TextStyle(fontSize: 12)),
+                      Text(
+                        '${hours.toStringAsFixed(1)}h',
+                        style: const TextStyle(fontSize: 12),
+                      ),
                     ],
                   ),
                 );
               }).toList(),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildTrophyRoom(AnalyticsViewModel vm) {
+    final gamificationService = GamificationService();
+
+    if (vm.categories.isEmpty) {
+      return const SizedBox.shrink();
+    }
+
+    return Card(
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      child: Padding(
+        padding: const EdgeInsets.all(16.0),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              'Trophy Room',
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 12),
+            ListView.separated(
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              itemCount: vm.categories.length,
+              separatorBuilder: (context, index) => const Divider(),
+              itemBuilder: (context, index) {
+                final category = vm.categories[index];
+                final badge = gamificationService.getCategoryBadge(category.xp);
+                // Simple level calc: XP / 100? Or just use badge.
+                // Let's show XP and Badge.
+                return ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: CircleAvatar(
+                    backgroundColor: tdBlue.withValues(alpha: 0.1),
+                    child: const Icon(Icons.emoji_events, color: Colors.amber),
+                  ),
+                  title: Text(
+                    category.name,
+                    style: const TextStyle(fontWeight: FontWeight.bold),
+                  ),
+                  subtitle: Text('$badge • ${category.xp} XP'),
+                  trailing: SizedBox(
+                    width: 60,
+                    child: Text(
+                      badge,
+                      style: const TextStyle(fontSize: 10, color: Colors.grey),
+                      textAlign: TextAlign.right,
+                    ),
+                  ),
+                );
+              },
             ),
           ],
         ),
@@ -182,7 +250,10 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                       Center(
                         child: Text(
                           '${vm.completionRate.toStringAsFixed(0)}%',
-                          style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
+                          style: const TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.bold,
+                          ),
                         ),
                       ),
                     ],

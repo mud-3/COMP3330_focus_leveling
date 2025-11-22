@@ -1,7 +1,8 @@
 class Todo {
   final int? id;
   final String title;
-  final String? subject; // NEW: for analytics
+  final int? categoryId; // NEW: Foreign key
+  final String? categoryName; // Transient: Joined from DB
   final int priority; // 1=Low, 2=Medium, 3=High
   final int difficulty; // 1–3 (RPG difficulty)
   final int estimatedTime; // minutes
@@ -12,7 +13,8 @@ class Todo {
   Todo({
     this.id,
     required this.title,
-    this.subject,
+    this.categoryId,
+    this.categoryName,
     this.priority = 2,
     this.difficulty = 3,
     this.estimatedTime = 30,
@@ -25,7 +27,7 @@ class Todo {
     return {
       'id': id,
       'title': title,
-      'subject': subject,
+      'category_id': categoryId,
       'priority': priority,
       'difficulty': difficulty,
       'estimated_time': estimatedTime,
@@ -39,7 +41,8 @@ class Todo {
     return Todo(
       id: map['id'],
       title: map['title'],
-      subject: map['subject'],
+      categoryId: map['category_id'],
+      categoryName: map['category_name'], // Needs JOIN in repo
       priority: map['priority'] ?? 2,
       difficulty: map['difficulty'] ?? 3,
       estimatedTime: map['estimated_time'] ?? 30,
@@ -57,7 +60,8 @@ class Todo {
   Todo copyWith({
     int? id,
     String? title,
-    String? subject,
+    int? categoryId,
+    String? categoryName,
     int? priority,
     int? difficulty,
     int? estimatedTime,
@@ -68,7 +72,8 @@ class Todo {
     return Todo(
       id: id ?? this.id,
       title: title ?? this.title,
-      subject: subject ?? this.subject,
+      categoryId: categoryId ?? this.categoryId,
+      categoryName: categoryName ?? this.categoryName,
       priority: priority ?? this.priority,
       difficulty: difficulty ?? this.difficulty,
       estimatedTime: estimatedTime ?? this.estimatedTime,

@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:focus_leveling/data/models/todo.dart';
 import 'package:focus_leveling/data/repository/task_repository.dart';
 import 'package:focus_leveling/viewmodels/user_viewmodel.dart';
+import 'package:focus_leveling/data/models/category.dart';
+import 'package:focus_leveling/data/repository/category_repository.dart';
 
 /// ViewModel class for managing the state and logic of the Todo list.
 /// This class extends `ChangeNotifier` to notify listeners about state changes.
@@ -9,14 +11,17 @@ class TodoListViewModel extends ChangeNotifier {
   /// List of Todo items.
   List<Todo> todos = [];
 
+  /// List of available categories.
+  List<Category> categories = [];
+
   /// Controller for the title input field.
   final TextEditingController titleController = TextEditingController();
 
   /// Controller for the time input field.
   final TextEditingController timeController = TextEditingController();
 
-  /// Controller for the subject input field (optional).
-  final TextEditingController subjectController = TextEditingController();
+  /// Selected category ID for new task.
+  int? selectedCategoryId;
 
   /// Controller for the deadline input field (optional, as string).
   final TextEditingController deadlineController = TextEditingController();
@@ -32,10 +37,12 @@ class TodoListViewModel extends ChangeNotifier {
 
   /// TaskRepository instance for all task operations.
   final TaskRepository _taskRepository = TaskRepository();
+  final CategoryRepository _categoryRepository = CategoryRepository();
 
   /// Constructor that initializes the ViewModel and loads the Todo list.
   TodoListViewModel({this.userViewModel}) {
     loadTodos();
+    loadCategories();
   }
 
   /// Loads the list of Todo items from the repository, prioritized and filtered.
@@ -47,13 +54,18 @@ class TodoListViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Loads available categories.
+  Future<void> loadCategories() async {
+    categories = await _categoryRepository.getCategories();
+    notifyListeners();
+  }
+
   /// Adds a new Todo item using the repository.
   /// Clears the input fields and resets the priority/difficulty after adding.
   /// Reloads the Todo list and notifies listeners.
   Future<void> addTodo() async {
     if (titleController.text.isEmpty) return;
     final estTime = int.tryParse(timeController.text) ?? 30;
-    final subject = subjectController.text.isNotEmpty ? subjectController.text : null;
     DateTime? deadline;
     if (deadlineController.text.isNotEmpty) {
       try {
@@ -62,9 +74,15 @@ class TodoListViewModel extends ChangeNotifier {
         deadline = null;
       }
     }
+
+    // Default to first category if none selected
+    if (selectedCategoryId == null && categories.isNotEmpty) {
+      selectedCategoryId = categories.first.id;
+    }
+
     final todo = Todo(
       title: titleController.text,
-      subject: subject,
+      categoryId: selectedCategoryId,
       priority: priority,
       difficulty: difficulty,
       estimatedTime: estTime,
@@ -73,7 +91,7 @@ class TodoListViewModel extends ChangeNotifier {
     await _taskRepository.addTask(todo);
     titleController.clear();
     timeController.clear();
-    subjectController.clear();
+    selectedCategoryId = null;
     deadlineController.clear();
     priority = 1;
     difficulty = 3;
@@ -85,13 +103,13 @@ class TodoListViewModel extends ChangeNotifier {
     required String title,
     int? difficulty,
     int? estimatedTime,
-    String? subject,
+    int? categoryId,
     DateTime? deadline,
   }) async {
     if (title.isEmpty) return;
     final todo = Todo(
       title: title,
-      subject: subject,
+      categoryId: categoryId,
       priority: 1, // You can add a priority selector if needed
       difficulty: difficulty ?? 2,
       estimatedTime: estimatedTime ?? 30,
@@ -100,7 +118,7 @@ class TodoListViewModel extends ChangeNotifier {
     await _taskRepository.addTask(todo);
     titleController.clear();
     timeController.clear();
-    subjectController.clear();
+    selectedCategoryId = null;
     deadlineController.clear();
     priority = 1;
     this.difficulty = 3;
@@ -113,6 +131,14 @@ class TodoListViewModel extends ChangeNotifier {
     await _taskRepository.completeTask(todo.id!);
     if (userViewModel != null) {
       await userViewModel!.addXP(todo.difficulty, todo.estimatedTime);
+      // Also add XP to category
+      if (todo.categoryId != null) {
+        await userViewModel!.addCategoryXP(
+          todo.categoryId!,
+          todo.difficulty,
+          todo.estimatedTime,
+        );
+      }
     }
     await loadTodos();
   }
@@ -129,11 +155,13 @@ class TodoListViewModel extends ChangeNotifier {
     required int id,
     int? difficulty,
     int? estimatedTime,
+    int? categoryId,
   }) async {
     await _taskRepository.updateTask(
       id,
       difficulty: difficulty,
       estimatedTime: estimatedTime,
+      categoryId: categoryId,
     );
     await loadTodos();
   }
@@ -149,6 +177,13 @@ class TodoListViewModel extends ChangeNotifier {
       await _taskRepository.completeTask(todo.id!);
       if (userViewModel != null) {
         await userViewModel!.addXP(todo.difficulty, todo.estimatedTime);
+        if (todo.categoryId != null) {
+          await userViewModel!.addCategoryXP(
+            todo.categoryId!,
+            todo.difficulty,
+            todo.estimatedTime,
+          );
+        }
       }
     }
     await loadTodos();

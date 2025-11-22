@@ -18,47 +18,25 @@ class ToDoItem extends StatelessWidget {
     required this.onViewItem,
   });
 
-  // Function to get icon based on subject
-  IconData _getTaskTypeIcon(String? subject) {
-    switch (subject?.toLowerCase()) {
-      case 'study':
-        return Icons.school;
-      case 'work':
-        return Icons.work;
-      case 'personal':
-        return Icons.person;
-      case 'sports':
-        return Icons.sports_soccer;
-      case 'health':
-        return Icons.health_and_safety;
-      case 'relaxation':
-        return Icons.sports_esports;
-      case 'travel':
-        return Icons.flight;
-      default:
-        return Icons.task_alt;
-    }
+  // Function to get icon based on category (simplified for now)
+  IconData _getCategoryIcon(String? categoryName) {
+    return Icons.label; // Default icon for categories
   }
 
-  Color _getTaskTypeColor(String? subject) {
-    switch (subject?.toLowerCase()) {
-      case 'work':
-        return Colors.blue;
-      case 'personal':
-        return Colors.green;
-      case 'sports':
-        return Colors.orange;
-      case 'health':
-        return Colors.red;
-      case 'study':
-        return Colors.purple;
-      case 'travel':
-        return Colors.teal;
-      case 'relaxation':
-        return Colors.indigo;
-      default:
-        return tdBlue;
-    }
+  Color _getCategoryColor(String? categoryName) {
+    if (categoryName == null) return tdBlue;
+    // Simple hash to pick a color
+    final colors = [
+      Colors.blue,
+      Colors.green,
+      Colors.orange,
+      Colors.red,
+      Colors.purple,
+      Colors.teal,
+      Colors.indigo,
+      Colors.pink,
+    ];
+    return colors[categoryName.hashCode.abs() % colors.length];
   }
 
   void _showMoreOptions(BuildContext context) {
@@ -117,6 +95,8 @@ class ToDoItem extends StatelessWidget {
   Widget build(BuildContext context) {
     final isCompleted = todo.completed;
     final baseTextColor = isCompleted ? Colors.grey : tdBlack;
+    final categoryName = todo.categoryName;
+    final categoryColor = _getCategoryColor(categoryName);
 
     return Container(
       margin: const EdgeInsets.only(bottom: 20),
@@ -124,20 +104,21 @@ class ToDoItem extends StatelessWidget {
         onTap: () {
           onToDoChanged(todo.id);
         },
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(20),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 20,
+          vertical: 10,
         ),
-        contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
         tileColor: isCompleted ? Colors.grey.shade100 : Colors.white,
         leading: Container(
           padding: const EdgeInsets.all(8),
           decoration: BoxDecoration(
-            color: _getTaskTypeColor(todo.subject).withValues(alpha: 0.1),
+            color: categoryColor.withValues(alpha: 0.1),
             borderRadius: BorderRadius.circular(10),
           ),
           child: Icon(
-            _getTaskTypeIcon(todo.subject),
-            color: _getTaskTypeColor(todo.subject),
+            _getCategoryIcon(categoryName),
+            color: categoryColor,
             size: 24,
           ),
         ),
@@ -153,17 +134,14 @@ class ToDoItem extends StatelessWidget {
                       fontSize: 16,
                       fontWeight: FontWeight.w600,
                       color: baseTextColor,
-                      decoration:
-                          isCompleted ? TextDecoration.lineThrough : TextDecoration.none,
+                      decoration: isCompleted
+                          ? TextDecoration.lineThrough
+                          : TextDecoration.none,
                     ),
                   ),
                 ),
                 if (isCompleted)
-                  const Icon(
-                    Icons.close,
-                    size: 18,
-                    color: Colors.grey,
-                  ),
+                  const Icon(Icons.close, size: 18, color: Colors.grey),
               ],
             ),
             const SizedBox(height: 8),
@@ -194,19 +172,22 @@ class ToDoItem extends StatelessWidget {
                   ],
                 ),
                 const SizedBox(width: 12),
-                if (todo.subject != null)
+                if (categoryName != null)
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 2,
+                    ),
                     decoration: BoxDecoration(
-                      color: _getTaskTypeColor(todo.subject).withValues(alpha: 0.15),
+                      color: categoryColor.withValues(alpha: 0.15),
                       borderRadius: BorderRadius.circular(8),
                     ),
                     child: Text(
-                      todo.subject!,
+                      categoryName,
                       style: TextStyle(
                         fontSize: 11,
                         fontWeight: FontWeight.w500,
-                        color: _getTaskTypeColor(todo.subject),
+                        color: categoryColor,
                       ),
                     ),
                   ),
@@ -235,15 +216,10 @@ class ToDoItem extends StatelessWidget {
           ),
           child: InkWell(
             onTap: () => _showMoreOptions(context),
-            child: Icon(
-              Icons.more_horiz,
-              color: Colors.grey[600],
-              size: 20,
-            ),
+            child: Icon(Icons.more_horiz, color: Colors.grey[600], size: 20),
           ),
         ),
       ),
     );
   }
 }
-

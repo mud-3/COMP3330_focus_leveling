@@ -7,7 +7,12 @@ class TaskRepository {
   // Get all tasks + sort by priority score
   Future<List<Todo>> getPrioritizedTasks() async {
     final db = await _db.database;
-    final result = await db.query('todos');
+    // JOIN with categories to get category_name
+    final result = await db.rawQuery('''
+      SELECT t.*, c.name as category_name 
+      FROM todos t
+      LEFT JOIN categories c ON t.category_id = c.id
+    ''');
     final tasks = result.map((m) => Todo.fromMap(m)).toList();
 
     // Sort by calculated priority score
@@ -48,7 +53,7 @@ class TaskRepository {
       }
     }
 
-    // 2. Difficulty (1–5 → 10–50)
+    // 2. Difficulty (1–3 → 10–30)
     score += task.difficulty * 10;
 
     // 3. Time pressure (long task = higher priority if deadline near)
@@ -94,7 +99,12 @@ class TaskRepository {
   }
 
   // Update task difficulty and estimated time
-  Future<void> updateTask(int id, {int? difficulty, int? estimatedTime}) async {
+  Future<void> updateTask(
+    int id, {
+    int? difficulty,
+    int? estimatedTime,
+    int? categoryId,
+  }) async {
     final db = await _db.database;
     final updates = <String, dynamic>{};
 
@@ -103,6 +113,9 @@ class TaskRepository {
     }
     if (estimatedTime != null) {
       updates['estimated_time'] = estimatedTime;
+    }
+    if (categoryId != null) {
+      updates['category_id'] = categoryId;
     }
 
     if (updates.isNotEmpty) {
