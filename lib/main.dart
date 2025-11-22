@@ -4,9 +4,9 @@ import 'viewmodels/user_viewmodel.dart';
 import 'viewmodels/task_viewmodel.dart';
 import 'viewmodels/session_viewmodel.dart';
 import 'viewmodels/analytics_viewmodel.dart';
+import 'viewmodels/home_viewmodel.dart';
 import 'package:provider/provider.dart';
 import 'views/screens/home.dart';
-
 
 void main() {
   runApp(const FocusLevelingApp());
@@ -18,7 +18,8 @@ class FocusLevelingApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     SystemChrome.setSystemUIOverlayStyle(
-        SystemUiOverlayStyle(statusBarColor: Colors.transparent));
+      SystemUiOverlayStyle(statusBarColor: Colors.transparent),
+    );
     return MultiProvider(
       providers: [
         ChangeNotifierProvider(create: (_) => UserViewModel()),
@@ -29,6 +30,7 @@ class FocusLevelingApp extends StatelessWidget {
         ),
         ChangeNotifierProvider(create: (_) => SessionViewModel()),
         ChangeNotifierProvider(create: (_) => AnalyticsViewModel()),
+        ChangeNotifierProvider(create: (_) => HomeViewModel()),
       ],
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
@@ -37,6 +39,5 @@ class FocusLevelingApp extends StatelessWidget {
         home: const Home(),
       ),
     );
-
   }
 }
