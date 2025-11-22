@@ -21,4 +21,20 @@ class GamificationService {
   int calculateHealthAfterRestore(int currentHealth, int amount) {
     return (currentHealth + amount).clamp(0, 100);
   }
+
+  int calculateHealthDecrease(int currentHealth, int difficulty) {
+    int penalty;
+    if (difficulty == 1) {
+      penalty = 1; // Easy
+    } else if (difficulty == 2) {
+      penalty = 2; // Normal
+    } else {
+      penalty = 3; // Hard (3)
+    }
+    return (currentHealth - penalty).clamp(0, 100);
+  }
+
+  int calculateHealthRegen(int currentHealth) {
+    return (currentHealth + 5).clamp(0, 100);
+  }
 }

@@ -1,11 +1,11 @@
 class Todo {
   final int? id;
   final String title;
-  final String? subject;          // NEW: for analytics
-  final int priority;             // 1=Low, 2=Medium, 3=High
-  final int difficulty;           // 1–5 (RPG difficulty)
-  final int estimatedTime;        // minutes
-  final DateTime? deadline;       // NEW: due date
+  final String? subject; // NEW: for analytics
+  final int priority; // 1=Low, 2=Medium, 3=High
+  final int difficulty; // 1–3 (RPG difficulty)
+  final int estimatedTime; // minutes
+  final DateTime? deadline; // NEW: due date
   final bool completed;
   final DateTime? completedDate;
 

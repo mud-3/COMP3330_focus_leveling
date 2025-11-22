@@ -83,6 +83,12 @@ class _WorkSessionScreenState extends State<WorkSessionScreen> {
       todoId: task.id!,
       subject: task.subject ?? 'General',
     );
+
+    // Start Health Decay
+    if (mounted) {
+      context.read<UserViewModel>().startWorkLoop(task.difficulty);
+    }
+
     setState(() {
       _selectedTask = task;
     });
@@ -94,6 +100,11 @@ class _WorkSessionScreenState extends State<WorkSessionScreen> {
     TodoListViewModel taskVM,
   ) async {
     _stopTimer();
+
+    // Start Health Regen
+    if (mounted) {
+      context.read<UserViewModel>().startRegenLoop();
+    }
 
     if (_selectedTask == null) return;
 
@@ -165,7 +176,7 @@ class _WorkSessionScreenState extends State<WorkSessionScreen> {
             TextField(
               controller: difficultyController,
               decoration: const InputDecoration(
-                labelText: 'New Difficulty (1-5)',
+                labelText: 'New Difficulty (1-3)',
               ),
               keyboardType: TextInputType.number,
             ),
@@ -183,8 +194,9 @@ class _WorkSessionScreenState extends State<WorkSessionScreen> {
           ElevatedButton(
             onPressed: () async {
               final newDiff =
-                  int.tryParse(difficultyController.text) ??
-                  _selectedTask!.difficulty;
+                  (int.tryParse(difficultyController.text) ??
+                          _selectedTask!.difficulty)
+                      .clamp(1, 3);
               final newTime =
                   int.tryParse(timeController.text) ??
                   _selectedTask!.estimatedTime;
@@ -222,12 +234,39 @@ class _WorkSessionScreenState extends State<WorkSessionScreen> {
   Widget build(BuildContext context) {
     final sessionVM = Provider.of<SessionViewModel>(context);
     final taskVM = Provider.of<TodoListViewModel>(context);
+    final userVM = Provider.of<UserViewModel>(context);
+
+    // Check for low health auto-pause
+    if (sessionVM.isRunning && (userVM.user?.health ?? 100) <= 10) {
+      // Use addPostFrameCallback to avoid state changes during build
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        sessionVM.pauseSession();
+        _stopTimer();
+        userVM.startRegenLoop(); // Switch to regen
+        showDialog(
+          context: context,
+          barrierDismissible: false,
+          builder: (context) => AlertDialog(
+            title: const Text('⚠️ Health Critical!'),
+            content: const Text(
+              'Your health has dropped to 10 or below. The session has been paused automatically. Please take a break!',
+            ),
+            actions: [
+              ElevatedButton(
+                onPressed: () => Navigator.pop(context),
+                child: const Text('OK, I will rest'),
+              ),
+            ],
+          ),
+        );
+      });
+    }
 
     return Scaffold(
       appBar: AppBar(title: const Text('Start Leveling Up')),
       body: _selectedTask == null
           ? _buildTaskSelectionView(sessionVM)
-          : _buildWorkingView(sessionVM, taskVM),
+          : _buildWorkingView(sessionVM, taskVM, userVM),
     );
   }
 
@@ -353,11 +392,13 @@ class _WorkSessionScreenState extends State<WorkSessionScreen> {
   Widget _buildWorkingView(
     SessionViewModel sessionVM,
     TodoListViewModel taskVM,
+    UserViewModel userVM,
   ) {
     final elapsed = sessionVM.elapsedTime;
     final hours = elapsed.inHours;
     final minutes = elapsed.inMinutes % 60;
     final seconds = elapsed.inSeconds % 60;
+    final health = userVM.user?.health ?? 100;
 
     return Padding(
       padding: const EdgeInsets.all(24.0),
@@ -388,7 +429,35 @@ class _WorkSessionScreenState extends State<WorkSessionScreen> {
               Text(' ${_selectedTask!.estimatedTime} min'),
             ],
           ),
-          const SizedBox(height: 48),
+          const SizedBox(height: 32),
+
+          // Health Bar
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              const Icon(Icons.favorite, color: Colors.red),
+              const SizedBox(width: 8),
+              Text(
+                'HP: $health/100',
+                style: const TextStyle(fontWeight: FontWeight.bold),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          SizedBox(
+            width: 200,
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(8),
+              child: LinearProgressIndicator(
+                value: health / 100,
+                backgroundColor: Colors.red.withValues(alpha: 0.2),
+                valueColor: const AlwaysStoppedAnimation<Color>(Colors.red),
+                minHeight: 10,
+              ),
+            ),
+          ),
+
+          const SizedBox(height: 32),
           Text(
             '${hours.toString().padLeft(2, '0')}:${minutes.toString().padLeft(2, '0')}:${seconds.toString().padLeft(2, '0')}',
             style: const TextStyle(fontSize: 72, fontWeight: FontWeight.bold),
@@ -413,6 +482,8 @@ class _WorkSessionScreenState extends State<WorkSessionScreen> {
                   onPressed: () {
                     sessionVM.pauseSession();
                     _stopTimer();
+                    userVM
+                        .startRegenLoop(); // Pause means regen starts? Or just pause decay? Prompt says "When not working (paused...) regenerate"
                   },
                   icon: const Icon(Icons.pause),
                   label: const Text('Pause'),
@@ -425,6 +496,7 @@ class _WorkSessionScreenState extends State<WorkSessionScreen> {
                   onPressed: () {
                     sessionVM.resumeSession();
                     _startTimer(sessionVM);
+                    userVM.startWorkLoop(_selectedTask!.difficulty);
                   },
                   icon: const Icon(Icons.play_arrow),
                   label: const Text('Resume'),

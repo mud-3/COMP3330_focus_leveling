@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:focus_leveling/data/models/user_profile.dart';
 import 'package:focus_leveling/data/repository/user_repository.dart';
@@ -29,6 +30,7 @@ class UserViewModel extends ChangeNotifier {
 
   UserViewModel() {
     loadUser();
+    startRegenLoop();
   }
 
   Future<void> loadUser() async {
@@ -167,5 +169,56 @@ class UserViewModel extends ChangeNotifier {
 
   int _getMaxXp(int level) {
     return 1000 + (level - 1) * 200;
+  }
+
+  // Health System
+  Timer? _healthTimer;
+  bool _isWorking = false;
+  int _currentDifficulty = 1;
+
+  void startRegenLoop() {
+    _isWorking = false;
+    _startHealthTimer();
+  }
+
+  void startWorkLoop(int difficulty) {
+    _isWorking = true;
+    _currentDifficulty = difficulty;
+    _startHealthTimer();
+  }
+
+  void stopHealthLoop() {
+    _healthTimer?.cancel();
+    _healthTimer = null;
+  }
+
+  void _startHealthTimer() {
+    _healthTimer?.cancel();
+    _healthTimer = Timer.periodic(const Duration(minutes: 1), (timer) async {
+      if (_user == null) return;
+
+      int newHealth;
+      if (_isWorking) {
+        newHealth = _gamificationService.calculateHealthDecrease(
+          _user!.health,
+          _currentDifficulty,
+        );
+      } else {
+        if (_user!.health >= 100) return; // Max health
+        newHealth = _gamificationService.calculateHealthRegen(_user!.health);
+      }
+
+      if (newHealth != _user!.health) {
+        _user = _user!.copyWith(health: newHealth);
+        await _userRepository.updateUser(_user!);
+        notifyListeners();
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _healthTimer?.cancel();
+    super.dispose();
   }
 }

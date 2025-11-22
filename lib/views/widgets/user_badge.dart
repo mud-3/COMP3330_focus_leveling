@@ -7,11 +7,8 @@ class UserBadge extends StatelessWidget {
   final bool compact;
   final EdgeInsetsGeometry? padding;
 
-  const UserBadge({
-    Key? key,
-    this.compact = false,
-    this.padding,
-  }) : super(key: key);
+  const UserBadge({Key? key, this.compact = false, this.padding})
+    : super(key: key);
 
   @override
   Widget build(BuildContext context) {
@@ -47,8 +44,9 @@ class UserBadge extends StatelessWidget {
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisAlignment:
-                compact ? MainAxisAlignment.center : MainAxisAlignment.spaceBetween,
+                mainAxisAlignment: compact
+                    ? MainAxisAlignment.center
+                    : MainAxisAlignment.spaceBetween,
                 children: [
                   Text(
                     user.name,
@@ -67,6 +65,7 @@ class UserBadge extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 2),
+                  // XP Bar
                   ClipRRect(
                     borderRadius: BorderRadius.circular(4),
                     child: LinearProgressIndicator(
@@ -84,6 +83,28 @@ class UserBadge extends StatelessWidget {
                       color: Colors.grey[700],
                     ),
                   ),
+                  const SizedBox(height: 4),
+                  // Health Bar
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(4),
+                    child: LinearProgressIndicator(
+                      value: (user.health / 100).clamp(0.0, 1.0),
+                      backgroundColor: Colors.red.withValues(alpha: 0.2),
+                      valueColor: const AlwaysStoppedAnimation<Color>(
+                        Colors.red,
+                      ),
+                      minHeight: compact ? 3 : 5,
+                    ),
+                  ),
+                  const SizedBox(height: 1),
+                  Text(
+                    'HP: ${user.health}/100',
+                    style: TextStyle(
+                      fontSize: compact ? 9 : 10,
+                      color: Colors.red[700],
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
                 ],
               ),
             ),
@@ -91,7 +112,8 @@ class UserBadge extends StatelessWidget {
         );
 
         return Container(
-          padding: padding ??
+          padding:
+              padding ??
               EdgeInsets.symmetric(
                 horizontal: compact ? 8 : 12,
                 vertical: compact ? 4 : 8,

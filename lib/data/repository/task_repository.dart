@@ -88,25 +88,25 @@ class TaskRepository {
     );
   }
 
-// Update task difficulty and estimated time
+  Future<int> insertTask(Todo task) async {
+    final db = await _db.database;
+    return await db.insert('todos', task.toMap());
+  }
+
+  // Update task difficulty and estimated time
   Future<void> updateTask(int id, {int? difficulty, int? estimatedTime}) async {
     final db = await _db.database;
     final updates = <String, dynamic>{};
 
     if (difficulty != null) {
-      updates['difficulty'] = difficulty.clamp(1, 5);
+      updates['difficulty'] = difficulty.clamp(1, 3);
     }
     if (estimatedTime != null) {
       updates['estimated_time'] = estimatedTime;
     }
 
     if (updates.isNotEmpty) {
-      await db.update(
-        'todos',
-        updates,
-        where: 'id = ?',
-        whereArgs: [id],
-      );
+      await db.update('todos', updates, where: 'id = ?', whereArgs: [id]);
     }
   }
 }
