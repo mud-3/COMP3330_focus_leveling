@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '/data/models/todo.dart';
 import '../constants/colors.dart';
+import '../screens/boss_detail_screen.dart';
 
 class ToDoItem extends StatelessWidget {
   final Todo todo;
@@ -85,7 +86,6 @@ class ToDoItem extends StatelessWidget {
   Widget build(BuildContext context) {
     final isCompleted = todo.completed;
     final baseTextColor = isCompleted ? Colors.grey : tdBlack;
-    final categoryName = todo.categoryName;
     final categoryColor = _getCategoryColor(todo.categoryColor);
 
     return Container(
@@ -162,25 +162,103 @@ class ToDoItem extends StatelessWidget {
                   ],
                 ),
                 const SizedBox(width: 12),
-                if (categoryName != null)
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 8,
-                      vertical: 2,
-                    ),
-                    decoration: BoxDecoration(
-                      color: categoryColor.withValues(alpha: 0.15),
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: Text(
-                      categoryName,
-                      style: TextStyle(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w500,
-                        color: categoryColor,
+                // Category & Boss Chips
+                Row(
+                  children: [
+                    if (todo.categoryName != null) ...[
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 2,
+                        ),
+                        decoration: BoxDecoration(
+                          color: Color(
+                            todo.categoryColor ?? 0xFF2196F3,
+                          ).withOpacity(0.1),
+                          borderRadius: BorderRadius.circular(4),
+                          border: Border.all(
+                            color: Color(
+                              todo.categoryColor ?? 0xFF2196F3,
+                            ).withOpacity(0.5),
+                            width: 0.5,
+                          ),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            if (todo.categoryIcon != null) ...[
+                              Icon(
+                                IconData(
+                                  todo.categoryIcon!,
+                                  fontFamily: 'MaterialIcons',
+                                ),
+                                size: 12,
+                                color: Color(todo.categoryColor ?? 0xFF2196F3),
+                              ),
+                              const SizedBox(width: 4),
+                            ],
+                            Text(
+                              todo.categoryName!,
+                              style: TextStyle(
+                                fontSize: 10,
+                                color: Color(todo.categoryColor ?? 0xFF2196F3),
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
-                    ),
-                  ),
+                      const SizedBox(width: 8),
+                    ],
+                    if (todo.bossName != null)
+                      GestureDetector(
+                        onTap: () {
+                          if (todo.bossId != null) {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) =>
+                                    BossDetailScreen(bossId: todo.bossId!),
+                              ),
+                            );
+                          }
+                        },
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 2,
+                          ),
+                          decoration: BoxDecoration(
+                            color: Colors.purple.withOpacity(0.1),
+                            borderRadius: BorderRadius.circular(4),
+                            border: Border.all(
+                              color: Colors.purple.withOpacity(0.5),
+                              width: 0.5,
+                            ),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const Icon(
+                                Icons.whatshot,
+                                size: 12,
+                                color: Colors.purple,
+                              ),
+                              const SizedBox(width: 4),
+                              Text(
+                                todo.bossName!,
+                                style: const TextStyle(
+                                  fontSize: 10,
+                                  color: Colors.purple,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
               ],
             ),
             const SizedBox(height: 4),

@@ -11,6 +11,8 @@ class Todo {
   final DateTime? deadline; // NEW: due date
   final bool completed;
   final DateTime? completedDate;
+  final String? bossId; // NEW: Link to Boss
+  final String? bossName; // Transient: Joined from DB
 
   Todo({
     this.id,
@@ -25,6 +27,8 @@ class Todo {
     this.deadline,
     this.completed = false,
     this.completedDate,
+    this.bossId,
+    this.bossName,
   });
 
   Map<String, dynamic> toMap() {
@@ -38,6 +42,7 @@ class Todo {
       'deadline': deadline?.millisecondsSinceEpoch,
       'completed': completed ? 1 : 0,
       'completed_date': completedDate?.toIso8601String(),
+      'boss_id': bossId,
     };
   }
 
@@ -59,6 +64,8 @@ class Todo {
       completedDate: map['completed_date'] != null
           ? DateTime.parse(map['completed_date'])
           : null,
+      bossId: map['boss_id'],
+      bossName: map['boss_name'], // Needs JOIN
     );
   }
 
@@ -76,6 +83,8 @@ class Todo {
     DateTime? deadline,
     bool? completed,
     DateTime? completedDate,
+    String? bossId,
+    String? bossName,
   }) {
     return Todo(
       id: id ?? this.id,
@@ -90,6 +99,8 @@ class Todo {
       deadline: deadline ?? this.deadline,
       completed: completed ?? this.completed,
       completedDate: completedDate ?? this.completedDate,
+      bossId: bossId ?? this.bossId,
+      bossName: bossName ?? this.bossName,
     );
   }
 }

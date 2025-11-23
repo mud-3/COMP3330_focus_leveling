@@ -1,4 +1,5 @@
 import 'package:sqflite/sqflite.dart';
+import 'package:flutter/foundation.dart';
 import 'package:path/path.dart';
 import '../models/todo.dart';
 
@@ -14,13 +15,18 @@ class DatabaseHelper {
     return _database!;
   }
 
+  @visibleForTesting
+  static void reset() {
+    _database = null;
+  }
+
   Future<Database> _initDB(String filePath) async {
     final dbPath = await getDatabasesPath();
     final path = join(dbPath, filePath);
 
     return await openDatabase(
       path,
-      version: 6, // Bumped for Session Name
+      version: 7, // Bumped for Boss Feature
       onCreate: _createDB,
       onUpgrade: _onUpgrade,
     );
@@ -72,6 +78,7 @@ class DatabaseHelper {
       completed INTEGER NOT NULL DEFAULT 0,
       completed_date TEXT,
       start_time TEXT,
+      boss_id TEXT,
       FOREIGN KEY (category_id) REFERENCES categories (id)
     )
     ''');
@@ -137,7 +144,25 @@ class DatabaseHelper {
         description TEXT,
         health INTEGER DEFAULT 100,
         defeated INTEGER DEFAULT 0,
-        defeated_at INTEGER
+        defeated_at INTEGER,
+        start_time INTEGER,
+        deadline INTEGER,
+        total_xp INTEGER DEFAULT 0,
+        total_time INTEGER DEFAULT 0
+      )
+    ''');
+
+    // === New: Milestones ===
+    await db.execute('''
+      CREATE TABLE milestones (
+        id TEXT PRIMARY KEY,
+        boss_id TEXT NOT NULL,
+        description TEXT NOT NULL,
+        is_completed INTEGER DEFAULT 0,
+        deadline INTEGER,
+        order_index INTEGER DEFAULT 0,
+        xp_reward INTEGER DEFAULT 50,
+        FOREIGN KEY (boss_id) REFERENCES bosses (id) ON DELETE CASCADE
       )
     ''');
 
@@ -371,6 +396,42 @@ class DatabaseHelper {
       // Add session_name column to sessions
       try {
         await db.execute('ALTER TABLE sessions ADD COLUMN session_name TEXT');
+      } catch (e) {
+        // Ignore if already exists
+      }
+    }
+    if (oldVersion < 7) {
+      // === Boss Feature ===
+      await db.execute('''
+        CREATE TABLE bosses (
+          id TEXT PRIMARY KEY,
+          name TEXT NOT NULL,
+          description TEXT,
+          health INTEGER DEFAULT 100,
+          defeated INTEGER DEFAULT 0,
+          defeated_at INTEGER,
+          start_time INTEGER,
+          deadline INTEGER,
+          total_xp INTEGER DEFAULT 0,
+          total_time INTEGER DEFAULT 0
+        )
+      ''');
+
+      await db.execute('''
+        CREATE TABLE milestones (
+          id TEXT PRIMARY KEY,
+          boss_id TEXT NOT NULL,
+          description TEXT NOT NULL,
+          is_completed INTEGER DEFAULT 0,
+          deadline INTEGER,
+          order_index INTEGER DEFAULT 0,
+          xp_reward INTEGER DEFAULT 50,
+          FOREIGN KEY (boss_id) REFERENCES bosses (id) ON DELETE CASCADE
+        )
+      ''');
+
+      try {
+        await db.execute('ALTER TABLE todos ADD COLUMN boss_id TEXT');
       } catch (e) {
         // Ignore if already exists
       }

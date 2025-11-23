@@ -104,12 +104,14 @@ class TodoListViewModel extends ChangeNotifier {
     int? difficulty,
     int? estimatedTime,
     int? categoryId,
+    String? bossId,
     DateTime? deadline,
   }) async {
     if (title.isEmpty) return;
     final todo = Todo(
       title: title,
       categoryId: categoryId,
+      bossId: bossId,
       priority: 1, // You can add a priority selector if needed
       difficulty: difficulty ?? 2,
       estimatedTime: estimatedTime ?? 30,

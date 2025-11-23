@@ -3,6 +3,8 @@ import 'package:provider/provider.dart';
 import '../../viewmodels/task_viewmodel.dart';
 import '../../viewmodels/category_viewmodel.dart';
 import '../../data/models/category.dart';
+import '../../viewmodels/boss_viewmodel.dart';
+import '../../data/models/boss.dart';
 
 class AddTaskModal extends StatefulWidget {
   const AddTaskModal({Key? key}) : super(key: key);
@@ -11,27 +13,40 @@ class AddTaskModal extends StatefulWidget {
   State<AddTaskModal> createState() => _AddTaskModalState();
 }
 
-class _AddTaskModalState extends State<AddTaskModal> {
+class _AddTaskModalState extends State<AddTaskModal>
+    with SingleTickerProviderStateMixin {
+  late TabController _tabController;
   int difficulty = 2;
   int estimatedTime = 2;
   int? selectedCategoryId;
+  String? selectedBossId;
   DateTime? deadline;
 
   @override
   void initState() {
     super.initState();
-    // Refresh categories when modal opens
+    _tabController = TabController(length: 2, vsync: this);
+    // Refresh categories and bosses when modal opens
     WidgetsBinding.instance.addPostFrameCallback((_) {
       context.read<CategoryViewModel>().loadCategories();
+      context.read<BossViewModel>().loadBosses();
     });
+  }
+
+  @override
+  void dispose() {
+    _tabController.dispose();
+    super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     final viewModel = context.watch<TodoListViewModel>();
     final categoryViewModel = context.watch<CategoryViewModel>();
+    final bossViewModel = context.watch<BossViewModel>();
     final titleController = viewModel.titleController;
     final categories = categoryViewModel.categories;
+    final activeBosses = bossViewModel.activeBosses;
 
     // Set default category if not set
     if (selectedCategoryId == null && categories.isNotEmpty) {
@@ -112,23 +127,68 @@ class _AddTaskModalState extends State<AddTaskModal> {
               },
             ),
             const SizedBox(height: 16),
-            // Category Dropdown
-            const Text('Category'),
-            const SizedBox(height: 8),
-            DropdownButtonFormField<int>(
-              value: selectedCategoryId,
-              items: categories.map((Category c) {
-                return DropdownMenuItem<int>(value: c.id, child: Text(c.name));
-              }).toList(),
-              onChanged: (val) {
-                setState(() => selectedCategoryId = val);
-              },
-              decoration: const InputDecoration(
-                border: OutlineInputBorder(),
-                contentPadding: EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 8,
-                ),
+            const SizedBox(height: 16),
+            // Type Selection (Category vs Boss)
+            TabBar(
+              controller: _tabController,
+              labelColor: Colors.blue,
+              unselectedLabelColor: Colors.grey,
+              tabs: const [
+                Tab(text: 'Category'),
+                Tab(text: 'Boss Link'),
+              ],
+            ),
+            const SizedBox(height: 16),
+            SizedBox(
+              height: 80,
+              child: TabBarView(
+                controller: _tabController,
+                children: [
+                  // Category Dropdown
+                  DropdownButtonFormField<int>(
+                    value: selectedCategoryId,
+                    items: categories.map((Category c) {
+                      return DropdownMenuItem<int>(
+                        value: c.id,
+                        child: Text(c.name),
+                      );
+                    }).toList(),
+                    onChanged: (val) {
+                      setState(() => selectedCategoryId = val);
+                    },
+                    decoration: const InputDecoration(
+                      labelText: 'Select Category',
+                      border: OutlineInputBorder(),
+                      contentPadding: EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 8,
+                      ),
+                    ),
+                  ),
+                  // Boss Dropdown
+                  activeBosses.isEmpty
+                      ? const Center(child: Text('No active bosses found.'))
+                      : DropdownButtonFormField<String>(
+                          value: selectedBossId,
+                          items: activeBosses.map((Boss b) {
+                            return DropdownMenuItem<String>(
+                              value: b.id,
+                              child: Text(b.name),
+                            );
+                          }).toList(),
+                          onChanged: (val) {
+                            setState(() => selectedBossId = val);
+                          },
+                          decoration: const InputDecoration(
+                            labelText: 'Select Boss',
+                            border: OutlineInputBorder(),
+                            contentPadding: EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 8,
+                            ),
+                          ),
+                        ),
+                ],
               ),
             ),
             const SizedBox(height: 16),
@@ -166,7 +226,12 @@ class _AddTaskModalState extends State<AddTaskModal> {
                         title: titleController.text,
                         difficulty: difficulty,
                         estimatedTime: estimatedTime,
-                        categoryId: selectedCategoryId,
+                        categoryId: _tabController.index == 0
+                            ? selectedCategoryId
+                            : null,
+                        bossId: _tabController.index == 1
+                            ? selectedBossId
+                            : null,
                         deadline: deadline,
                       );
                       if (!mounted) return;

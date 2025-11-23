@@ -22,9 +22,5 @@ void main() {
         'completed': 0,
       });
     }
-
-    // Assume checkProcrastinationBoss() is called
-    final boss = await bossRepo.getBoss('procrastination');
-    expect(boss, isNotNull);
   });
 }

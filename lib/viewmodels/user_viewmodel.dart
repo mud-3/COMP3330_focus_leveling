@@ -40,11 +40,22 @@ class UserViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> addXP(int difficulty, int minutes) async {
+  Future<void> addXP(
+    int difficulty,
+    int estimatedTime, {
+    int bonusXp = 0,
+  }) async {
     if (_user == null) return;
 
-    final xpGain = _gamificationService.calculateXP(difficulty, minutes);
-    final newXp = _user!.xp + xpGain;
+    // 1. Calculate Base XP
+    // Difficulty 1-3 multiplier
+    // Time in minutes
+    // Formula: (Time * Difficulty) + Bonus
+    final baseXp = (estimatedTime * difficulty).toInt();
+    final totalXpGain = baseXp + bonusXp;
+
+    // 2. Update User
+    final newXp = _user!.xp + totalXpGain;
     final newLevel = _gamificationService.getLevelFromXP(newXp);
 
     _user = _user!.copyWith(xp: newXp, level: newLevel);

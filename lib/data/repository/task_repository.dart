@@ -7,11 +7,14 @@ class TaskRepository {
   // Get all tasks + sort by priority score
   Future<List<Todo>> getPrioritizedTasks() async {
     final db = await _db.database;
-    // JOIN with categories to get category_name
+    // JOIN with categories and bosses to get names
     final result = await db.rawQuery('''
-      SELECT t.*, c.name as category_name, c.color as category_color, c.icon as category_icon
+      SELECT t.*, 
+             c.name as category_name, c.color as category_color, c.icon as category_icon,
+             b.name as boss_name
       FROM todos t
       LEFT JOIN categories c ON t.category_id = c.id
+      LEFT JOIN bosses b ON t.boss_id = b.id
     ''');
     final tasks = result.map((m) => Todo.fromMap(m)).toList();
 
@@ -104,6 +107,7 @@ class TaskRepository {
     int? difficulty,
     int? estimatedTime,
     int? categoryId,
+    String? bossId,
   }) async {
     final db = await _db.database;
     final updates = <String, dynamic>{};
@@ -116,6 +120,9 @@ class TaskRepository {
     }
     if (categoryId != null) {
       updates['category_id'] = categoryId;
+    }
+    if (bossId != null) {
+      updates['boss_id'] = bossId;
     }
 
     if (updates.isNotEmpty) {

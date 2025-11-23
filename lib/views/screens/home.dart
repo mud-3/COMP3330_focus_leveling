@@ -14,6 +14,7 @@ import '../widgets/add_task_modal.dart';
 import '../widgets/record_session_modal.dart';
 import '../widgets/home_app_bar.dart';
 import 'manage_categories_screen.dart';
+import 'boss_list_screen.dart';
 
 class Home extends StatefulWidget {
   const Home({Key? key}) : super(key: key);
@@ -150,6 +151,18 @@ class _HomeState extends State<Home> {
                 alignment: Alignment.bottomCenter,
                 child: Row(
                   children: [
+                    IconButton(
+                      icon: const Icon(Icons.whatshot, color: tdRed, size: 30),
+                      onPressed: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => const BossListScreen(),
+                          ),
+                        );
+                      },
+                    ),
+                    const SizedBox(width: 10),
                     Expanded(
                       child: Container(
                         margin: const EdgeInsets.only(

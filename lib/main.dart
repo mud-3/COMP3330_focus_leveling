@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:focus_leveling/viewmodels/boss_viewmodel.dart';
 import 'viewmodels/user_viewmodel.dart';
 import 'viewmodels/task_viewmodel.dart';
 import 'viewmodels/session_viewmodel.dart';
@@ -33,6 +34,7 @@ class FocusLevelingApp extends StatelessWidget {
         ChangeNotifierProvider(create: (_) => AnalyticsViewModel()),
         ChangeNotifierProvider(create: (_) => HomeViewModel()),
         ChangeNotifierProvider(create: (_) => CategoryViewModel()),
+        ChangeNotifierProvider(create: (_) => BossViewModel())
       ],
       child: MaterialApp(
         debugShowCheckedModeBanner: false,

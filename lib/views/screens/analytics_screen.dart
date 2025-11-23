@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:focus_leveling/viewmodels/analytics_viewmodel.dart';
 import '../constants/colors.dart';
 import 'package:focus_leveling/data/services/gamification_service.dart';
+import '../../viewmodels/boss_viewmodel.dart';
 
 class AnalyticsScreen extends StatefulWidget {
   const AnalyticsScreen({Key? key}) : super(key: key);
@@ -18,13 +19,14 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
     // Load analytics once when the screen is first shown
     WidgetsBinding.instance.addPostFrameCallback((_) {
       context.read<AnalyticsViewModel>().loadAnalytics();
+      context.read<BossViewModel>().loadBosses();
     });
   }
 
   @override
   Widget build(BuildContext context) {
-    return Consumer<AnalyticsViewModel>(
-      builder: (context, vm, child) {
+    return Consumer2<AnalyticsViewModel, BossViewModel>(
+      builder: (context, vm, bossVm, child) {
         return Scaffold(
           backgroundColor: tdBGColor,
           appBar: AppBar(
@@ -45,7 +47,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                       const SizedBox(height: 16),
                       _buildWeeklyHoursChart(vm),
                       const SizedBox(height: 16),
-                      _buildTrophyRoom(vm),
+                      _buildTrophyRoom(vm, bossVm),
                       const SizedBox(height: 16),
                       _buildCompletionRateCard(vm),
                       const SizedBox(height: 16),
@@ -170,10 +172,11 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
     );
   }
 
-  Widget _buildTrophyRoom(AnalyticsViewModel vm) {
+  Widget _buildTrophyRoom(AnalyticsViewModel vm, BossViewModel bossVm) {
     final gamificationService = GamificationService();
+    final defeatedBosses = bossVm.defeatedBosses;
 
-    if (vm.categories.isEmpty) {
+    if (vm.categories.isEmpty && defeatedBosses.isEmpty) {
       return const SizedBox.shrink();
     }
 
@@ -226,6 +229,41 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                 );
               },
             ),
+            if (defeatedBosses.isNotEmpty) ...[
+              const SizedBox(height: 16),
+              const Text(
+                'Defeated Bosses',
+                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+              ),
+              const SizedBox(height: 8),
+              ListView.separated(
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                itemCount: defeatedBosses.length,
+                separatorBuilder: (context, index) => const Divider(),
+                itemBuilder: (context, index) {
+                  final boss = defeatedBosses[index];
+                  return ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    leading: CircleAvatar(
+                      backgroundColor: Colors.red.withOpacity(0.1),
+                      child: const Icon(Icons.whatshot, color: Colors.red),
+                    ),
+                    title: Text(
+                      boss.name,
+                      style: const TextStyle(fontWeight: FontWeight.bold),
+                    ),
+                    subtitle: Text(
+                      'Defeated on ${boss.defeatedAt?.toString().split(' ')[0]}',
+                    ),
+                    trailing: const Icon(
+                      Icons.emoji_events,
+                      color: Colors.amber,
+                    ),
+                  );
+                },
+              ),
+            ],
           ],
         ),
       ),
