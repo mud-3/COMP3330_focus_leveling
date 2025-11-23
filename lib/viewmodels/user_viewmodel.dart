@@ -127,7 +127,7 @@ class UserViewModel extends ChangeNotifier {
     }
 
     // 2. Calculate Updates
-    final xpGain = session.xpEarned ?? 0;
+    final xpGain = session.xpEarned;
     final newXp = _user!.xp + xpGain;
     final newLevel = _gamificationService.getLevelFromXP(newXp);
 
