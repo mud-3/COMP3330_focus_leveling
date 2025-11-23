@@ -80,9 +80,14 @@
 ### Test #12: Multiple Tasks And Display Overflow
 - Steps: Add tasks with different difficulty levels and lengths.
 - Expected: List well, and can be sorted when "Start Leveling Up!".
-- Actual: No matter the energy level, the task sorting remains unchanged (<img width="404" height="845" alt="image" src="https://github.com/user-attachments/assets/f815285f-d4a4-4fff-942c-8b1300014a0b" /> <img width="417" height="836" alt="image" src="https://github.com/user-attachments/assets/2f06347e-ea92-4a7a-9b9f-6b7f352b4fa1" />
-). There are Overflow issue on icon (Top Bar) & task with long desription (33Health<img width="387" height="151" alt="image" src="https://github.com/user-attachments/assets/174e1f82-09ea-45bf-b726-e607b9c90eb1" />
-, 23relax<img width="420" height="866" alt="image" src="https://github.com/user-attachments/assets/e7c73f9d-8952-4f4b-a3f6-3248d9dd9cde" />
-, 32relax<img width="374" height="143" alt="image" src="https://github.com/user-attachments/assets/753a3362-5876-4527-92b9-eb73dd79d6cc" />
-)
-- Notes: Add a flag to reduce duplicate messages.
+- Actual: No matter the energy level, the task sorting remains unchanged 
+(<img width="404" height="845" alt="image" src="https://github.com/user-attachments/assets/f815285f-d4a4-4fff-942c-8b1300014a0b" /> 
+<img width="417" height="836" alt="image" src="https://github.com/user-attachments/assets/2f06347e-ea92-4a7a-9b9f-6b7f352b4fa1" />). 
+There are Overflow issues on the icon (Top Bar) & the task with a long description 
+(33Health
+<img width="387" height="151" alt="image" src="https://github.com/user-attachments/assets/174e1f82-09ea-45bf-b726-e607b9c90eb1" />
+, 23relax
+<img width="420" height="866" alt="image" src="https://github.com/user-attachments/assets/e7c73f9d-8952-4f4b-a3f6-3248d9dd9cde" />
+, 32relax
+<img width="374" height="143" alt="image" src="https://github.com/user-attachments/assets/753a3362-5876-4527-92b9-eb73dd79d6cc" />)
+- Notes: Fix the sizing.
