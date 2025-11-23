@@ -206,7 +206,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                       category.color,
                     ).withValues(alpha: 0.1),
                     child: Icon(
-                      IconData(category.icon, fontFamily: 'MaterialIcons'),
+                      _getBadgeIcon(badge),
                       color: Color(category.color),
                     ),
                   ),
@@ -328,5 +328,15 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
         ),
       ),
     );
+  }
+
+  IconData _getBadgeIcon(String badgeName) {
+    if (badgeName.contains('Legendary')) return Icons.workspace_premium;
+    if (badgeName.contains('Pro')) return Icons.military_tech;
+    if (badgeName.contains('Epic')) return Icons.star;
+    if (badgeName.contains('Veteran')) return Icons.verified;
+    if (badgeName.contains('Experienced')) return Icons.explore;
+    if (badgeName.contains('Junior')) return Icons.school;
+    return Icons.emoji_events; // Rookie
   }
 }

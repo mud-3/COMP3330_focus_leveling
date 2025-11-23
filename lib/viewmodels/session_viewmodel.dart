@@ -112,10 +112,6 @@ class SessionViewModel extends ChangeNotifier {
     return _sessionRepository.getXpByDateRange(start, end);
   }
 
-  Future<void> addFakeTestSessions() async {
-    await _sessionRepository.addFakeTestSessions();
-  }
-
   Future<void> clearAllSessions() async {
     await _sessionRepository.clearAllSessions();
   }
@@ -124,14 +120,18 @@ class SessionViewModel extends ChangeNotifier {
   /// Returns the created session.
   Future<StudySession> recordManualSession({
     required int categoryId,
+    required String sessionName,
     required DateTime startTime,
     required DateTime endTime,
   }) async {
-    return _sessionRepository.recordManualSession(
+    final session = await _sessionRepository.recordManualSession(
       categoryId: categoryId,
+      sessionName: sessionName,
       startTime: startTime,
       endTime: endTime,
     );
+    notifyListeners();
+    return session;
   }
 
   /// DEV ONLY: Shift the current running session's start time backwards in the DB

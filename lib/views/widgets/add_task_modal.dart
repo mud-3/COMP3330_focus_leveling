@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../viewmodels/task_viewmodel.dart';
+import '../../viewmodels/category_viewmodel.dart';
 import '../../data/models/category.dart';
 
 class AddTaskModal extends StatefulWidget {
@@ -17,10 +18,20 @@ class _AddTaskModalState extends State<AddTaskModal> {
   DateTime? deadline;
 
   @override
+  void initState() {
+    super.initState();
+    // Refresh categories when modal opens
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      context.read<CategoryViewModel>().loadCategories();
+    });
+  }
+
+  @override
   Widget build(BuildContext context) {
     final viewModel = context.watch<TodoListViewModel>();
+    final categoryViewModel = context.watch<CategoryViewModel>();
     final titleController = viewModel.titleController;
-    final categories = viewModel.categories;
+    final categories = categoryViewModel.categories;
 
     // Set default category if not set
     if (selectedCategoryId == null && categories.isNotEmpty) {

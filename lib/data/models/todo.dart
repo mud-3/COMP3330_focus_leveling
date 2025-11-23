@@ -3,6 +3,8 @@ class Todo {
   final String title;
   final int? categoryId; // NEW: Foreign key
   final String? categoryName; // Transient: Joined from DB
+  final int? categoryColor; // Transient
+  final int? categoryIcon; // Transient
   final int priority; // 1=Low, 2=Medium, 3=High
   final int difficulty; // 1–3 (RPG difficulty)
   final int estimatedTime; // minutes
@@ -15,6 +17,8 @@ class Todo {
     required this.title,
     this.categoryId,
     this.categoryName,
+    this.categoryColor,
+    this.categoryIcon,
     this.priority = 2,
     this.difficulty = 3,
     this.estimatedTime = 30,
@@ -43,6 +47,8 @@ class Todo {
       title: map['title'],
       categoryId: map['category_id'],
       categoryName: map['category_name'], // Needs JOIN in repo
+      categoryColor: map['category_color'], // Needs JOIN
+      categoryIcon: map['category_icon'], // Needs JOIN
       priority: map['priority'] ?? 2,
       difficulty: map['difficulty'] ?? 3,
       estimatedTime: map['estimated_time'] ?? 30,
@@ -62,6 +68,8 @@ class Todo {
     String? title,
     int? categoryId,
     String? categoryName,
+    int? categoryColor,
+    int? categoryIcon,
     int? priority,
     int? difficulty,
     int? estimatedTime,
@@ -74,6 +82,8 @@ class Todo {
       title: title ?? this.title,
       categoryId: categoryId ?? this.categoryId,
       categoryName: categoryName ?? this.categoryName,
+      categoryColor: categoryColor ?? this.categoryColor,
+      categoryIcon: categoryIcon ?? this.categoryIcon,
       priority: priority ?? this.priority,
       difficulty: difficulty ?? this.difficulty,
       estimatedTime: estimatedTime ?? this.estimatedTime,

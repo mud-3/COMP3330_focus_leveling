@@ -2,6 +2,7 @@ class StudySession {
   final int? id;
   final int? todoId;
   final int? categoryId;
+  final String? sessionName; // NEW
   final String? categoryName; // Transient
   final int? categoryColor; // Transient
   final String? todoTitle; // Transient
@@ -14,6 +15,7 @@ class StudySession {
     this.id,
     this.todoId,
     this.categoryId,
+    this.sessionName,
     this.categoryName,
     this.categoryColor,
     this.todoTitle,
@@ -28,6 +30,7 @@ class StudySession {
       id: map['id'],
       todoId: map['todo_id'],
       categoryId: map['category_id'],
+      sessionName: map['session_name'],
       categoryName: map['category_name'], // Needs JOIN
       categoryColor: map['category_color'], // Needs JOIN
       todoTitle: map['todo_title'], // Needs JOIN
@@ -45,6 +48,7 @@ class StudySession {
       'id': id,
       'todo_id': todoId,
       'category_id': categoryId,
+      'session_name': sessionName,
       'start_time': startTime.millisecondsSinceEpoch,
       'end_time': endTime?.millisecondsSinceEpoch,
       'duration': duration,
@@ -56,6 +60,7 @@ class StudySession {
     int? id,
     int? todoId,
     int? categoryId,
+    String? sessionName,
     String? categoryName,
     int? categoryColor,
     String? todoTitle,
@@ -68,6 +73,7 @@ class StudySession {
       id: id ?? this.id,
       todoId: todoId ?? this.todoId,
       categoryId: categoryId ?? this.categoryId,
+      sessionName: sessionName ?? this.sessionName,
       categoryName: categoryName ?? this.categoryName,
       categoryColor: categoryColor ?? this.categoryColor,
       todoTitle: todoTitle ?? this.todoTitle,

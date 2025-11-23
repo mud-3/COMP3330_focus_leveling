@@ -18,25 +18,15 @@ class ToDoItem extends StatelessWidget {
     required this.onViewItem,
   });
 
-  // Function to get icon based on category (simplified for now)
-  IconData _getCategoryIcon(String? categoryName) {
-    return Icons.label; // Default icon for categories
+  // Function to get icon based on category
+  IconData _getCategoryIcon(int? iconCode) {
+    if (iconCode == null) return Icons.label;
+    return IconData(iconCode, fontFamily: 'MaterialIcons');
   }
 
-  Color _getCategoryColor(String? categoryName) {
-    if (categoryName == null) return tdBlue;
-    // Simple hash to pick a color
-    final colors = [
-      Colors.blue,
-      Colors.green,
-      Colors.orange,
-      Colors.red,
-      Colors.purple,
-      Colors.teal,
-      Colors.indigo,
-      Colors.pink,
-    ];
-    return colors[categoryName.hashCode.abs() % colors.length];
+  Color _getCategoryColor(int? colorValue) {
+    if (colorValue == null) return tdBlue;
+    return Color(colorValue);
   }
 
   void _showMoreOptions(BuildContext context) {
@@ -96,7 +86,7 @@ class ToDoItem extends StatelessWidget {
     final isCompleted = todo.completed;
     final baseTextColor = isCompleted ? Colors.grey : tdBlack;
     final categoryName = todo.categoryName;
-    final categoryColor = _getCategoryColor(categoryName);
+    final categoryColor = _getCategoryColor(todo.categoryColor);
 
     return Container(
       margin: const EdgeInsets.only(bottom: 20),
@@ -117,7 +107,7 @@ class ToDoItem extends StatelessWidget {
             borderRadius: BorderRadius.circular(10),
           ),
           child: Icon(
-            _getCategoryIcon(categoryName),
+            _getCategoryIcon(todo.categoryIcon),
             color: categoryColor,
             size: 24,
           ),

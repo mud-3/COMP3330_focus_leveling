@@ -135,6 +135,11 @@ class _CategoryDialogState extends State<CategoryDialog> {
     0xFF9E9E9E, // Grey
     0xFFFFEB3B, // Yellow
     0xFF795548, // Brown
+    0xFFE91E63, // Pink
+    0xFF3F51B5, // Indigo
+    0xFF009688, // Teal
+    0xFFCDDC39, // Lime
+    0xFFFF5722, // Deep Orange
   ];
 
   final List<int> _icons = [

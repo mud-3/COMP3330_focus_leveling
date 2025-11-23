@@ -72,7 +72,7 @@ class SessionRepository {
 
     final result = await db.rawQuery(
       '''
-      SELECT s.*, c.name as category_name, c.color as category_color, t.title as todo_title
+      SELECT s.*, s.session_name, c.name as category_name, c.color as category_color, t.title as todo_title
       FROM sessions s
       LEFT JOIN categories c ON s.category_id = c.id
       LEFT JOIN todos t ON s.todo_id = t.id
@@ -103,7 +103,7 @@ class SessionRepository {
 
     final result = await db.rawQuery(
       '''
-      SELECT s.*, c.name as category_name, c.color as category_color, t.title as todo_title
+      SELECT s.*, s.session_name, c.name as category_name, c.color as category_color, t.title as todo_title
       FROM sessions s
       LEFT JOIN categories c ON s.category_id = c.id
       LEFT JOIN todos t ON s.todo_id = t.id
@@ -138,7 +138,7 @@ class SessionRepository {
 
     final result = await db.rawQuery(
       '''
-      SELECT s.*, c.name as category_name, c.color as category_color, t.title as todo_title
+      SELECT s.*, s.session_name, c.name as category_name, c.color as category_color, t.title as todo_title
       FROM sessions s
       LEFT JOIN categories c ON s.category_id = c.id
       LEFT JOIN todos t ON s.todo_id = t.id
@@ -199,38 +199,6 @@ class SessionRepository {
     return '${date.year}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
   }
 
-  // FOR TESTING: Add fake sessions with various durations and XP
-  Future<void> addFakeTestSessions() async {
-    final db = await _db.database;
-    final now = DateTime.now();
-
-    // Generate fake sessions for the past 2 weeks
-    // NOTE: Using category_id 1 (Work) for all fake sessions for simplicity
-    // Just insert one for now to test
-    await db.insert('sessions', {
-      'todo_id': 1,
-      'category_id': 1,
-      'start_time': DateTime(
-        now.year,
-        now.month,
-        now.day,
-        9,
-        0,
-      ).millisecondsSinceEpoch,
-      'end_time': DateTime(
-        now.year,
-        now.month,
-        now.day,
-        10,
-        30,
-      ).millisecondsSinceEpoch,
-      'duration': 90,
-      'xp_earned': 135,
-    });
-
-    print('✅ Added fake test session');
-  }
-
   // Clear all sessions (for testing)
   Future<void> clearAllSessions() async {
     final db = await _db.database;
@@ -244,6 +212,7 @@ class SessionRepository {
   /// to finalize XP and user stats based on this session.
   Future<StudySession> recordManualSession({
     required int categoryId,
+    required String sessionName,
     required DateTime startTime,
     required DateTime endTime,
   }) async {
@@ -256,6 +225,7 @@ class SessionRepository {
     final sessionId = await db.insert('sessions', {
       'todo_id': null,
       'category_id': categoryId,
+      'session_name': sessionName,
       'start_time': startTime.millisecondsSinceEpoch,
       'end_time': endTime.millisecondsSinceEpoch,
       'duration': durationMinutes,
@@ -265,6 +235,7 @@ class SessionRepository {
     return StudySession(
       id: sessionId,
       categoryId: categoryId,
+      sessionName: sessionName,
       startTime: startTime,
       endTime: endTime,
       duration: durationMinutes,

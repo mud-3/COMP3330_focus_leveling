@@ -90,7 +90,6 @@ class _HomeState extends State<Home> {
                     const UserBadge(),
                     _navigateToWorkSessionButton(),
                     _buildManageCategoriesButton(context),
-                    _buildManageCategoriesButton(context),
                     Expanded(
                       child: ListView(
                         children: [

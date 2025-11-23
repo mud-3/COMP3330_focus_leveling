@@ -20,7 +20,7 @@ class DatabaseHelper {
 
     return await openDatabase(
       path,
-      version: 5, // Bumped for Category Colors/Icons
+      version: 6, // Bumped for Session Name
       onCreate: _createDB,
       onUpgrade: _onUpgrade,
     );
@@ -108,6 +108,7 @@ class DatabaseHelper {
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         todo_id INTEGER,
         subject TEXT, -- Deprecated
+        session_name TEXT, -- NEW
         category_id INTEGER, -- NEW
         start_time INTEGER,
         end_time INTEGER,
@@ -362,6 +363,14 @@ class DatabaseHelper {
         await db.execute(
           'ALTER TABLE categories ADD COLUMN icon INTEGER DEFAULT 59530',
         );
+      } catch (e) {
+        // Ignore if already exists
+      }
+    }
+    if (oldVersion < 6) {
+      // Add session_name column to sessions
+      try {
+        await db.execute('ALTER TABLE sessions ADD COLUMN session_name TEXT');
       } catch (e) {
         // Ignore if already exists
       }

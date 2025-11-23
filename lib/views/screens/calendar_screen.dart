@@ -11,48 +11,52 @@ class CalendarScreen extends StatefulWidget {
   State<CalendarScreen> createState() => _CalendarScreenState();
 }
 
-class _CalendarScreenState extends State<CalendarScreen> {
-  late SessionViewModel _sessionVM;
-
+class _CalendarScreenState extends State<CalendarScreen>
+    with WidgetsBindingObserver {
   bool _isWeeklyView = true;
   DateTime _selectedDate = DateTime.now();
-  List<StudySession> _sessions = [];
-  Map<String, int> _xpByDate = {};
-  bool _isLoading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _sessionVM = Provider.of<SessionViewModel>(context);
-    _loadData();
+    // Just trigger a rebuild when SessionViewModel notifies
+    Provider.of<SessionViewModel>(context);
   }
 
-  Future<void> _loadData() async {
-    setState(() => _isLoading = true);
+  Future<Map<String, dynamic>> _fetchData() async {
+    final sessions = await Provider.of<SessionViewModel>(
+      context,
+      listen: false,
+    ).getSessionsByDate(_selectedDate);
 
-    if (_isWeeklyView) {
-      _sessions = await _sessionVM.getSessionsByDate(_selectedDate);
-    } else {
+    Map<String, int> xpByDate = {};
+    if (!_isWeeklyView) {
       final firstDay = DateTime(_selectedDate.year, _selectedDate.month, 1);
       final lastDay = DateTime(_selectedDate.year, _selectedDate.month + 1, 0);
-      _sessions = await _sessionVM.getSessionsByDate(_selectedDate);
-      _xpByDate = await _sessionVM.getXpByDateRange(firstDay, lastDay);
+      xpByDate = await Provider.of<SessionViewModel>(
+        context,
+        listen: false,
+      ).getXpByDateRange(firstDay, lastDay);
     }
 
-    setState(() => _isLoading = false);
+    return {'sessions': sessions, 'xpByDate': xpByDate};
   }
 
   void _toggleView() {
     setState(() {
       _isWeeklyView = !_isWeeklyView;
-      _loadData();
     });
   }
 
   void _onDateSelected(DateTime date) {
     setState(() {
       _selectedDate = date;
-      _loadData();
     });
   }
 
@@ -65,20 +69,6 @@ class _CalendarScreenState extends State<CalendarScreen> {
         elevation: 0,
         title: const Text('Calendar'),
         actions: [
-          IconButton(
-            icon: const Icon(Icons.science),
-            tooltip: 'Add Test Data',
-            onPressed: () async {
-              await _sessionVM.addFakeTestSessions();
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                  content: Text('Test data added! Refreshing...'),
-                  duration: Duration(seconds: 2),
-                ),
-              );
-              _loadData();
-            },
-          ),
           IconButton(
             icon: const Icon(Icons.delete_sweep),
             tooltip: 'Clear All Data',
@@ -108,14 +98,17 @@ class _CalendarScreenState extends State<CalendarScreen> {
               );
 
               if (confirm == true) {
-                await _sessionVM.clearAllSessions();
+                await Provider.of<SessionViewModel>(
+                  context,
+                  listen: false,
+                ).clearAllSessions();
                 ScaffoldMessenger.of(context).showSnackBar(
                   const SnackBar(
                     content: Text('All sessions cleared!'),
                     duration: Duration(seconds: 2),
                   ),
                 );
-                _loadData();
+                setState(() {}); // Trigger rebuild
               }
             },
           ),
@@ -136,16 +129,31 @@ class _CalendarScreenState extends State<CalendarScreen> {
           ),
         ],
       ),
-      body: _isLoading
-          ? const Center(child: CircularProgressIndicator())
-          : Column(
-              children: [
-                // Top part: Date selector
-                _isWeeklyView ? _buildWeeklyDateBar() : _buildMonthlyCalendar(),
-                // Bottom part: Time blocks
-                Expanded(child: _buildTimeBlocks()),
-              ],
-            ),
+      body: FutureBuilder<Map<String, dynamic>>(
+        future: _fetchData(),
+        builder: (context, snapshot) {
+          if (snapshot.connectionState == ConnectionState.waiting) {
+            return const Center(child: CircularProgressIndicator());
+          }
+
+          final data =
+              snapshot.data ??
+              {'sessions': <StudySession>[], 'xpByDate': <String, int>{}};
+          final sessions = data['sessions'] as List<StudySession>;
+          final xpByDate = data['xpByDate'] as Map<String, int>;
+
+          return Column(
+            children: [
+              // Top part: Date selector
+              _isWeeklyView
+                  ? _buildWeeklyDateBar()
+                  : _buildMonthlyCalendar(xpByDate),
+              // Bottom part: Time blocks
+              Expanded(child: _buildTimeBlocks(sessions)),
+            ],
+          );
+        },
+      ),
     );
   }
 
@@ -201,7 +209,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
     );
   }
 
-  Widget _buildMonthlyCalendar() {
+  Widget _buildMonthlyCalendar(Map<String, int> xpByDate) {
     final firstDay = DateTime(_selectedDate.year, _selectedDate.month, 1);
     final lastDay = DateTime(_selectedDate.year, _selectedDate.month + 1, 0);
     final startWeekday = firstDay.weekday;
@@ -289,7 +297,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
               );
               final dateKey =
                   '${date.year}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
-              final xp = _xpByDate[dateKey] ?? 0;
+              final xp = xpByDate[dateKey] ?? 0;
               final color = _getXpColor(xp);
 
               final isSelected =
@@ -329,8 +337,8 @@ class _CalendarScreenState extends State<CalendarScreen> {
     );
   }
 
-  Widget _buildTimeBlocks() {
-    if (_sessions.isEmpty) {
+  Widget _buildTimeBlocks(List<StudySession> sessions) {
+    if (sessions.isEmpty) {
       return const Center(
         child: Text(
           'No sessions for this date',
@@ -386,7 +394,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
               }),
             ),
             // Session blocks overlay (positioned absolutely within the 24h container)
-            ..._sessions.map((session) {
+            ...sessions.map((session) {
               final start = session.startTime;
               final end = session.endTime ?? start;
 
@@ -456,7 +464,10 @@ class _CalendarScreenState extends State<CalendarScreen> {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Text(
-                        session.todoTitle ?? session.categoryName ?? 'Session',
+                        session.sessionName ??
+                            session.todoTitle ??
+                            session.categoryName ??
+                            'Session',
                         style: const TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.bold,

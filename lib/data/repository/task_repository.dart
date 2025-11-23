@@ -9,7 +9,7 @@ class TaskRepository {
     final db = await _db.database;
     // JOIN with categories to get category_name
     final result = await db.rawQuery('''
-      SELECT t.*, c.name as category_name 
+      SELECT t.*, c.name as category_name, c.color as category_color, c.icon as category_icon
       FROM todos t
       LEFT JOIN categories c ON t.category_id = c.id
     ''');
