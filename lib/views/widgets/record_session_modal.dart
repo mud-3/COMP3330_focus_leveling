@@ -4,6 +4,9 @@ import '../../viewmodels/session_viewmodel.dart';
 import '../../viewmodels/user_viewmodel.dart';
 import '../../viewmodels/category_viewmodel.dart';
 import '../../data/models/category.dart';
+import '../constants/neobrutalism_theme.dart';
+import '../widgets/neo_input.dart';
+import '../widgets/neo_button.dart';
 
 class RecordSessionModal extends StatefulWidget {
   const RecordSessionModal({Key? key}) : super(key: key);
@@ -101,7 +104,7 @@ class _RecordSessionModalState extends State<RecordSessionModal> {
                 height: 4,
                 margin: const EdgeInsets.only(bottom: 16),
                 decoration: BoxDecoration(
-                  color: Colors.grey[300],
+                  color: Colors.black,
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
@@ -113,22 +116,17 @@ class _RecordSessionModalState extends State<RecordSessionModal> {
             const SizedBox(height: 16),
             const SizedBox(height: 16),
             // Session Name
-            TextFormField(
+            NeoInput(
               controller: _nameController,
-              decoration: const InputDecoration(
-                labelText: 'Session Name',
-                border: OutlineInputBorder(),
-              ),
-              validator: (value) {
-                if (value == null || value.isEmpty) {
-                  return 'Please enter a session name';
-                }
-                return null;
-              },
+              label: 'Session Name',
+              hint: 'Enter session name',
             ),
             const SizedBox(height: 16),
             // Category Dropdown
-            const Text('Category'),
+            const Text(
+              'Category',
+              style: TextStyle(fontWeight: FontWeight.bold),
+            ),
             const SizedBox(height: 8),
             DropdownButtonFormField<int>(
               value: selectedCategoryId,
@@ -138,16 +136,35 @@ class _RecordSessionModalState extends State<RecordSessionModal> {
               onChanged: (val) {
                 setState(() => selectedCategoryId = val);
               },
-              decoration: const InputDecoration(
-                border: OutlineInputBorder(),
-                contentPadding: EdgeInsets.symmetric(
+              decoration: InputDecoration(
+                filled: true,
+                fillColor: NeoTheme.white,
+                border: OutlineInputBorder(
+                  borderRadius: NeoTheme.neoRadius,
+                  borderSide: const BorderSide(color: Colors.black, width: 2),
+                ),
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: NeoTheme.neoRadius,
+                  borderSide: const BorderSide(color: Colors.black, width: 2),
+                ),
+                focusedBorder: OutlineInputBorder(
+                  borderRadius: NeoTheme.neoRadius,
+                  borderSide: const BorderSide(
+                    color: NeoTheme.primary,
+                    width: 2,
+                  ),
+                ),
+                contentPadding: const EdgeInsets.symmetric(
                   horizontal: 12,
                   vertical: 8,
                 ),
               ),
             ),
             const SizedBox(height: 16),
-            const Text('Difficulty (1-3)'),
+            const Text(
+              'Difficulty (1-3)',
+              style: TextStyle(fontWeight: FontWeight.bold),
+            ),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: const [Text('Easy'), Text('Normal'), Text('Hard')],
@@ -163,18 +180,21 @@ class _RecordSessionModalState extends State<RecordSessionModal> {
               onChanged: (val) {
                 setState(() => difficulty = val.round());
               },
+              activeColor: NeoTheme.primary,
+              inactiveColor: Colors.grey[300],
+              thumbColor: Colors.black,
             ),
             const SizedBox(height: 16),
             // Date Picker
-            const Text('Date'),
+            const Text('Date', style: TextStyle(fontWeight: FontWeight.bold)),
             const SizedBox(height: 4),
             SizedBox(
               width: double.infinity,
-              child: OutlinedButton(
+              child: NeoButton(
                 onPressed: _pickDate,
-                child: Text(
-                  '${_selectedDate.year}-${_selectedDate.month.toString().padLeft(2, '0')}-${_selectedDate.day.toString().padLeft(2, '0')}',
-                ),
+                label:
+                    '${_selectedDate.year}-${_selectedDate.month.toString().padLeft(2, '0')}-${_selectedDate.day.toString().padLeft(2, '0')}',
+                color: NeoTheme.secondary,
               ),
             ),
             const SizedBox(height: 16),
@@ -185,13 +205,17 @@ class _RecordSessionModalState extends State<RecordSessionModal> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text('Start Time'),
+                      const Text(
+                        'Start Time',
+                        style: TextStyle(fontWeight: FontWeight.bold),
+                      ),
                       const SizedBox(height: 4),
                       SizedBox(
                         width: double.infinity,
-                        child: OutlinedButton(
+                        child: NeoButton(
                           onPressed: () => _pickTime(true),
-                          child: Text(_startTime.format(context)),
+                          label: _startTime.format(context),
+                          color: NeoTheme.secondary,
                         ),
                       ),
                     ],
@@ -202,13 +226,17 @@ class _RecordSessionModalState extends State<RecordSessionModal> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text('End Time'),
+                      const Text(
+                        'End Time',
+                        style: TextStyle(fontWeight: FontWeight.bold),
+                      ),
                       const SizedBox(height: 4),
                       SizedBox(
                         width: double.infinity,
-                        child: OutlinedButton(
+                        child: NeoButton(
                           onPressed: () => _pickTime(false),
-                          child: Text(_endTime.format(context)),
+                          label: _endTime.format(context),
+                          color: NeoTheme.secondary,
                         ),
                       ),
                     ],
@@ -220,7 +248,7 @@ class _RecordSessionModalState extends State<RecordSessionModal> {
             Row(
               children: [
                 Expanded(
-                  child: ElevatedButton.icon(
+                  child: NeoButton(
                     onPressed: () async {
                       if (_nameController.text.isEmpty) {
                         ScaffoldMessenger.of(context).showSnackBar(
@@ -294,8 +322,9 @@ class _RecordSessionModalState extends State<RecordSessionModal> {
                         ),
                       );
                     },
-                    icon: const Icon(Icons.save),
-                    label: const Text('Save Session'),
+                    icon: Icons.save,
+                    label: 'Save Session',
+                    color: NeoTheme.primary,
                   ),
                 ),
               ],

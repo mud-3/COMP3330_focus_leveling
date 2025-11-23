@@ -4,6 +4,7 @@ import '../../viewmodels/boss_viewmodel.dart';
 import '../../viewmodels/analytics_viewmodel.dart';
 import '../../data/services/gamification_service.dart';
 import '../widgets/boss_detail_modal.dart';
+import '../constants/neobrutalism_theme.dart';
 
 class TrophyRoomScreen extends StatelessWidget {
   const TrophyRoomScreen({Key? key}) : super(key: key);
@@ -17,11 +18,15 @@ class TrophyRoomScreen extends StatelessWidget {
     final gamificationService = GamificationService();
 
     return Scaffold(
+      backgroundColor: NeoTheme.background,
       appBar: AppBar(
-        title: const Text('Trophy Room'),
-        backgroundColor: Colors.transparent,
+        title: const Text(
+          'Trophy Room',
+          style: TextStyle(color: Colors.black, fontWeight: FontWeight.bold),
+        ),
+        backgroundColor: NeoTheme.background,
         elevation: 0,
-        foregroundColor: Colors.black,
+        iconTheme: const IconThemeData(color: Colors.black),
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
@@ -57,13 +62,19 @@ class TrophyRoomScreen extends StatelessWidget {
                     },
                     child: Column(
                       children: [
-                        CircleAvatar(
-                          radius: 30,
-                          backgroundColor: Colors.red.shade100,
-                          child: const Icon(
-                            Icons.whatshot,
-                            color: Colors.red,
-                            size: 30,
+                        Container(
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            border: Border.all(color: Colors.black, width: 2),
+                          ),
+                          child: CircleAvatar(
+                            radius: 30,
+                            backgroundColor: NeoTheme.accent.withOpacity(0.2),
+                            child: const Icon(
+                              Icons.whatshot,
+                              color: NeoTheme.accent,
+                              size: 30,
+                            ),
                           ),
                         ),
                         const SizedBox(height: 8),
@@ -77,8 +88,9 @@ class TrophyRoomScreen extends StatelessWidget {
                         Text(
                           'Lvl ${(boss.totalXp / 100).floor()}',
                           style: TextStyle(
-                            color: Colors.grey[600],
+                            color: Colors.black.withOpacity(0.7),
                             fontSize: 12,
+                            fontWeight: FontWeight.bold,
                           ),
                         ),
                       ],
@@ -156,15 +168,25 @@ class TrophyRoomScreen extends StatelessWidget {
                             height: 60, // Adjust size as needed
                             child: CircularProgressIndicator(
                               value: progress,
-                              backgroundColor: Colors.grey[200],
+                              backgroundColor: Colors.grey[300],
                               color: badgeColor,
-                              strokeWidth: 4,
+                              strokeWidth: 6,
                             ),
                           ),
-                          CircleAvatar(
-                            radius: 24,
-                            backgroundColor: badgeColor.withOpacity(0.1),
-                            child: Icon(badgeIcon, color: badgeColor, size: 24),
+                          Container(
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              border: Border.all(color: Colors.black, width: 2),
+                            ),
+                            child: CircleAvatar(
+                              radius: 24,
+                              backgroundColor: badgeColor.withOpacity(0.2),
+                              child: Icon(
+                                badgeIcon,
+                                color: badgeColor,
+                                size: 24,
+                              ),
+                            ),
                           ),
                         ],
                       ),
@@ -181,14 +203,22 @@ class TrophyRoomScreen extends StatelessWidget {
                       ),
                       Text(
                         '$badgeName (Lvl $level)',
-                        style: TextStyle(color: Colors.grey[600], fontSize: 10),
+                        style: TextStyle(
+                          color: Colors.black.withOpacity(0.7),
+                          fontSize: 10,
+                          fontWeight: FontWeight.bold,
+                        ),
                         textAlign: TextAlign.center,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
                       Text(
                         '${category.xp} XP',
-                        style: TextStyle(color: Colors.grey[500], fontSize: 10),
+                        style: TextStyle(
+                          color: Colors.black.withOpacity(0.6),
+                          fontSize: 10,
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
                     ],
                   );

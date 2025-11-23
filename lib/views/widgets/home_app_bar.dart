@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../viewmodels/user_viewmodel.dart';
-import '../constants/colors.dart';
+import '../constants/neobrutalism_theme.dart';
+import 'neo_button.dart';
 
 class HomeAppBar extends StatelessWidget implements PreferredSizeWidget {
   const HomeAppBar({Key? key}) : super(key: key);
@@ -47,42 +48,39 @@ class HomeAppBar extends StatelessWidget implements PreferredSizeWidget {
     final name = userVM.user?.name ?? 'Warrior';
 
     return AppBar(
-      backgroundColor: tdBGColor,
+      backgroundColor: NeoTheme.background,
       elevation: 0,
       title: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text('Welcome, $name', style: const TextStyle(color: tdBlack)),
+          Text(
+            'Welcome, $name',
+            style: const TextStyle(
+              color: NeoTheme.text,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
           Row(
             children: [
               // CHECK-IN BUTTON: Icon + Text
               Padding(
                 padding: const EdgeInsets.only(right: 16),
-                child: ElevatedButton.icon(
+                child: NeoButton(
                   onPressed: () => _handleCheckIn(context, userVM),
-                  icon: const Icon(Icons.card_giftcard, size: 20),
-                  label: const Text(
-                    'Check In',
-                    style: TextStyle(fontWeight: FontWeight.bold),
-                  ),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: tdBlue.withValues(alpha: 0.15),
-                    foregroundColor: tdBlue,
-                    elevation: 0,
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 8,
-                    ),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                  ),
+                  icon: Icons.card_giftcard,
+                  label: 'Check In',
+                  color: NeoTheme.secondary,
+                  textColor: Colors.black,
                 ),
               ),
               // Avatar
               Container(
                 height: 40,
                 width: 40,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  border: Border.all(color: Colors.black, width: 2),
+                ),
                 child: ClipRRect(
                   borderRadius: BorderRadius.circular(20),
                   child: Image.asset('assets/images/avatar.png'),

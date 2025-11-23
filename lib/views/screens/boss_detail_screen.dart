@@ -2,7 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../viewmodels/boss_viewmodel.dart';
 import '../../data/models/boss.dart';
-import '../constants/colors.dart';
+import '../constants/neobrutalism_theme.dart';
+import '../widgets/neo_card.dart';
 
 class BossDetailScreen extends StatelessWidget {
   final String bossId;
@@ -23,11 +24,18 @@ class BossDetailScreen extends StatelessWidget {
         }
 
         return Scaffold(
+          backgroundColor: NeoTheme.background,
           appBar: AppBar(
-            title: Text(boss.name),
-            backgroundColor: tdBGColor,
+            title: Text(
+              boss.name,
+              style: const TextStyle(
+                color: Colors.black,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            backgroundColor: NeoTheme.background,
             elevation: 0,
-            foregroundColor: tdBlack,
+            iconTheme: const IconThemeData(color: Colors.black),
           ),
           body: SingleChildScrollView(
             padding: const EdgeInsets.all(20),
@@ -40,11 +48,25 @@ class BossDetailScreen extends StatelessWidget {
                     width: 120,
                     height: 120,
                     decoration: BoxDecoration(
-                      color: tdRed.withOpacity(0.1),
+                      color: boss.iconPath != null
+                          ? Colors.white
+                          : NeoTheme.accent.withOpacity(0.2),
                       shape: BoxShape.circle,
-                      border: Border.all(color: tdRed, width: 2),
+                      border: Border.all(color: Colors.black, width: 3),
+                      boxShadow: NeoTheme.neoShadow,
                     ),
-                    child: const Icon(Icons.whatshot, size: 60, color: tdRed),
+                    child: boss.iconPath != null
+                        ? ClipOval(
+                            child: Image.asset(
+                              boss.iconPath!,
+                              fit: BoxFit.cover,
+                            ),
+                          )
+                        : const Icon(
+                            Icons.whatshot,
+                            size: 60,
+                            color: NeoTheme.accent,
+                          ),
                   ),
                 ),
                 const SizedBox(height: 16),
@@ -52,7 +74,7 @@ class BossDetailScreen extends StatelessWidget {
                   child: Text(
                     boss.description ?? 'A formidable foe.',
                     textAlign: TextAlign.center,
-                    style: const TextStyle(fontSize: 16, color: tdGrey),
+                    style: const TextStyle(fontSize: 16, color: Colors.black),
                   ),
                 ),
                 const SizedBox(height: 24),
@@ -72,12 +94,20 @@ class BossDetailScreen extends StatelessWidget {
                   ],
                 ),
                 const SizedBox(height: 8),
-                LinearProgressIndicator(
-                  value: boss.health / 100,
-                  backgroundColor: Colors.grey[300],
-                  color: tdRed,
-                  minHeight: 20,
-                  borderRadius: BorderRadius.circular(10),
+                Container(
+                  decoration: BoxDecoration(
+                    borderRadius: NeoTheme.neoRadius,
+                    border: NeoTheme.neoBorder,
+                  ),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(9),
+                    child: LinearProgressIndicator(
+                      value: boss.health / 100,
+                      backgroundColor: NeoTheme.accent.withOpacity(0.2),
+                      color: NeoTheme.accent,
+                      minHeight: 20,
+                    ),
+                  ),
                 ),
                 const SizedBox(height: 32),
 
@@ -93,11 +123,8 @@ class BossDetailScreen extends StatelessWidget {
                   itemCount: boss.milestones.length,
                   itemBuilder: (context, index) {
                     final milestone = boss.milestones[index];
-                    return Card(
+                    return NeoCard(
                       margin: const EdgeInsets.only(bottom: 12),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
                       child: CheckboxListTile(
                         title: Text(
                           milestone.description,
@@ -108,11 +135,19 @@ class BossDetailScreen extends StatelessWidget {
                             color: milestone.isCompleted
                                 ? Colors.grey
                                 : Colors.black,
+                            fontWeight: FontWeight.bold,
                           ),
                         ),
-                        subtitle: Text('+${milestone.xpReward} XP'),
+                        subtitle: Text(
+                          '+${milestone.xpReward} XP',
+                          style: const TextStyle(
+                            color: NeoTheme.accent,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
                         value: milestone.isCompleted,
-                        activeColor: tdBlue,
+                        activeColor: NeoTheme.primary,
+                        checkColor: Colors.black,
                         onChanged: milestone.isCompleted
                             ? null // Cannot uncheck for now
                             : (val) {
@@ -130,17 +165,18 @@ class BossDetailScreen extends StatelessWidget {
                     margin: const EdgeInsets.only(top: 24),
                     padding: const EdgeInsets.all(16),
                     decoration: BoxDecoration(
-                      color: Colors.green.withOpacity(0.1),
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: Colors.green),
+                      color: NeoTheme.secondary.withOpacity(0.2),
+                      borderRadius: NeoTheme.neoRadius,
+                      border: NeoTheme.neoBorder,
+                      boxShadow: NeoTheme.neoShadow,
                     ),
                     child: const Center(
                       child: Text(
                         'BOSS DEFEATED!',
                         style: TextStyle(
                           fontSize: 24,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.green,
+                          fontWeight: FontWeight.w900,
+                          color: NeoTheme.secondary,
                         ),
                       ),
                     ),

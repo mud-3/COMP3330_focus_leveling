@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../viewmodels/user_viewmodel.dart';
-import '../constants/colors.dart';
+import '../constants/neobrutalism_theme.dart';
+import 'neo_card.dart';
 
 class UserBadge extends StatelessWidget {
   final bool compact;
@@ -30,13 +31,19 @@ class UserBadge extends StatelessWidget {
         final content = Row(
           children: [
             // Avatar
-            ClipRRect(
-              borderRadius: BorderRadius.circular(20),
-              child: Image.asset(
-                'assets/images/avatar.png',
-                height: compact ? 32 : 40,
-                width: compact ? 32 : 40,
-                fit: BoxFit.cover,
+            Container(
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                border: Border.all(color: Colors.black, width: 2),
+              ),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(20),
+                child: Image.asset(
+                  'assets/images/avatar.png',
+                  height: compact ? 32 : 40,
+                  width: compact ? 32 : 40,
+                  fit: BoxFit.cover,
+                ),
               ),
             ),
             const SizedBox(width: 12),
@@ -60,8 +67,8 @@ class UserBadge extends StatelessWidget {
                     'Lv. $level',
                     style: TextStyle(
                       fontSize: compact ? 12 : 13,
-                      color: tdBlue,
-                      fontWeight: FontWeight.w600,
+                      color: NeoTheme.primary,
+                      fontWeight: FontWeight.bold,
                     ),
                   ),
                   const SizedBox(height: 2),
@@ -71,8 +78,10 @@ class UserBadge extends StatelessWidget {
                     child: LinearProgressIndicator(
                       value: progress.clamp(0.0, 1.0),
                       backgroundColor: Colors.grey[300],
-                      valueColor: const AlwaysStoppedAnimation<Color>(tdBlue),
-                      minHeight: compact ? 4 : 6,
+                      valueColor: const AlwaysStoppedAnimation<Color>(
+                        NeoTheme.primary,
+                      ),
+                      minHeight: compact ? 6 : 8,
                     ),
                   ),
                   const SizedBox(height: 2),
@@ -89,11 +98,11 @@ class UserBadge extends StatelessWidget {
                     borderRadius: BorderRadius.circular(4),
                     child: LinearProgressIndicator(
                       value: (user.health / 100).clamp(0.0, 1.0),
-                      backgroundColor: Colors.red.withValues(alpha: 0.2),
+                      backgroundColor: NeoTheme.accent.withOpacity(0.2),
                       valueColor: const AlwaysStoppedAnimation<Color>(
-                        Colors.red,
+                        NeoTheme.accent,
                       ),
-                      minHeight: compact ? 3 : 5,
+                      minHeight: compact ? 6 : 8,
                     ),
                   ),
                   const SizedBox(height: 1),
@@ -101,8 +110,8 @@ class UserBadge extends StatelessWidget {
                     'HP: ${user.health}/100',
                     style: TextStyle(
                       fontSize: compact ? 9 : 10,
-                      color: Colors.red[700],
-                      fontWeight: FontWeight.w600,
+                      color: NeoTheme.accent,
+                      fontWeight: FontWeight.bold,
                     ),
                   ),
                 ],
@@ -111,24 +120,13 @@ class UserBadge extends StatelessWidget {
           ],
         );
 
-        return Container(
+        return NeoCard(
           padding:
               padding ??
               EdgeInsets.symmetric(
                 horizontal: compact ? 8 : 12,
                 vertical: compact ? 4 : 8,
               ),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(12),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.grey.withValues(alpha: 0.15),
-                blurRadius: 8,
-                offset: const Offset(0, 2),
-              ),
-            ],
-          ),
           child: content,
         );
       },

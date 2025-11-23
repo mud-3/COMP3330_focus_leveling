@@ -3,7 +3,10 @@ import 'package:provider/provider.dart';
 import 'package:uuid/uuid.dart';
 import '../../viewmodels/boss_viewmodel.dart';
 import '../../data/models/boss.dart';
-import '../constants/colors.dart';
+import '../constants/neobrutalism_theme.dart';
+import '../widgets/neo_input.dart';
+import '../widgets/neo_button.dart';
+import '../widgets/neo_card.dart';
 
 class AddBossScreen extends StatefulWidget {
   const AddBossScreen({Key? key}) : super(key: key);
@@ -19,6 +22,13 @@ class _AddBossScreenState extends State<AddBossScreen> {
   final List<Milestone> _milestones = [];
   final _milestoneController = TextEditingController();
   final Uuid _uuid = const Uuid();
+  String? _selectedIconPath;
+
+  // Available monster icons
+  final List<String> _availableIcons = List.generate(
+    10,
+    (index) => 'assets/images/monster/monster_${index + 1}.png',
+  );
 
   void _addMilestone() {
     if (_milestoneController.text.isEmpty) return;
@@ -44,41 +54,32 @@ class _AddBossScreenState extends State<AddBossScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: NeoTheme.background,
       appBar: AppBar(
-        title: const Text('Summon a Boss'),
-        backgroundColor: tdBGColor,
+        title: const Text(
+          'Summon a Boss',
+          style: TextStyle(color: Colors.black, fontWeight: FontWeight.bold),
+        ),
+        backgroundColor: NeoTheme.background,
         elevation: 0,
-        foregroundColor: tdBlack,
+        iconTheme: const IconThemeData(color: Colors.black),
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(20),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              'Boss Name',
-              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-            ),
             const SizedBox(height: 8),
-            TextField(
+            NeoInput(
               controller: _nameController,
-              decoration: const InputDecoration(
-                hintText: 'e.g., Final Exams, Project Launch',
-                border: OutlineInputBorder(),
-              ),
-            ),
-            const SizedBox(height: 16),
-            const Text(
-              'Description',
-              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+              label: 'Boss Name',
+              hint: 'e.g., Final Exams, Project Launch',
             ),
             const SizedBox(height: 8),
-            TextField(
+            NeoInput(
               controller: _descController,
-              decoration: const InputDecoration(
-                hintText: 'Describe the challenge...',
-                border: OutlineInputBorder(),
-              ),
+              label: 'Description',
+              hint: 'Describe the challenge...',
               maxLines: 3,
             ),
             const SizedBox(height: 16),
@@ -103,9 +104,62 @@ class _AddBossScreenState extends State<AddBossScreen> {
                     _deadline == null
                         ? 'Select Date'
                         : '${_deadline!.year}-${_deadline!.month}-${_deadline!.day}',
+                    style: const TextStyle(
+                      color: Colors.black,
+                      fontWeight: FontWeight.bold,
+                      decoration: TextDecoration.underline,
+                    ),
                   ),
                 ),
               ],
+            ),
+            const SizedBox(height: 24),
+            const Text(
+              'Choose Boss Icon',
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 12),
+            SizedBox(
+              height: 100,
+              child: ListView.builder(
+                scrollDirection: Axis.horizontal,
+                itemCount: _availableIcons.length,
+                itemBuilder: (context, index) {
+                  final iconPath = _availableIcons[index];
+                  final isSelected = _selectedIconPath == iconPath;
+                  return GestureDetector(
+                    onTap: () => setState(() => _selectedIconPath = iconPath),
+                    child: Container(
+                      width: 80,
+                      margin: const EdgeInsets.only(right: 12),
+                      decoration: BoxDecoration(
+                        border: Border.all(
+                          color: isSelected ? NeoTheme.primary : Colors.black,
+                          width: isSelected ? 4 : 2,
+                        ),
+                        borderRadius: BorderRadius.circular(12),
+                        color: Colors.white,
+                        boxShadow: isSelected
+                            ? [
+                                BoxShadow(
+                                  color: NeoTheme.primary.withOpacity(0.3),
+                                  blurRadius: 8,
+                                  offset: const Offset(0, 4),
+                                ),
+                              ]
+                            : [],
+                      ),
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(10),
+                        child: Image.asset(
+                          iconPath,
+                          fit: BoxFit.cover,
+                        ),
+                      ),
+                    ),
+                  );
+                },
+              ),
             ),
             const SizedBox(height: 24),
             const Text(
@@ -116,18 +170,19 @@ class _AddBossScreenState extends State<AddBossScreen> {
             Row(
               children: [
                 Expanded(
-                  child: TextField(
+                  child: NeoInput(
                     controller: _milestoneController,
-                    decoration: const InputDecoration(
-                      hintText: 'Add a milestone...',
-                      border: OutlineInputBorder(),
-                    ),
+                    label: 'New Milestone',
+                    hint: 'Add a milestone...',
                     onSubmitted: (_) => _addMilestone(),
                   ),
                 ),
-                IconButton(
-                  icon: const Icon(Icons.add_circle, color: tdBlue),
+                const SizedBox(width: 12),
+                NeoButton(
                   onPressed: _addMilestone,
+                  icon: Icons.add,
+                  label: 'Add',
+                  color: NeoTheme.secondary,
                 ),
               ],
             ),
@@ -139,11 +194,32 @@ class _AddBossScreenState extends State<AddBossScreen> {
                 for (int i = 0; i < _milestones.length; i++)
                   ListTile(
                     key: ValueKey(_milestones[i].id),
-                    title: Text(_milestones[i].description),
-                    leading: const Icon(Icons.shield),
-                    trailing: IconButton(
-                      icon: const Icon(Icons.delete, color: tdRed),
-                      onPressed: () => _removeMilestone(i),
+                    title: NeoCard(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 12,
+                      ),
+                      child: Row(
+                        children: [
+                          const Icon(Icons.shield, color: Colors.black),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Text(
+                              _milestones[i].description,
+                              style: const TextStyle(
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ),
+                          IconButton(
+                            icon: const Icon(
+                              Icons.delete,
+                              color: NeoTheme.accent,
+                            ),
+                            onPressed: () => _removeMilestone(i),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
               ],
@@ -160,7 +236,7 @@ class _AddBossScreenState extends State<AddBossScreen> {
             const SizedBox(height: 32),
             SizedBox(
               width: double.infinity,
-              child: ElevatedButton(
+              child: NeoButton(
                 onPressed: () async {
                   if (_nameController.text.isEmpty) return;
 
@@ -169,18 +245,13 @@ class _AddBossScreenState extends State<AddBossScreen> {
                     description: _descController.text,
                     deadline: _deadline,
                     milestones: _milestones,
+                    iconPath: _selectedIconPath,
                   );
 
                   if (context.mounted) Navigator.pop(context);
                 },
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: tdBlue,
-                  padding: const EdgeInsets.symmetric(vertical: 16),
-                ),
-                child: const Text(
-                  'Summon Boss',
-                  style: TextStyle(fontSize: 18, color: Colors.white),
-                ),
+                label: 'Summon Boss',
+                color: NeoTheme.primary,
               ),
             ),
           ],

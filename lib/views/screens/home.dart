@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '/data/models/todo.dart';
-import '../constants/colors.dart';
+import '../constants/neobrutalism_theme.dart';
+import '../widgets/neo_button.dart';
+import '../widgets/neo_card.dart';
 import '../widgets/todo_item.dart';
 import '../../viewmodels/task_viewmodel.dart';
 import '../../viewmodels/user_viewmodel.dart';
@@ -17,6 +19,7 @@ import '../widgets/record_session_modal.dart';
 import '../widgets/home_app_bar.dart';
 import 'manage_categories_screen.dart';
 import 'boss_list_screen.dart';
+import 'settings_screen.dart';
 
 class Home extends StatefulWidget {
   const Home({Key? key}) : super(key: key);
@@ -79,7 +82,7 @@ class _HomeState extends State<Home> {
         final completed = filteredTodos.where((t) => t.completed).toList();
 
         return Scaffold(
-          backgroundColor: tdBGColor,
+          backgroundColor: NeoTheme.background,
           appBar: const HomeAppBar(),
           body: Stack(
             children: [
@@ -124,23 +127,38 @@ class _HomeState extends State<Home> {
                                       );
                                     },
                                     borderRadius: BorderRadius.circular(12),
-                                    child: Padding(
+                                    child: NeoCard(
                                       padding: const EdgeInsets.all(8.0),
+                                      color: NeoTheme.white,
                                       child: Column(
                                         children: [
-                                          CircleAvatar(
-                                            radius: 24,
-                                            backgroundColor:
-                                                Colors.grey.shade200,
-                                            child: const Icon(
-                                              Icons.list,
-                                              color: Colors.black,
+                                          Container(
+                                            decoration: BoxDecoration(
+                                              shape: BoxShape.circle,
+                                              border: Border.all(
+                                                color: Colors.black,
+                                                width: 2,
+                                              ),
+                                            ),
+                                            child: CircleAvatar(
+                                              radius: 24,
+                                              backgroundColor: NeoTheme.accent
+                                                  .withOpacity(0.2),
+                                              child: const Icon(
+                                                Icons
+                                                    .list, // Changed icon to list
+                                                color: NeoTheme.accent,
+                                              ),
                                             ),
                                           ),
                                           const SizedBox(height: 4),
                                           const Text(
+                                            // Changed text to 'All Bosses'
                                             'All Bosses',
-                                            style: TextStyle(fontSize: 12),
+                                            style: TextStyle(
+                                              fontSize: 12,
+                                              fontWeight: FontWeight.bold,
+                                            ),
                                             maxLines: 1,
                                             overflow: TextOverflow.ellipsis,
                                           ),
@@ -205,7 +223,8 @@ class _HomeState extends State<Home> {
                             'Upcoming Quests',
                             style: TextStyle(
                               fontSize: 30,
-                              fontWeight: FontWeight.w500,
+                              fontWeight: FontWeight.w900,
+                              color: NeoTheme.text,
                             ),
                           ),
                         ),
@@ -251,7 +270,13 @@ class _HomeState extends State<Home> {
                                       ),
                                     );
                                   },
-                                  child: const Text('View All'),
+                                  child: const Text(
+                                    'View All',
+                                    style: TextStyle(
+                                      fontWeight: FontWeight.bold,
+                                      color: NeoTheme.primary,
+                                    ),
+                                  ),
                                 ),
                             ],
                           );
@@ -266,9 +291,9 @@ class _HomeState extends State<Home> {
                             style: TextStyle(
                               fontSize: 20,
                               fontWeight: FontWeight.bold,
-                              color: tdGrey,
+                              color: NeoTheme.text,
                             ),
-                          ),
+                          ), // Added comma here
                           children: [
                             for (final todo in completed.reversed)
                               ToDoItem(
@@ -299,14 +324,12 @@ class _HomeState extends State<Home> {
                           right: 10,
                           left: 20,
                         ),
-                        child: ElevatedButton.icon(
+                        child: NeoButton(
                           onPressed: () => _showAddTaskModal(context),
-                          icon: const Icon(Icons.add_task),
-                          label: const Text('Add Quest'),
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: Colors.white,
-                            foregroundColor: tdBlack,
-                          ),
+                          icon: Icons.add_task,
+                          label: 'Add Quest',
+                          color: NeoTheme.white,
+                          textColor: Colors.black,
                         ),
                       ),
                     ),
@@ -317,14 +340,11 @@ class _HomeState extends State<Home> {
                           right: 20,
                           left: 10,
                         ),
-                        child: ElevatedButton.icon(
+                        child: NeoButton(
                           onPressed: () => _showRecordSessionModal(context),
-                          icon: const Icon(Icons.history_edu),
-                          label: const Text('Record Session'),
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: tdBlue,
-                            foregroundColor: Colors.white,
-                          ),
+                          icon: Icons.history_edu,
+                          label: 'Record Session',
+                          color: NeoTheme.primary,
                         ),
                       ),
                     ),
@@ -342,28 +362,11 @@ class _HomeState extends State<Home> {
     return Container(
       width: double.infinity,
       margin: const EdgeInsets.symmetric(vertical: 12),
-      child: ElevatedButton(
+      child: NeoButton(
         onPressed: _navigateToWorkSession,
-        style: ElevatedButton.styleFrom(
-          backgroundColor: tdBlue,
-          foregroundColor: Colors.white,
-          padding: const EdgeInsets.symmetric(vertical: 16),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
-          ),
-          elevation: 4,
-        ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: const [
-            Icon(Icons.rocket_launch, size: 24),
-            SizedBox(width: 12),
-            Text(
-              'Start Leveling Up!',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-            ),
-          ],
-        ),
+        icon: Icons.rocket_launch,
+        label: 'Start Leveling Up!',
+        color: NeoTheme.primary,
       ),
     );
   }
@@ -372,7 +375,7 @@ class _HomeState extends State<Home> {
     return Container(
       width: double.infinity,
       margin: const EdgeInsets.only(bottom: 12),
-      child: OutlinedButton.icon(
+      child: NeoButton(
         onPressed: () async {
           await Navigator.push(
             context,
@@ -384,15 +387,10 @@ class _HomeState extends State<Home> {
             context.read<TodoListViewModel>().loadTodos();
           }
         },
-        icon: const Icon(Icons.category, color: tdBlue),
-        label: const Text('Manage Categories', style: TextStyle(color: tdBlue)),
-        style: OutlinedButton.styleFrom(
-          side: const BorderSide(color: tdBlue),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
-          ),
-          padding: const EdgeInsets.symmetric(vertical: 12),
-        ),
+        icon: Icons.category,
+        label: 'Manage Categories',
+        color: NeoTheme.white,
+        textColor: NeoTheme.primary,
       ),
     );
   }
@@ -407,25 +405,68 @@ class _HomeState extends State<Home> {
       _buildHomePage(context),
       const CalendarScreen(),
       const AnalyticsScreen(),
-      const Center(child: Text('Settings', style: TextStyle(fontSize: 30))),
+      const SettingsScreen(),
     ];
 
     return Scaffold(
       body: pages[selectedIndex],
       bottomNavigationBar: BottomNavigationBar(
         type: BottomNavigationBarType.fixed,
-        items: const <BottomNavigationBarItem>[
-          BottomNavigationBarItem(icon: Icon(Icons.home), label: 'Home'),
+        items: <BottomNavigationBarItem>[
           BottomNavigationBarItem(
-            icon: Icon(Icons.calendar_today),
+            icon: ColorFiltered(
+              colorFilter: ColorFilter.mode(
+                selectedIndex == 0 ? Colors.amber[800]! : Colors.grey,
+                BlendMode.srcIn,
+              ),
+              child: Image.asset(
+                'assets/images/icon/home_icon.png',
+                width: 24,
+                height: 24,
+              ),
+            ),
+            label: 'Home',
+          ),
+          BottomNavigationBarItem(
+            icon: ColorFiltered(
+              colorFilter: ColorFilter.mode(
+                selectedIndex == 1 ? Colors.amber[800]! : Colors.grey,
+                BlendMode.srcIn,
+              ),
+              child: Image.asset(
+                'assets/images/icon/calendar_icon.png',
+                width: 24,
+                height: 24,
+              ),
+            ),
             label: 'Calendar',
           ),
           BottomNavigationBarItem(
-            icon: Icon(Icons.insights),
+            icon: ColorFiltered(
+              colorFilter: ColorFilter.mode(
+                selectedIndex == 2 ? Colors.amber[800]! : Colors.grey,
+                BlendMode.srcIn,
+              ),
+              child: Image.asset(
+                'assets/images/icon/analytics_icon.png',
+                width: 24,
+                height: 24,
+              ),
+            ),
             label: 'Analytics',
           ),
           BottomNavigationBarItem(
-            icon: Icon(Icons.settings),
+            icon: ColorFiltered(
+              colorFilter: ColorFilter.mode(
+                selectedIndex == 3 ? Colors.amber[800]! : Colors.grey,
+                BlendMode.srcIn,
+              ),
+              child: Image.asset(
+                'assets/images/icon/setting_icon.png',
+                width: 24,
+                height: 24,
+              ),
+            ),
             label: 'Settings',
           ),
         ],

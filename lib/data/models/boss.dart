@@ -10,6 +10,7 @@ class Boss {
   final int totalXp;
   final int totalTime; // in minutes
   final List<Milestone> milestones;
+  final String? iconPath; // Path to the boss icon
 
   Boss({
     required this.id,
@@ -23,6 +24,7 @@ class Boss {
     this.totalXp = 0,
     this.totalTime = 0,
     this.milestones = const [],
+    this.iconPath,
   });
 
   Map<String, dynamic> toMap() {
@@ -37,6 +39,7 @@ class Boss {
       'deadline': deadline?.millisecondsSinceEpoch,
       'total_xp': totalXp,
       'total_time': totalTime,
+      'icon_path': iconPath,
     };
   }
 
@@ -62,6 +65,7 @@ class Boss {
       totalXp: map['total_xp'] ?? 0,
       totalTime: map['total_time'] ?? 0,
       milestones: milestones,
+      iconPath: map['icon_path'],
     );
   }
 
@@ -77,6 +81,7 @@ class Boss {
     int? totalXp,
     int? totalTime,
     List<Milestone>? milestones,
+    String? iconPath,
   }) {
     return Boss(
       id: id ?? this.id,
@@ -90,6 +95,7 @@ class Boss {
       totalXp: totalXp ?? this.totalXp,
       totalTime: totalTime ?? this.totalTime,
       milestones: milestones ?? this.milestones,
+      iconPath: iconPath ?? this.iconPath,
     );
   }
 }

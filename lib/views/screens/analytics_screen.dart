@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:focus_leveling/viewmodels/analytics_viewmodel.dart';
-import '../constants/colors.dart';
+import '../constants/neobrutalism_theme.dart';
+import '../widgets/neo_card.dart';
 import '../../viewmodels/boss_viewmodel.dart';
 import 'trophy_room_screen.dart';
 
@@ -28,11 +29,18 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
     return Consumer2<AnalyticsViewModel, BossViewModel>(
       builder: (context, vm, bossVm, child) {
         return Scaffold(
-          backgroundColor: tdBGColor,
+          backgroundColor: NeoTheme.background,
           appBar: AppBar(
-            backgroundColor: tdBGColor,
+            backgroundColor: NeoTheme.background,
             elevation: 0,
-            title: const Text('Analytics'),
+            title: const Text(
+              'Analytics',
+              style: TextStyle(
+                color: Colors.black,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            iconTheme: const IconThemeData(color: Colors.black),
           ),
           body: vm.isLoading
               ? const Center(child: CircularProgressIndicator())
@@ -61,8 +69,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
   }
 
   Widget _buildTodaySummary(AnalyticsViewModel vm) {
-    return Card(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+    return NeoCard(
       child: Padding(
         padding: const EdgeInsets.all(16.0),
         child: Column(
@@ -87,7 +94,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
 
   Widget _buildWeeklyHoursChart(AnalyticsViewModel vm) {
     if (vm.weeklyHoursByCategory.isEmpty) {
-      return const Card(
+      return const NeoCard(
         child: Padding(
           padding: EdgeInsets.all(16.0),
           child: Text('No study data for the last 7 days.'),
@@ -100,8 +107,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
       (p, c) => c > p ? c : p,
     );
 
-    return Card(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+    return NeoCard(
       child: Padding(
         padding: const EdgeInsets.all(16.0),
         child: Column(
@@ -125,7 +131,10 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                         width: 100,
                         child: Text(
                           category,
-                          style: const TextStyle(fontSize: 12),
+                          style: const TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.bold,
+                          ),
                           overflow: TextOverflow.ellipsis,
                         ),
                       ),
@@ -136,6 +145,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                           decoration: BoxDecoration(
                             color: Colors.grey.shade200,
                             borderRadius: BorderRadius.circular(6),
+                            border: Border.all(color: Colors.black, width: 1),
                           ),
                           child: FractionallySizedBox(
                             alignment: Alignment.centerLeft,
@@ -150,7 +160,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                                       )
                                       .color,
                                 ),
-                                borderRadius: BorderRadius.circular(6),
+                                borderRadius: BorderRadius.circular(5),
                               ),
                             ),
                           ),
@@ -159,7 +169,10 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                       const SizedBox(width: 8),
                       Text(
                         '${hours.toStringAsFixed(1)}h',
-                        style: const TextStyle(fontSize: 12),
+                        style: const TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
                     ],
                   ),
@@ -186,8 +199,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
           MaterialPageRoute(builder: (context) => const TrophyRoomScreen()),
         );
       },
-      child: Card(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      child: NeoCard(
         child: Padding(
           padding: const EdgeInsets.all(16.0),
           child: Column(
@@ -200,7 +212,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                     'Trophy Room',
                     style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                   ),
-                  Icon(Icons.arrow_forward_ios, size: 16, color: Colors.grey),
+                  Icon(Icons.arrow_forward_ios, size: 16, color: Colors.black),
                 ],
               ),
               const SizedBox(height: 12),
@@ -215,14 +227,31 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                         .map(
                           (boss) => Padding(
                             padding: const EdgeInsets.only(right: 8),
-                            child: CircleAvatar(
-                              radius: 20,
-                              backgroundColor: Colors.red.shade100,
-                              child: const Icon(
-                                Icons.whatshot,
-                                color: Colors.red,
-                                size: 20,
+                            child: Container(
+                              width: 44,
+                              height: 44,
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                border: Border.all(
+                                  color: Colors.black,
+                                  width: 2,
+                                ),
+                                color: boss.iconPath != null
+                                    ? Colors.white
+                                    : NeoTheme.accent.withOpacity(0.2),
                               ),
+                              child: boss.iconPath != null
+                                  ? ClipOval(
+                                      child: Image.asset(
+                                        boss.iconPath!,
+                                        fit: BoxFit.cover,
+                                      ),
+                                    )
+                                  : const Icon(
+                                      Icons.whatshot,
+                                      color: NeoTheme.accent,
+                                      size: 20,
+                                    ),
                             ),
                           ),
                         ),
@@ -232,26 +261,42 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                         .map(
                           (cat) => Padding(
                             padding: const EdgeInsets.only(right: 8),
-                            child: CircleAvatar(
-                              radius: 20,
-                              backgroundColor: Color(
-                                cat.color,
-                              ).withOpacity(0.2),
-                              child: Icon(
-                                IconData(cat.icon, fontFamily: 'MaterialIcons'),
-                                color: Color(cat.color),
-                                size: 20,
+                            child: Container(
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                border: Border.all(
+                                  color: Colors.black,
+                                  width: 2,
+                                ),
+                              ),
+                              child: CircleAvatar(
+                                radius: 20,
+                                backgroundColor: Color(cat.color),
+                                child: Icon(
+                                  IconData(
+                                    cat.icon,
+                                    fontFamily: 'MaterialIcons',
+                                  ),
+                                  color: Colors.white,
+                                  size: 20,
+                                ),
                               ),
                             ),
                           ),
                         ),
                     if (defeatedBosses.length + vm.categories.length > 5)
-                      const CircleAvatar(
-                        radius: 20,
-                        backgroundColor: Colors.grey,
-                        child: Text(
-                          '...',
-                          style: TextStyle(color: Colors.white),
+                      Container(
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          border: Border.all(color: Colors.black, width: 2),
+                        ),
+                        child: const CircleAvatar(
+                          radius: 20,
+                          backgroundColor: Colors.grey,
+                          child: Text(
+                            '...',
+                            style: TextStyle(color: Colors.white),
+                          ),
                         ),
                       ),
                   ],
@@ -265,8 +310,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
   }
 
   Widget _buildCompletionRateCard(AnalyticsViewModel vm) {
-    return Card(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+    return NeoCard(
       child: Padding(
         padding: const EdgeInsets.all(16.0),
         child: Column(
@@ -289,7 +333,9 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                         value: (vm.completionRate / 100.0).clamp(0.0, 1.0),
                         strokeWidth: 6,
                         backgroundColor: Colors.grey.shade200,
-                        valueColor: AlwaysStoppedAnimation<Color>(tdBlue),
+                        valueColor: const AlwaysStoppedAnimation<Color>(
+                          NeoTheme.primary,
+                        ),
                       ),
                       Center(
                         child: Text(
@@ -328,8 +374,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
       );
     }
 
-    return Card(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+    return NeoCard(
       child: Padding(
         padding: const EdgeInsets.all(16.0),
         child: Column(
@@ -350,8 +395,9 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                   width: 10,
                   height: 10,
                   decoration: BoxDecoration(
-                    color: studied ? tdBlue : Colors.grey.shade300,
+                    color: studied ? NeoTheme.primary : Colors.grey.shade300,
                     borderRadius: BorderRadius.circular(2),
+                    border: Border.all(color: Colors.black, width: 1),
                   ),
                 );
               }).toList(),

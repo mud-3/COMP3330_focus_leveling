@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../viewmodels/boss_viewmodel.dart';
-import '../constants/colors.dart';
+import '../constants/neobrutalism_theme.dart';
+import '../widgets/neo_card.dart';
+import '../widgets/neo_button.dart';
 import 'add_boss_screen.dart';
 import 'boss_detail_screen.dart';
 
@@ -24,12 +26,15 @@ class _BossListScreenState extends State<BossListScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: tdBGColor,
+      backgroundColor: NeoTheme.background,
       appBar: AppBar(
-        title: const Text('Active Bosses'),
-        backgroundColor: tdBGColor,
+        title: const Text(
+          'Active Bosses',
+          style: TextStyle(color: Colors.black, fontWeight: FontWeight.bold),
+        ),
+        backgroundColor: NeoTheme.background,
         elevation: 0,
-        foregroundColor: tdBlack,
+        iconTheme: const IconThemeData(color: Colors.black),
       ),
       body: Consumer<BossViewModel>(
         builder: (context, viewModel, child) {
@@ -51,7 +56,7 @@ class _BossListScreenState extends State<BossListScreen> {
                     style: TextStyle(fontSize: 18, color: Colors.grey),
                   ),
                   const SizedBox(height: 24),
-                  ElevatedButton.icon(
+                  NeoButton(
                     onPressed: () {
                       Navigator.push(
                         context,
@@ -60,12 +65,9 @@ class _BossListScreenState extends State<BossListScreen> {
                         ),
                       );
                     },
-                    icon: const Icon(Icons.add),
-                    label: const Text('Summon Boss'),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: tdBlue,
-                      foregroundColor: Colors.white,
-                    ),
+                    icon: Icons.add,
+                    label: 'Summon Boss',
+                    color: NeoTheme.primary,
                   ),
                 ],
               ),
@@ -77,11 +79,9 @@ class _BossListScreenState extends State<BossListScreen> {
             itemCount: activeBosses.length,
             itemBuilder: (context, index) {
               final boss = activeBosses[index];
-              return Card(
+              return NeoCard(
                 margin: const EdgeInsets.only(bottom: 16),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
+                padding: EdgeInsets.zero,
                 child: InkWell(
                   onTap: () {
                     Navigator.push(
@@ -100,12 +100,29 @@ class _BossListScreenState extends State<BossListScreen> {
                         Row(
                           children: [
                             Container(
-                              padding: const EdgeInsets.all(8),
+                              width: 56,
+                              height: 56,
                               decoration: BoxDecoration(
-                                color: tdRed.withOpacity(0.1),
+                                color: boss.iconPath != null
+                                    ? Colors.white
+                                    : NeoTheme.accent.withOpacity(0.2),
                                 shape: BoxShape.circle,
+                                border: Border.all(
+                                  color: Colors.black,
+                                  width: 2,
+                                ),
                               ),
-                              child: const Icon(Icons.whatshot, color: tdRed),
+                              child: boss.iconPath != null
+                                  ? ClipOval(
+                                      child: Image.asset(
+                                        boss.iconPath!,
+                                        fit: BoxFit.cover,
+                                      ),
+                                    )
+                                  : const Icon(
+                                      Icons.whatshot,
+                                      color: NeoTheme.accent,
+                                    ),
                             ),
                             const SizedBox(width: 12),
                             Expanded(
@@ -125,6 +142,7 @@ class _BossListScreenState extends State<BossListScreen> {
                                       style: const TextStyle(
                                         fontSize: 12,
                                         color: Colors.grey,
+                                        fontWeight: FontWeight.bold,
                                       ),
                                     ),
                                 ],
@@ -134,17 +152,26 @@ class _BossListScreenState extends State<BossListScreen> {
                               '${boss.health} HP',
                               style: const TextStyle(
                                 fontWeight: FontWeight.bold,
-                                color: tdRed,
+                                color: NeoTheme.accent,
                               ),
                             ),
                           ],
                         ),
                         const SizedBox(height: 12),
-                        LinearProgressIndicator(
-                          value: boss.health / 100,
-                          backgroundColor: Colors.grey[200],
-                          color: tdRed,
-                          borderRadius: BorderRadius.circular(4),
+                        Container(
+                          decoration: BoxDecoration(
+                            borderRadius: NeoTheme.neoRadius,
+                            border: NeoTheme.neoBorder,
+                          ),
+                          child: ClipRRect(
+                            borderRadius: BorderRadius.circular(9),
+                            child: LinearProgressIndicator(
+                              value: boss.health / 100,
+                              backgroundColor: NeoTheme.accent.withOpacity(0.2),
+                              color: NeoTheme.accent,
+                              minHeight: 10,
+                            ),
+                          ),
                         ),
                         const SizedBox(height: 8),
                         Text(
@@ -152,6 +179,7 @@ class _BossListScreenState extends State<BossListScreen> {
                           style: const TextStyle(
                             fontSize: 12,
                             color: Colors.grey,
+                            fontWeight: FontWeight.bold,
                           ),
                         ),
                       ],
@@ -170,8 +198,12 @@ class _BossListScreenState extends State<BossListScreen> {
             MaterialPageRoute(builder: (context) => const AddBossScreen()),
           );
         },
-        backgroundColor: tdBlue,
-        child: const Icon(Icons.add),
+        backgroundColor: NeoTheme.primary,
+        shape: RoundedRectangleBorder(
+          borderRadius: NeoTheme.neoRadius,
+          side: const BorderSide(color: Colors.black, width: 3),
+        ),
+        child: const Icon(Icons.add, color: Colors.black),
       ),
     );
   }

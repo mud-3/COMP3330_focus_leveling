@@ -1,10 +1,14 @@
 import 'dart:async';
+import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:focus_leveling/data/models/todo.dart';
 import 'package:focus_leveling/viewmodels/session_viewmodel.dart';
 import 'package:focus_leveling/viewmodels/task_viewmodel.dart';
 import 'package:focus_leveling/viewmodels/user_viewmodel.dart';
+import '../constants/neobrutalism_theme.dart';
+import '../widgets/neo_button.dart';
+import '../widgets/neo_card.dart';
 
 enum EnergyLevel { low, medium, high }
 
@@ -20,11 +24,16 @@ class _WorkSessionScreenState extends State<WorkSessionScreen> {
   List<Todo> _sortedTasks = [];
   Todo? _selectedTask;
   Timer? _timer;
+  late String _backgroundImage;
 
   @override
   void initState() {
     super.initState();
     _loadTasks();
+    // Select random background
+    final random = Random();
+    final bgNumber = random.nextInt(6) + 1; // 1 to 6
+    _backgroundImage = 'assets/images/background/workscreen_background$bgNumber.png';
   }
 
   @override
@@ -270,10 +279,28 @@ class _WorkSessionScreenState extends State<WorkSessionScreen> {
     }
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Start Leveling Up')),
+      backgroundColor: NeoTheme.background,
+      appBar: AppBar(
+        title: const Text(
+          'Start Leveling Up',
+          style: TextStyle(color: Colors.black, fontWeight: FontWeight.bold),
+        ),
+        backgroundColor: NeoTheme.background,
+        elevation: 0,
+        iconTheme: const IconThemeData(color: Colors.black),
+      ),
       body: _selectedTask == null
           ? _buildTaskSelectionView(sessionVM)
-          : _buildWorkingView(sessionVM, taskVM, userVM),
+          : Container(
+              decoration: BoxDecoration(
+                image: DecorationImage(
+                  image: AssetImage(_backgroundImage),
+                  fit: BoxFit.cover,
+                  opacity: 0.3,
+                ),
+              ),
+              child: _buildWorkingView(sessionVM, taskVM, userVM),
+            ),
     );
   }
 
@@ -296,11 +323,25 @@ class _WorkSessionScreenState extends State<WorkSessionScreen> {
                 'Energy Level: ',
                 style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
               ),
-              Chip(label: Text(_selectedEnergy!.name.toUpperCase())),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                decoration: BoxDecoration(
+                  color: NeoTheme.white,
+                  border: NeoTheme.neoBorder,
+                  borderRadius: NeoTheme.neoRadius,
+                  boxShadow: NeoTheme.neoShadow,
+                ),
+                child: Text(
+                  _selectedEnergy!.name.toUpperCase(),
+                  style: const TextStyle(fontWeight: FontWeight.bold),
+                ),
+              ),
               const Spacer(),
-              TextButton(
+              NeoButton(
                 onPressed: () => setState(() => _selectedEnergy = null),
-                child: const Text('Change'),
+                label: 'Change',
+                color: NeoTheme.white,
+                textColor: Colors.black,
               ),
             ],
           ),
@@ -310,15 +351,22 @@ class _WorkSessionScreenState extends State<WorkSessionScreen> {
             itemCount: filteredTasks.length,
             itemBuilder: (context, index) {
               final task = filteredTasks[index];
-              return Card(
+              return NeoCard(
                 margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                padding: EdgeInsets.zero,
+                onTap: () => _startWorkSession(task, sessionVM),
                 child: ListTile(
-                  title: Text(task.title),
+                  contentPadding: const EdgeInsets.all(16),
+                  title: Text(
+                    task.title,
+                    style: const TextStyle(fontWeight: FontWeight.bold),
+                  ),
                   subtitle: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       if (task.categoryName != null)
                         Text('Category: ${task.categoryName}'),
+                      const SizedBox(height: 4),
                       Row(
                         children: [
                           ...List.generate(
@@ -326,7 +374,7 @@ class _WorkSessionScreenState extends State<WorkSessionScreen> {
                             (i) => const Icon(
                               Icons.bolt,
                               size: 16,
-                              color: Colors.amber,
+                              color: Colors.black,
                             ),
                           ),
                           const SizedBox(width: 8),
@@ -338,14 +386,17 @@ class _WorkSessionScreenState extends State<WorkSessionScreen> {
                         Text(
                           'Deadline: ${task.deadline!.toLocal().toString().split(' ')[0]}',
                           style: const TextStyle(
-                            color: Colors.red,
+                            color: NeoTheme.accent,
                             fontSize: 12,
+                            fontWeight: FontWeight.bold,
                           ),
                         ),
                     ],
                   ),
-                  trailing: const Icon(Icons.arrow_forward),
-                  onTap: () => _startWorkSession(task, sessionVM),
+                  trailing: const Icon(
+                    Icons.arrow_forward,
+                    color: Colors.black,
+                  ),
                 ),
               );
             },
@@ -381,20 +432,11 @@ class _WorkSessionScreenState extends State<WorkSessionScreen> {
     EnergyLevel level,
     Color color,
   ) {
-    return ElevatedButton(
+    return NeoButton(
       onPressed: () => setState(() => _selectedEnergy = level),
-      style: ElevatedButton.styleFrom(
-        backgroundColor: color,
-        minimumSize: const Size(250, 60),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(emoji, style: const TextStyle(fontSize: 24)),
-          const SizedBox(width: 12),
-          Text(label, style: const TextStyle(fontSize: 18)),
-        ],
-      ),
+      label: '$emoji $label',
+      color: color,
+      textColor: Colors.black,
     );
   }
 
@@ -433,7 +475,7 @@ class _WorkSessionScreenState extends State<WorkSessionScreen> {
             children: [
               ...List.generate(
                 _selectedTask!.difficulty,
-                (i) => const Icon(Icons.bolt, size: 20, color: Colors.amber),
+                (i) => const Icon(Icons.bolt, size: 20, color: Colors.black),
               ),
               const SizedBox(width: 16),
               const Icon(Icons.access_time, size: 20),
@@ -446,24 +488,37 @@ class _WorkSessionScreenState extends State<WorkSessionScreen> {
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              const Icon(Icons.favorite, color: Colors.red),
+              const Icon(Icons.favorite, color: NeoTheme.accent),
               const SizedBox(width: 8),
               Text(
                 'HP: $health/100',
-                style: const TextStyle(fontWeight: FontWeight.bold),
+                style: const TextStyle(
+                  fontWeight: FontWeight.bold,
+                  color: NeoTheme.accent,
+                ),
               ),
             ],
           ),
           const SizedBox(height: 8),
           SizedBox(
             width: 200,
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(8),
-              child: LinearProgressIndicator(
-                value: health / 100,
-                backgroundColor: Colors.red.withValues(alpha: 0.2),
-                valueColor: const AlwaysStoppedAnimation<Color>(Colors.red),
-                minHeight: 10,
+            child: Container(
+              decoration: BoxDecoration(
+                borderRadius: NeoTheme.neoRadius,
+                border: NeoTheme.neoBorder,
+              ),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(
+                  9,
+                ), // Slightly less than 12 - 3
+                child: LinearProgressIndicator(
+                  value: health / 100,
+                  backgroundColor: NeoTheme.accent.withOpacity(0.2),
+                  valueColor: const AlwaysStoppedAnimation<Color>(
+                    NeoTheme.accent,
+                  ),
+                  minHeight: 16,
+                ),
               ),
             ),
           ),
@@ -471,59 +526,58 @@ class _WorkSessionScreenState extends State<WorkSessionScreen> {
           const SizedBox(height: 32),
           Text(
             '${hours.toString().padLeft(2, '0')}:${minutes.toString().padLeft(2, '0')}:${seconds.toString().padLeft(2, '0')}',
-            style: const TextStyle(fontSize: 72, fontWeight: FontWeight.bold),
+            style: const TextStyle(
+              fontSize: 72,
+              fontWeight: FontWeight.w900,
+              color: NeoTheme.text,
+              fontFamily: 'Courier', // Monospace for timer
+            ),
           ),
           const SizedBox(height: 16),
           // Developer-only button to add 10 minutes
           if (sessionVM.isRunning)
-            TextButton.icon(
-              onPressed: () => _addDevTenMinutes(sessionVM),
-              icon: const Icon(Icons.build_circle, color: Colors.grey),
-              label: const Text(
-                'Dev +10m',
-                style: TextStyle(color: Colors.grey),
+            if (sessionVM.isRunning)
+              NeoButton(
+                onPressed: () => _addDevTenMinutes(sessionVM),
+                icon: Icons.build_circle,
+                label: 'Dev +10m',
+                color: Colors.grey[300],
+                textColor: Colors.grey[800],
               ),
-            ),
           const SizedBox(height: 32),
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               if (sessionVM.isRunning)
-                ElevatedButton.icon(
+                NeoButton(
                   onPressed: () {
                     sessionVM.pauseSession();
                     _stopTimer();
-                    userVM
-                        .startRegenLoop(); // Pause means regen starts? Or just pause decay? Prompt says "When not working (paused...) regenerate"
+                    userVM.startRegenLoop();
                   },
-                  icon: const Icon(Icons.pause),
-                  label: const Text('Pause'),
-                  style: ElevatedButton.styleFrom(
-                    minimumSize: const Size(120, 50),
-                  ),
+                  icon: Icons.pause,
+                  label: 'Pause',
+                  color: NeoTheme.white,
+                  textColor: Colors.black,
                 ),
               if (sessionVM.isPaused)
-                ElevatedButton.icon(
+                NeoButton(
                   onPressed: () {
                     sessionVM.resumeSession();
                     _startTimer(sessionVM);
                     userVM.startWorkLoop(_selectedTask!.difficulty);
                   },
-                  icon: const Icon(Icons.play_arrow),
-                  label: const Text('Resume'),
-                  style: ElevatedButton.styleFrom(
-                    minimumSize: const Size(120, 50),
-                  ),
+                  icon: Icons.play_arrow,
+                  label: 'Resume',
+                  color: NeoTheme.secondary,
                 ),
               const SizedBox(width: 16),
-              ElevatedButton.icon(
+              const SizedBox(width: 16),
+              NeoButton(
                 onPressed: () => _stopWorkSession(sessionVM, taskVM),
-                icon: const Icon(Icons.stop),
-                label: const Text('Stop'),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.red,
-                  minimumSize: const Size(120, 50),
-                ),
+                icon: Icons.stop,
+                label: 'Stop',
+                color: NeoTheme.accent,
               ),
             ],
           ),

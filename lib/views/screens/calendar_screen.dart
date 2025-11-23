@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../data/models/study_session.dart';
 import '../../viewmodels/session_viewmodel.dart';
-import '../constants/colors.dart';
+import '../constants/neobrutalism_theme.dart';
+import '../widgets/neo_button.dart';
+import '../widgets/neo_card.dart';
 
 class CalendarScreen extends StatefulWidget {
   const CalendarScreen({Key? key}) : super(key: key);
@@ -63,11 +65,15 @@ class _CalendarScreenState extends State<CalendarScreen>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: tdBGColor,
+      backgroundColor: NeoTheme.background,
       appBar: AppBar(
-        backgroundColor: tdBGColor,
+        backgroundColor: NeoTheme.background,
         elevation: 0,
-        title: const Text('Calendar'),
+        title: const Text(
+          'Calendar',
+          style: TextStyle(color: Colors.black, fontWeight: FontWeight.bold),
+        ),
+        iconTheme: const IconThemeData(color: Colors.black),
         actions: [
           IconButton(
             icon: const Icon(Icons.delete_sweep),
@@ -114,17 +120,12 @@ class _CalendarScreenState extends State<CalendarScreen>
           ),
           Padding(
             padding: const EdgeInsets.only(right: 16),
-            child: ElevatedButton.icon(
+            child: NeoButton(
               onPressed: _toggleView,
-              icon: Icon(
-                _isWeeklyView ? Icons.calendar_month : Icons.view_week,
-              ),
-              label: Text(_isWeeklyView ? 'Monthly' : 'Weekly'),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: tdBlue.withValues(alpha: 0.15),
-                foregroundColor: tdBlue,
-                elevation: 0,
-              ),
+              icon: _isWeeklyView ? Icons.calendar_month : Icons.view_week,
+              label: _isWeeklyView ? 'Monthly' : 'Weekly',
+              color: NeoTheme.white,
+              textColor: NeoTheme.primary,
             ),
           ),
         ],
@@ -164,7 +165,7 @@ class _CalendarScreenState extends State<CalendarScreen>
 
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 12),
-      color: Colors.white,
+      color: NeoTheme.white,
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceEvenly,
         children: List.generate(7, (index) {
@@ -179,8 +180,9 @@ class _CalendarScreenState extends State<CalendarScreen>
             child: Container(
               padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 12),
               decoration: BoxDecoration(
-                color: isSelected ? tdBlue : Colors.transparent,
-                borderRadius: BorderRadius.circular(8),
+                color: isSelected ? NeoTheme.primary : Colors.transparent,
+                borderRadius: NeoTheme.neoRadius,
+                border: isSelected ? NeoTheme.neoBorder : null,
               ),
               child: Column(
                 children: [
@@ -220,7 +222,7 @@ class _CalendarScreenState extends State<CalendarScreen>
 
     return Container(
       padding: const EdgeInsets.all(16),
-      color: Colors.white,
+      color: NeoTheme.white,
       child: Column(
         children: [
           // Month/Year selector
@@ -311,9 +313,10 @@ class _CalendarScreenState extends State<CalendarScreen>
                   margin: const EdgeInsets.all(2),
                   decoration: BoxDecoration(
                     color: color,
-                    border: isSelected
-                        ? Border.all(color: tdBlue, width: 2)
-                        : null,
+                    border: Border.all(
+                      color: isSelected ? NeoTheme.primary : Colors.black,
+                      width: isSelected ? 3 : 1,
+                    ),
                     borderRadius: BorderRadius.circular(4),
                   ),
                   child: Center(
@@ -371,7 +374,7 @@ class _CalendarScreenState extends State<CalendarScreen>
                           '${hour.toString().padLeft(2, '0')}:00',
                           style: const TextStyle(
                             fontSize: 12,
-                            color: Colors.grey,
+                            color: Colors.black,
                           ),
                         ),
                       ),
@@ -380,10 +383,7 @@ class _CalendarScreenState extends State<CalendarScreen>
                         child: Container(
                           decoration: BoxDecoration(
                             border: Border(
-                              top: BorderSide(
-                                color: Colors.grey.shade300,
-                                width: 0.5,
-                              ),
+                              top: BorderSide(color: Colors.black, width: 1),
                             ),
                           ),
                         ),
@@ -483,13 +483,14 @@ class _CalendarScreenState extends State<CalendarScreen>
                     decoration: BoxDecoration(
                       color: session.categoryColor != null
                           ? Color(session.categoryColor!)
-                          : tdBlue.withValues(alpha: 0.85),
-                      borderRadius: BorderRadius.circular(6),
+                          : NeoTheme.primary,
+                      borderRadius: NeoTheme.neoRadius,
+                      border: NeoTheme.neoBorder,
                       boxShadow: [
                         BoxShadow(
-                          color: Colors.black.withValues(alpha: 0.1),
-                          blurRadius: 2,
-                          offset: const Offset(0, 1),
+                          color: Colors.black,
+                          offset: const Offset(2, 2),
+                          blurRadius: 0,
                         ),
                       ],
                     ),
@@ -509,7 +510,7 @@ class _CalendarScreenState extends State<CalendarScreen>
                                 style: const TextStyle(
                                   fontSize: 11,
                                   fontWeight: FontWeight.bold,
-                                  color: Colors.white,
+                                  color: Colors.black,
                                 ),
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
@@ -523,19 +524,19 @@ class _CalendarScreenState extends State<CalendarScreen>
                                   vertical: 1,
                                 ),
                                 decoration: BoxDecoration(
-                                  color: Colors.white.withValues(alpha: 0.2),
+                                  color: Colors.black.withOpacity(0.1),
                                   borderRadius: BorderRadius.circular(4),
                                   border: Border.all(
-                                    color: Colors.white.withValues(alpha: 0.5),
-                                    width: 0.5,
+                                    color: Colors.black,
+                                    width: 1,
                                   ),
                                 ),
                                 child: Text(
                                   session.categoryName!,
                                   style: const TextStyle(
                                     fontSize: 8,
-                                    color: Colors.white,
-                                    fontWeight: FontWeight.w500,
+                                    color: Colors.black,
+                                    fontWeight: FontWeight.bold,
                                   ),
                                 ),
                               ),
@@ -576,11 +577,11 @@ class _CalendarScreenState extends State<CalendarScreen>
   }
 
   Color _getXpColor(int xp) {
-    if (xp == 0) return Colors.white;
-    if (xp < 50) return Colors.green.shade100;
-    if (xp < 100) return Colors.green.shade300;
-    if (xp < 200) return Colors.green.shade500;
-    return Colors.green.shade700;
+    if (xp == 0) return NeoTheme.white;
+    if (xp < 50) return NeoTheme.secondary.withOpacity(0.3);
+    if (xp < 100) return NeoTheme.secondary.withOpacity(0.6);
+    if (xp < 200) return NeoTheme.secondary.withOpacity(0.8);
+    return NeoTheme.secondary;
   }
 
   String _getWeekdayName(int weekday) {

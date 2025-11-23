@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:focus_leveling/data/models/category.dart';
 import 'package:focus_leveling/viewmodels/category_viewmodel.dart';
-import 'package:focus_leveling/views/constants/colors.dart';
+import '../constants/neobrutalism_theme.dart';
+import '../widgets/neo_card.dart';
+import '../widgets/neo_button.dart';
 
 class ManageCategoriesScreen extends StatelessWidget {
   const ManageCategoriesScreen({super.key});
@@ -10,15 +12,15 @@ class ManageCategoriesScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: tdBGColor,
+      backgroundColor: NeoTheme.background,
       appBar: AppBar(
-        backgroundColor: tdBGColor,
+        backgroundColor: NeoTheme.background,
         elevation: 0,
         title: const Text(
           'Manage Categories',
-          style: TextStyle(color: tdBlack),
+          style: TextStyle(color: Colors.black, fontWeight: FontWeight.bold),
         ),
-        iconTheme: const IconThemeData(color: tdBlack),
+        iconTheme: const IconThemeData(color: Colors.black),
       ),
       body: Consumer<CategoryViewModel>(
         builder: (context, vm, child) {
@@ -30,17 +32,22 @@ class ManageCategoriesScreen extends StatelessWidget {
             itemCount: vm.categories.length,
             itemBuilder: (context, index) {
               final category = vm.categories[index];
-              return Card(
+              return NeoCard(
                 margin: const EdgeInsets.only(bottom: 12),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
+                padding: EdgeInsets.zero,
                 child: ListTile(
-                  leading: CircleAvatar(
-                    backgroundColor: Color(category.color),
-                    child: Icon(
-                      IconData(category.icon, fontFamily: 'MaterialIcons'),
-                      color: Colors.white,
+                  contentPadding: const EdgeInsets.all(16),
+                  leading: Container(
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      border: Border.all(color: Colors.black, width: 2),
+                    ),
+                    child: CircleAvatar(
+                      backgroundColor: Color(category.color),
+                      child: Icon(
+                        IconData(category.icon, fontFamily: 'MaterialIcons'),
+                        color: Colors.white,
+                      ),
                     ),
                   ),
                   title: Text(
@@ -52,11 +59,11 @@ class ManageCategoriesScreen extends StatelessWidget {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       IconButton(
-                        icon: const Icon(Icons.edit, color: tdBlue),
+                        icon: const Icon(Icons.edit, color: NeoTheme.primary),
                         onPressed: () => _showCategoryDialog(context, category),
                       ),
                       IconButton(
-                        icon: const Icon(Icons.delete, color: tdRed),
+                        icon: const Icon(Icons.delete, color: NeoTheme.accent),
                         onPressed: () => _confirmDelete(context, category),
                       ),
                     ],
@@ -68,9 +75,13 @@ class ManageCategoriesScreen extends StatelessWidget {
         },
       ),
       floatingActionButton: FloatingActionButton(
-        backgroundColor: tdBlue,
+        backgroundColor: NeoTheme.primary,
+        shape: RoundedRectangleBorder(
+          borderRadius: NeoTheme.neoRadius,
+          side: const BorderSide(color: Colors.black, width: 3),
+        ),
         onPressed: () => _showCategoryDialog(context, null),
-        child: const Icon(Icons.add),
+        child: const Icon(Icons.add, color: Colors.black),
       ),
     );
   }
@@ -199,16 +210,22 @@ class _CategoryDialogState extends State<CategoryDialog> {
                 children: _colors.map((color) {
                   return GestureDetector(
                     onTap: () => setState(() => _selectedColor = color),
-                    child: CircleAvatar(
-                      backgroundColor: Color(color),
-                      radius: 16,
-                      child: _selectedColor == color
-                          ? const Icon(
-                              Icons.check,
-                              color: Colors.white,
-                              size: 16,
-                            )
-                          : null,
+                    child: Container(
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        border: Border.all(color: Colors.black, width: 1),
+                      ),
+                      child: CircleAvatar(
+                        backgroundColor: Color(color),
+                        radius: 16,
+                        child: _selectedColor == color
+                            ? const Icon(
+                                Icons.check,
+                                color: Colors.white,
+                                size: 16,
+                              )
+                            : null,
+                      ),
                     ),
                   );
                 }).toList(),
@@ -222,17 +239,23 @@ class _CategoryDialogState extends State<CategoryDialog> {
                 children: _icons.map((iconCode) {
                   return GestureDetector(
                     onTap: () => setState(() => _selectedIcon = iconCode),
-                    child: CircleAvatar(
-                      backgroundColor: _selectedIcon == iconCode
-                          ? tdBlue
-                          : Colors.grey[200],
-                      radius: 18,
-                      child: Icon(
-                        IconData(iconCode, fontFamily: 'MaterialIcons'),
-                        color: _selectedIcon == iconCode
-                            ? Colors.white
-                            : Colors.black54,
-                        size: 20,
+                    child: Container(
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        border: Border.all(color: Colors.black, width: 1),
+                      ),
+                      child: CircleAvatar(
+                        backgroundColor: _selectedIcon == iconCode
+                            ? NeoTheme.primary
+                            : Colors.grey[200],
+                        radius: 18,
+                        child: Icon(
+                          IconData(iconCode, fontFamily: 'MaterialIcons'),
+                          color: _selectedIcon == iconCode
+                              ? Colors.black
+                              : Colors.black54,
+                          size: 20,
+                        ),
                       ),
                     ),
                   );
@@ -245,12 +268,12 @@ class _CategoryDialogState extends State<CategoryDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context),
-          child: const Text('Cancel'),
+          child: const Text('Cancel', style: TextStyle(color: Colors.black)),
         ),
-        ElevatedButton(
+        NeoButton(
           onPressed: _saveCategory,
-          style: ElevatedButton.styleFrom(backgroundColor: tdBlue),
-          child: const Text('Save'),
+          label: 'Save',
+          color: NeoTheme.primary,
         ),
       ],
     );

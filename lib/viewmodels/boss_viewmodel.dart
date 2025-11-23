@@ -29,6 +29,7 @@ class BossViewModel extends ChangeNotifier {
     String? description,
     DateTime? deadline,
     List<Milestone> milestones = const [],
+    String? iconPath,
   }) async {
     final bossId = _uuid.v4();
     final newBoss = Boss(
@@ -38,6 +39,7 @@ class BossViewModel extends ChangeNotifier {
       startTime: DateTime.now(),
       deadline: deadline,
       milestones: milestones.map((m) => m.copyWith(bossId: bossId)).toList(),
+      iconPath: iconPath,
     );
 
     await _bossRepository.addBoss(newBoss);

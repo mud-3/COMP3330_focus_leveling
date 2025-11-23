@@ -26,7 +26,7 @@ class DatabaseHelper {
 
     return await openDatabase(
       path,
-      version: 7, // Bumped for Boss Feature
+      version: 8, // Bumped for Boss icon feature
       onCreate: _createDB,
       onUpgrade: _onUpgrade,
     );
@@ -148,7 +148,8 @@ class DatabaseHelper {
         start_time INTEGER,
         deadline INTEGER,
         total_xp INTEGER DEFAULT 0,
-        total_time INTEGER DEFAULT 0
+        total_time INTEGER DEFAULT 0,
+        icon_path TEXT
       )
     ''');
 
@@ -432,6 +433,15 @@ class DatabaseHelper {
 
       try {
         await db.execute('ALTER TABLE todos ADD COLUMN boss_id TEXT');
+      } catch (e) {
+        // Ignore if already exists
+      }
+    }
+
+    if (oldVersion < 8) {
+      // Add icon_path to bosses table
+      try {
+        await db.execute('ALTER TABLE bosses ADD COLUMN icon_path TEXT');
       } catch (e) {
         // Ignore if already exists
       }

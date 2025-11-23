@@ -6,6 +6,9 @@ import '../../data/models/category.dart';
 import '../../viewmodels/boss_viewmodel.dart';
 import '../../data/models/boss.dart';
 import '../../data/models/todo.dart';
+import '../constants/neobrutalism_theme.dart';
+import '../widgets/neo_input.dart';
+import '../widgets/neo_button.dart';
 
 class EditTaskModal extends StatefulWidget {
   final Todo todo;
@@ -84,7 +87,7 @@ class _EditTaskModalState extends State<EditTaskModal>
                 height: 4,
                 margin: const EdgeInsets.only(bottom: 16),
                 decoration: BoxDecoration(
-                  color: Colors.grey[300],
+                  color: Colors.black,
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
@@ -94,12 +97,10 @@ class _EditTaskModalState extends State<EditTaskModal>
               style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 16),
-            TextField(
+            NeoInput(
               controller: _titleController,
-              decoration: const InputDecoration(
-                labelText: 'Title',
-                border: OutlineInputBorder(),
-              ),
+              label: 'Title',
+              hint: 'Task Title',
             ),
             const SizedBox(height: 16),
             // Difficulty Slider
@@ -119,6 +120,9 @@ class _EditTaskModalState extends State<EditTaskModal>
               onChanged: (val) {
                 setState(() => difficulty = val.round());
               },
+              activeColor: NeoTheme.primary,
+              inactiveColor: Colors.grey[300],
+              thumbColor: Colors.black,
             ),
             const SizedBox(height: 16),
             // Estimated Time Slider
@@ -138,14 +142,19 @@ class _EditTaskModalState extends State<EditTaskModal>
               onChanged: (val) {
                 setState(() => estimatedTime = val.round());
               },
+              activeColor: NeoTheme.primary,
+              inactiveColor: Colors.grey[300],
+              thumbColor: Colors.black,
             ),
             const SizedBox(height: 16),
             const SizedBox(height: 16),
             // Type Selection (Category vs Boss)
             TabBar(
               controller: _tabController,
-              labelColor: Colors.blue,
-              unselectedLabelColor: Colors.grey,
+              labelColor: NeoTheme.primary,
+              unselectedLabelColor: Colors.black,
+              indicatorColor: NeoTheme.primary,
+              indicatorWeight: 4,
               tabs: const [
                 Tab(text: 'Category'),
                 Tab(text: 'Boss Link'),
@@ -169,12 +178,30 @@ class _EditTaskModalState extends State<EditTaskModal>
                     onChanged: (val) {
                       setState(() => selectedCategoryId = val);
                     },
-                    decoration: const InputDecoration(
+                    decoration: InputDecoration(
                       labelText: 'Select Category',
-                      border: OutlineInputBorder(),
-                      contentPadding: EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 8,
+                      filled: true,
+                      fillColor: NeoTheme.white,
+                      border: OutlineInputBorder(
+                        borderRadius: NeoTheme.neoRadius,
+                        borderSide: const BorderSide(
+                          color: Colors.black,
+                          width: 2,
+                        ),
+                      ),
+                      enabledBorder: OutlineInputBorder(
+                        borderRadius: NeoTheme.neoRadius,
+                        borderSide: const BorderSide(
+                          color: Colors.black,
+                          width: 2,
+                        ),
+                      ),
+                      focusedBorder: OutlineInputBorder(
+                        borderRadius: NeoTheme.neoRadius,
+                        borderSide: const BorderSide(
+                          color: NeoTheme.primary,
+                          width: 2,
+                        ),
                       ),
                     ),
                   ),
@@ -192,14 +219,6 @@ class _EditTaskModalState extends State<EditTaskModal>
                           onChanged: (val) {
                             setState(() => selectedBossId = val);
                           },
-                          decoration: const InputDecoration(
-                            labelText: 'Select Boss',
-                            border: OutlineInputBorder(),
-                            contentPadding: EdgeInsets.symmetric(
-                              horizontal: 12,
-                              vertical: 8,
-                            ),
-                          ),
                         ),
                 ],
               ),
@@ -208,14 +227,18 @@ class _EditTaskModalState extends State<EditTaskModal>
             // Deadline
             Row(
               children: [
-                const Text('Deadline: '),
+                const Text(
+                  'Deadline: ',
+                  style: TextStyle(fontWeight: FontWeight.bold),
+                ),
                 Text(
                   deadline != null
                       ? '${deadline!.year}-${deadline!.month.toString().padLeft(2, '0')}-${deadline!.day.toString().padLeft(2, '0')}'
                       : 'None',
+                  style: const TextStyle(fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(width: 8),
-                ElevatedButton(
+                NeoButton(
                   onPressed: () async {
                     final picked = await showDatePicker(
                       context: context,
@@ -225,7 +248,8 @@ class _EditTaskModalState extends State<EditTaskModal>
                     );
                     if (picked != null) setState(() => deadline = picked);
                   },
-                  child: const Text('Pick'),
+                  label: 'Pick',
+                  color: NeoTheme.secondary,
                 ),
               ],
             ),
@@ -233,7 +257,7 @@ class _EditTaskModalState extends State<EditTaskModal>
             Row(
               children: [
                 Expanded(
-                  child: ElevatedButton(
+                  child: NeoButton(
                     onPressed: () async {
                       await viewModel.updateTodo(
                         id: widget.todo.id!,
@@ -251,7 +275,8 @@ class _EditTaskModalState extends State<EditTaskModal>
                       if (!mounted) return;
                       Navigator.pop(context);
                     },
-                    child: const Text('Update Task'),
+                    label: 'Update Task',
+                    color: NeoTheme.primary,
                   ),
                 ),
               ],

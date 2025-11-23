@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_slidable/flutter_slidable.dart';
 import '../../data/models/todo.dart';
-import '../constants/colors.dart';
+import '../constants/neobrutalism_theme.dart';
+import 'neo_card.dart';
 import '../screens/boss_detail_screen.dart';
 import 'edit_task_modal.dart';
 
@@ -18,14 +19,14 @@ class ToDoItem extends StatelessWidget {
   });
 
   Color _getCategoryColor(int? colorValue) {
-    if (colorValue == null) return tdBlue;
+    if (colorValue == null) return NeoTheme.primary;
     return Color(colorValue);
   }
 
   @override
   Widget build(BuildContext context) {
     final isCompleted = todo.completed;
-    final baseTextColor = isCompleted ? Colors.grey : tdBlack;
+    final baseTextColor = isCompleted ? Colors.grey : NeoTheme.text;
     final categoryColor = _getCategoryColor(todo.categoryColor);
 
     return Slidable(
@@ -65,23 +66,20 @@ class ToDoItem extends StatelessWidget {
           ),
         ],
       ),
-      child: Container(
+      child: NeoCard(
         margin: const EdgeInsets.only(bottom: 20),
+        padding: EdgeInsets.zero,
+        onTap: () {
+          onToDoChanged(todo);
+        },
         child: ListTile(
-          onTap: () {
-            onToDoChanged(todo);
-          },
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(20),
-          ),
           contentPadding: const EdgeInsets.symmetric(
             horizontal: 20,
             vertical: 5,
           ),
-          tileColor: Colors.white,
           leading: Icon(
             isCompleted ? Icons.check_box : Icons.check_box_outline_blank,
-            color: tdBlue,
+            color: NeoTheme.primary,
           ),
           title: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -92,6 +90,7 @@ class ToDoItem extends StatelessWidget {
                   fontSize: 16,
                   color: baseTextColor,
                   decoration: isCompleted ? TextDecoration.lineThrough : null,
+                  fontWeight: FontWeight.bold,
                 ),
               ),
               const SizedBox(height: 4),
@@ -108,28 +107,20 @@ class ToDoItem extends StatelessWidget {
                       decoration: BoxDecoration(
                         color: categoryColor.withOpacity(0.2),
                         borderRadius: BorderRadius.circular(4),
-                        border: Border.all(
-                          color: categoryColor.withOpacity(0.5),
-                          width: 0.5,
-                        ),
+                        border: Border.all(color: Colors.black, width: 2),
                       ),
                       child: Text(
                         todo.categoryName!,
                         style: TextStyle(
                           fontSize: 10,
-                          color: categoryColor,
-                          fontWeight: FontWeight.w500,
+                          color: Colors.black,
+                          fontWeight: FontWeight.bold,
                         ),
                       ),
                     ),
                   if (todo.bossName != null)
                     GestureDetector(
                       onTap: () {
-                        // Navigate to Boss Detail
-                        // We need context here, but ToDoItem is stateless.
-                        // Ideally we pass a callback or use Navigator directly if context is available.
-                        // Since we are in a ListTile, onTap is taken by toggle.
-                        // We can use a separate GestureDetector for the chip.
                         if (todo.bossId != null) {
                           Navigator.push(
                             context,
@@ -146,12 +137,9 @@ class ToDoItem extends StatelessWidget {
                           vertical: 2,
                         ),
                         decoration: BoxDecoration(
-                          color: Colors.red.withOpacity(0.1),
+                          color: NeoTheme.accent.withOpacity(0.2),
                           borderRadius: BorderRadius.circular(4),
-                          border: Border.all(
-                            color: Colors.red.withOpacity(0.5),
-                            width: 0.5,
-                          ),
+                          border: Border.all(color: Colors.black, width: 2),
                         ),
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
@@ -159,15 +147,15 @@ class ToDoItem extends StatelessWidget {
                             const Icon(
                               Icons.whatshot,
                               size: 10,
-                              color: Colors.red,
+                              color: NeoTheme.accent,
                             ),
                             const SizedBox(width: 4),
                             Text(
                               todo.bossName!,
                               style: const TextStyle(
                                 fontSize: 10,
-                                color: Colors.red,
-                                fontWeight: FontWeight.w500,
+                                color: Colors.black,
+                                fontWeight: FontWeight.bold,
                               ),
                             ),
                           ],
@@ -183,13 +171,17 @@ class ToDoItem extends StatelessWidget {
                   ...List.generate(
                     todo.difficulty,
                     (index) =>
-                        const Icon(Icons.bolt, size: 14, color: Colors.amber),
+                        const Icon(Icons.bolt, size: 14, color: Colors.black),
                   ),
                   const SizedBox(width: 8),
-                  const Icon(Icons.access_time, size: 14, color: Colors.grey),
+                  const Icon(Icons.access_time, size: 14, color: Colors.black),
                   Text(
                     ' ${todo.estimatedTime} min',
-                    style: const TextStyle(fontSize: 12, color: Colors.grey),
+                    style: const TextStyle(
+                      fontSize: 12,
+                      color: Colors.black,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                 ],
               ),
@@ -198,7 +190,11 @@ class ToDoItem extends StatelessWidget {
                   padding: const EdgeInsets.only(top: 4),
                   child: Text(
                     'Deadline: ${todo.deadline!.toLocal().toString().split(' ')[0]}',
-                    style: const TextStyle(fontSize: 12, color: Colors.red),
+                    style: const TextStyle(
+                      fontSize: 12,
+                      color: NeoTheme.accent,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                 ),
             ],
