@@ -463,49 +463,72 @@ class _CalendarScreenState extends State<CalendarScreen>
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Text(
-                        session.sessionName ??
-                            session.todoTitle ??
-                            session.categoryName ??
-                            'Session',
-                        style: const TextStyle(
-                          fontSize: 11,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.white,
-                        ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                      if (session.categoryName != null &&
-                          session.todoTitle != null)
-                        Text(
-                          session.categoryName!,
-                          style: const TextStyle(
-                            fontSize: 9,
-                            color: Colors.white70,
-                            fontStyle: FontStyle.italic,
+                      // Row 1: Session Name + Category Box
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              session.sessionName ??
+                                  session.todoTitle ??
+                                  session.categoryName ??
+                                  'Session',
+                              style: const TextStyle(
+                                fontSize: 11,
+                                fontWeight: FontWeight.bold,
+                                color: Colors.white,
+                              ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
                           ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
+                          if (session.categoryName != null) ...[
+                            const SizedBox(width: 4),
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 4,
+                                vertical: 1,
+                              ),
+                              decoration: BoxDecoration(
+                                color: Colors.white.withValues(alpha: 0.2),
+                                borderRadius: BorderRadius.circular(4),
+                                border: Border.all(
+                                  color: Colors.white.withValues(alpha: 0.5),
+                                  width: 0.5,
+                                ),
+                              ),
+                              child: Text(
+                                session.categoryName!,
+                                style: const TextStyle(
+                                  fontSize: 8,
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.w500,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ],
+                      ),
                       const SizedBox(height: 2),
-                      Text(
-                        '${start.hour.toString().padLeft(2, '0')}:${start.minute.toString().padLeft(2, '0')} - ${end.hour.toString().padLeft(2, '0')}:${end.minute.toString().padLeft(2, '0')}',
-                        style: const TextStyle(
-                          fontSize: 9,
-                          color: Colors.white70,
-                        ),
-                      ),
-                      if (height > 40) ...[
-                        const SizedBox(height: 2),
-                        Text(
-                          _formatDuration(session.duration),
-                          style: const TextStyle(
-                            fontSize: 9,
-                            color: Colors.white70,
+                      // Row 2: Time - Time  Duration: Xm
+                      Row(
+                        children: [
+                          Text(
+                            '${start.hour.toString().padLeft(2, '0')}:${start.minute.toString().padLeft(2, '0')} - ${end.hour.toString().padLeft(2, '0')}:${end.minute.toString().padLeft(2, '0')}',
+                            style: const TextStyle(
+                              fontSize: 9,
+                              color: Colors.white70,
+                            ),
                           ),
-                        ),
-                      ],
+                          const SizedBox(width: 8),
+                          Text(
+                            'Duration: ${_formatDuration(session.duration)}',
+                            style: const TextStyle(
+                              fontSize: 9,
+                              color: Colors.white70,
+                            ),
+                          ),
+                        ],
+                      ),
                     ],
                   ),
                 ),

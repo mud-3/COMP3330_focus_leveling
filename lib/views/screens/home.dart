@@ -231,13 +231,16 @@ class _HomeState extends State<Home> {
       width: double.infinity,
       margin: const EdgeInsets.only(bottom: 12),
       child: OutlinedButton.icon(
-        onPressed: () {
-          Navigator.push(
+        onPressed: () async {
+          await Navigator.push(
             context,
             MaterialPageRoute(
               builder: (context) => const ManageCategoriesScreen(),
             ),
           );
+          if (context.mounted) {
+            context.read<TodoListViewModel>().loadTodos();
+          }
         },
         icon: const Icon(Icons.category, color: tdBlue),
         label: const Text('Manage Categories', style: TextStyle(color: tdBlue)),

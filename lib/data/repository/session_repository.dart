@@ -213,6 +213,7 @@ class SessionRepository {
   Future<StudySession> recordManualSession({
     required int categoryId,
     required String sessionName,
+    required int difficulty,
     required DateTime startTime,
     required DateTime endTime,
   }) async {
@@ -222,6 +223,9 @@ class SessionRepository {
       throw ArgumentError('End time must be after start time');
     }
 
+    // Calculate XP: 1 XP per 10 min per difficulty
+    final xpEarned = difficulty * durationMinutes ~/ 10;
+
     final sessionId = await db.insert('sessions', {
       'todo_id': null,
       'category_id': categoryId,
@@ -229,7 +233,7 @@ class SessionRepository {
       'start_time': startTime.millisecondsSinceEpoch,
       'end_time': endTime.millisecondsSinceEpoch,
       'duration': durationMinutes,
-      'xp_earned': null,
+      'xp_earned': xpEarned,
     });
 
     return StudySession(
@@ -239,6 +243,7 @@ class SessionRepository {
       startTime: startTime,
       endTime: endTime,
       duration: durationMinutes,
+      xpEarned: xpEarned,
     );
   }
 

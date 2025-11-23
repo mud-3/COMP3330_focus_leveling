@@ -121,12 +121,14 @@ class SessionViewModel extends ChangeNotifier {
   Future<StudySession> recordManualSession({
     required int categoryId,
     required String sessionName,
+    required int difficulty,
     required DateTime startTime,
     required DateTime endTime,
   }) async {
     final session = await _sessionRepository.recordManualSession(
       categoryId: categoryId,
       sessionName: sessionName,
+      difficulty: difficulty,
       startTime: startTime,
       endTime: endTime,
     );

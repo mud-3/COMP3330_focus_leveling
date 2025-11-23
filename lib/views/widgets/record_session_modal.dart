@@ -270,6 +270,7 @@ class _RecordSessionModalState extends State<RecordSessionModal> {
                       final session = await sessionVM.recordManualSession(
                         categoryId: selectedCategoryId!,
                         sessionName: _nameController.text,
+                        difficulty: difficulty,
                         startTime: start,
                         endTime: end,
                       );
