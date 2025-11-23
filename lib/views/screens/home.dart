@@ -414,57 +414,49 @@ class _HomeState extends State<Home> {
         type: BottomNavigationBarType.fixed,
         items: <BottomNavigationBarItem>[
           BottomNavigationBarItem(
-            icon: ColorFiltered(
-              colorFilter: ColorFilter.mode(
-                selectedIndex == 0 ? Colors.amber[800]! : Colors.grey,
-                BlendMode.srcIn,
-              ),
+            icon: Opacity(
+              opacity: selectedIndex == 0 ? 1.0 : 0.5,
               child: Image.asset(
                 'assets/images/icon/home_icon.png',
-                width: 24,
-                height: 24,
+                width: 28,
+                height: 28,
+                fit: BoxFit.contain,
               ),
             ),
             label: 'Home',
           ),
           BottomNavigationBarItem(
-            icon: ColorFiltered(
-              colorFilter: ColorFilter.mode(
-                selectedIndex == 1 ? Colors.amber[800]! : Colors.grey,
-                BlendMode.srcIn,
-              ),
+            icon: Opacity(
+              opacity: selectedIndex == 1 ? 1.0 : 0.5,
               child: Image.asset(
                 'assets/images/icon/calendar_icon.png',
-                width: 24,
-                height: 24,
+                width: 28,
+                height: 28,
+                fit: BoxFit.contain,
               ),
             ),
             label: 'Calendar',
           ),
           BottomNavigationBarItem(
-            icon: ColorFiltered(
-              colorFilter: ColorFilter.mode(
-                selectedIndex == 2 ? Colors.amber[800]! : Colors.grey,
-                BlendMode.srcIn,
-              ),
+            icon: Opacity(
+              opacity: selectedIndex == 2 ? 1.0 : 0.5,
               child: Image.asset(
                 'assets/images/icon/analytics_icon.png',
-                width: 24,
-                height: 24,
+                width: 28,
+                height: 28,
+                fit: BoxFit.contain,
               ),
             ),
             label: 'Analytics',
           ),
           BottomNavigationBarItem(
-            icon: ColorFiltered(
-              colorFilter: ColorFilter.mode(
-                selectedIndex == 3 ? Colors.amber[800]! : Colors.grey,
-                BlendMode.srcIn,
-              ),
+            icon: Opacity(
+              opacity: selectedIndex == 3 ? 1.0 : 0.5,
               child: Image.asset(
                 'assets/images/icon/setting_icon.png',
-                width: 24,
-                height: 24,
+                width: 28,
+                height: 28,
+                fit: BoxFit.contain,
               ),
             ),
             label: 'Settings',
