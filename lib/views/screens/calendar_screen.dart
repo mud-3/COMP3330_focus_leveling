@@ -440,96 +440,131 @@ class _CalendarScreenState extends State<CalendarScreen>
                 left: 68, // 60 (label width) + 8 (spacing)
                 right: 0,
                 height: height,
-                child: Container(
-                  margin: const EdgeInsets.symmetric(
-                    vertical: 1,
-                    horizontal: 4,
-                  ),
-                  padding: const EdgeInsets.all(6),
-                  decoration: BoxDecoration(
-                    color: session.categoryColor != null
-                        ? Color(session.categoryColor!)
-                        : tdBlue.withValues(alpha: 0.85),
-                    borderRadius: BorderRadius.circular(6),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withValues(alpha: 0.1),
-                        blurRadius: 2,
-                        offset: const Offset(0, 1),
-                      ),
-                    ],
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      // Row 1: Session Name + Category Box
-                      Row(
-                        children: [
-                          Expanded(
-                            child: Text(
-                              session.sessionName ??
-                                  session.todoTitle ??
-                                  session.categoryName ??
-                                  'Session',
-                              style: const TextStyle(
-                                fontSize: 11,
-                                fontWeight: FontWeight.bold,
-                                color: Colors.white,
-                              ),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
+                child: GestureDetector(
+                  onTap: () {
+                    showDialog(
+                      context: context,
+                      builder: (context) => AlertDialog(
+                        title: Text(session.sessionName ?? 'Session Details'),
+                        content: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            if (session.todoTitle != null)
+                              Text('Task: ${session.todoTitle}'),
+                            if (session.categoryName != null)
+                              Text('Category: ${session.categoryName}'),
+                            const SizedBox(height: 8),
+                            Text(
+                              'Time: ${start.hour.toString().padLeft(2, '0')}:${start.minute.toString().padLeft(2, '0')} - ${end.hour.toString().padLeft(2, '0')}:${end.minute.toString().padLeft(2, '0')}',
                             ),
+                            Text(
+                              'Duration: ${_formatDuration(session.duration)}',
+                            ),
+                            const SizedBox(height: 8),
+                            Text('XP Earned: ${session.xpEarned}'),
+                          ],
+                        ),
+                        actions: [
+                          TextButton(
+                            onPressed: () => Navigator.pop(context),
+                            child: const Text('Close'),
                           ),
-                          if (session.categoryName != null) ...[
-                            const SizedBox(width: 4),
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 4,
-                                vertical: 1,
-                              ),
-                              decoration: BoxDecoration(
-                                color: Colors.white.withValues(alpha: 0.2),
-                                borderRadius: BorderRadius.circular(4),
-                                border: Border.all(
-                                  color: Colors.white.withValues(alpha: 0.5),
-                                  width: 0.5,
-                                ),
-                              ),
+                        ],
+                      ),
+                    );
+                  },
+                  child: Container(
+                    margin: const EdgeInsets.symmetric(
+                      vertical: 1,
+                      horizontal: 4,
+                    ),
+                    padding: const EdgeInsets.all(6),
+                    decoration: BoxDecoration(
+                      color: session.categoryColor != null
+                          ? Color(session.categoryColor!)
+                          : tdBlue.withValues(alpha: 0.85),
+                      borderRadius: BorderRadius.circular(6),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withValues(alpha: 0.1),
+                          blurRadius: 2,
+                          offset: const Offset(0, 1),
+                        ),
+                      ],
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        // Row 1: Session Name + Category Box
+                        Row(
+                          children: [
+                            Expanded(
                               child: Text(
-                                session.categoryName!,
+                                session.sessionName ??
+                                    session.todoTitle ??
+                                    session.categoryName ??
+                                    'Session',
                                 style: const TextStyle(
-                                  fontSize: 8,
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.bold,
                                   color: Colors.white,
-                                  fontWeight: FontWeight.w500,
                                 ),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                            if (session.categoryName != null) ...[
+                              const SizedBox(width: 4),
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 4,
+                                  vertical: 1,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: Colors.white.withValues(alpha: 0.2),
+                                  borderRadius: BorderRadius.circular(4),
+                                  border: Border.all(
+                                    color: Colors.white.withValues(alpha: 0.5),
+                                    width: 0.5,
+                                  ),
+                                ),
+                                child: Text(
+                                  session.categoryName!,
+                                  style: const TextStyle(
+                                    fontSize: 8,
+                                    color: Colors.white,
+                                    fontWeight: FontWeight.w500,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ],
+                        ),
+                        const SizedBox(height: 2),
+                        // Row 2: Time - Time  Duration: Xm
+                        Row(
+                          children: [
+                            Text(
+                              '${start.hour.toString().padLeft(2, '0')}:${start.minute.toString().padLeft(2, '0')} - ${end.hour.toString().padLeft(2, '0')}:${end.minute.toString().padLeft(2, '0')}',
+                              style: const TextStyle(
+                                fontSize: 9,
+                                color: Colors.white70,
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            Text(
+                              'Duration: ${_formatDuration(session.duration)}',
+                              style: const TextStyle(
+                                fontSize: 9,
+                                color: Colors.white70,
                               ),
                             ),
                           ],
-                        ],
-                      ),
-                      const SizedBox(height: 2),
-                      // Row 2: Time - Time  Duration: Xm
-                      Row(
-                        children: [
-                          Text(
-                            '${start.hour.toString().padLeft(2, '0')}:${start.minute.toString().padLeft(2, '0')} - ${end.hour.toString().padLeft(2, '0')}:${end.minute.toString().padLeft(2, '0')}',
-                            style: const TextStyle(
-                              fontSize: 9,
-                              color: Colors.white70,
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          Text(
-                            'Duration: ${_formatDuration(session.duration)}',
-                            style: const TextStyle(
-                              fontSize: 9,
-                              color: Colors.white70,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               );

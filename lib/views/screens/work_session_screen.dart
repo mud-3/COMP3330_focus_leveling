@@ -47,22 +47,26 @@ class _WorkSessionScreenState extends State<WorkSessionScreen> {
     final tasks = List<Todo>.from(_sortedTasks);
 
     if (_selectedEnergy == EnergyLevel.low) {
-      // Low energy: easiest and least time consuming
+      // Low energy: Easiest first (Difficulty ASC), then shortest time (Time ASC)
       tasks.sort((a, b) {
-        final scoreA = a.difficulty + (a.estimatedTime / 60);
-        final scoreB = b.difficulty + (b.estimatedTime / 60);
-        return scoreA.compareTo(scoreB);
+        final diffCompare = a.difficulty.compareTo(b.difficulty);
+        if (diffCompare != 0) return diffCompare;
+        return a.estimatedTime.compareTo(b.estimatedTime);
       });
     } else if (_selectedEnergy == EnergyLevel.high) {
-      // High energy: most difficult but least time consuming
+      // High energy: Hardest first (Difficulty DESC), then shortest time (Time ASC)
+      tasks.sort((a, b) {
+        final diffCompare = b.difficulty.compareTo(a.difficulty);
+        if (diffCompare != 0) return diffCompare;
+        return a.estimatedTime.compareTo(b.estimatedTime);
+      });
+    } else {
+      // Medium energy: Shortest time first (Time ASC), then easiest (Difficulty ASC)
       tasks.sort((a, b) {
         final timeCompare = a.estimatedTime.compareTo(b.estimatedTime);
         if (timeCompare != 0) return timeCompare;
-        return b.difficulty.compareTo(a.difficulty);
+        return a.difficulty.compareTo(b.difficulty);
       });
-    } else {
-      // Medium energy: balanced
-      tasks.sort((a, b) => a.estimatedTime.compareTo(b.estimatedTime));
     }
 
     return tasks;
@@ -221,6 +225,9 @@ class _WorkSessionScreenState extends State<WorkSessionScreen> {
   void _addDevTenMinutes(SessionViewModel sessionVM) {
     // Bump the current session's start time by 10 minutes backward (dev/testing only).
     sessionVM.devAddTimeToCurrentSession(const Duration(minutes: 10));
+
+    // Decrease health by 5 for using dev cheat
+    context.read<UserViewModel>().decreaseHealth(5);
 
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(

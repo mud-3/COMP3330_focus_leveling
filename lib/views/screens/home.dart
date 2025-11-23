@@ -6,10 +6,12 @@ import '../widgets/todo_item.dart';
 import '../../viewmodels/task_viewmodel.dart';
 import '../../viewmodels/user_viewmodel.dart';
 import '../../viewmodels/home_viewmodel.dart';
+import '../../viewmodels/boss_viewmodel.dart';
 import '../widgets/user_badge.dart';
 import 'work_session_screen.dart';
 import 'calendar_screen.dart';
 import 'analytics_screen.dart';
+import 'boss_detail_screen.dart';
 import '../widgets/add_task_modal.dart';
 import '../widgets/record_session_modal.dart';
 import '../widgets/home_app_bar.dart';
@@ -86,52 +88,191 @@ class _HomeState extends State<Home> {
                   horizontal: 20,
                   vertical: 15,
                 ),
-                child: Column(
-                  children: [
-                    const UserBadge(),
-                    _navigateToWorkSessionButton(),
-                    _buildManageCategoriesButton(context),
-                    Expanded(
-                      child: ListView(
-                        children: [
-                          const Padding(
-                            padding: EdgeInsets.only(top: 20, bottom: 12),
-                            child: Text(
-                              'Upcoming Quests',
-                              style: TextStyle(
-                                fontSize: 30,
-                                fontWeight: FontWeight.w500,
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.only(bottom: 80), // Space for FABs
+                  child: Column(
+                    children: [
+                      const UserBadge(),
+                      _navigateToWorkSessionButton(),
+                      _buildManageCategoriesButton(context),
+                      // Boss Row
+                      Consumer<BossViewModel>(
+                        builder: (context, bossVM, child) {
+                          final activeBosses = bossVM.bosses
+                              .where((b) => !b.defeated)
+                              .take(3)
+                              .toList();
+                          if (activeBosses.isEmpty)
+                            return const SizedBox.shrink();
+
+                          return Container(
+                            margin: const EdgeInsets.only(bottom: 16),
+                            child: SingleChildScrollView(
+                              scrollDirection: Axis.horizontal,
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.start,
+                                children: [
+                                  // Boss List Icon
+                                  InkWell(
+                                    onTap: () {
+                                      Navigator.push(
+                                        context,
+                                        MaterialPageRoute(
+                                          builder: (context) =>
+                                              const BossListScreen(),
+                                        ),
+                                      );
+                                    },
+                                    borderRadius: BorderRadius.circular(12),
+                                    child: Padding(
+                                      padding: const EdgeInsets.all(8.0),
+                                      child: Column(
+                                        children: [
+                                          CircleAvatar(
+                                            radius: 24,
+                                            backgroundColor:
+                                                Colors.grey.shade200,
+                                            child: const Icon(
+                                              Icons.list,
+                                              color: Colors.black,
+                                            ),
+                                          ),
+                                          const SizedBox(height: 4),
+                                          const Text(
+                                            'All Bosses',
+                                            style: TextStyle(fontSize: 12),
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                                  const SizedBox(width: 8),
+                                  ...activeBosses.map((boss) {
+                                    return InkWell(
+                                      onTap: () {
+                                        Navigator.push(
+                                          context,
+                                          MaterialPageRoute(
+                                            builder: (context) =>
+                                                BossDetailScreen(
+                                                  bossId: boss.id,
+                                                ),
+                                          ),
+                                        );
+                                      },
+                                      borderRadius: BorderRadius.circular(12),
+                                      child: Padding(
+                                        padding: const EdgeInsets.all(8.0),
+                                        child: Column(
+                                          children: [
+                                            CircleAvatar(
+                                              radius: 24,
+                                              backgroundColor:
+                                                  Colors.red.shade100,
+                                              child: const Icon(
+                                                Icons.whatshot,
+                                                color: Colors.red,
+                                              ),
+                                            ),
+                                            const SizedBox(height: 4),
+                                            Text(
+                                              boss.name,
+                                              style: const TextStyle(
+                                                fontSize: 12,
+                                              ),
+                                              maxLines: 1,
+                                              overflow: TextOverflow.ellipsis,
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    );
+                                  }).toList(),
+                                ],
                               ),
+                            ),
+                          );
+                        },
+                      ),
+
+                      const Padding(
+                        padding: EdgeInsets.only(top: 10, bottom: 12),
+                        child: Align(
+                          alignment: Alignment.centerLeft,
+                          child: Text(
+                            'Upcoming Quests',
+                            style: TextStyle(
+                              fontSize: 30,
+                              fontWeight: FontWeight.w500,
                             ),
                           ),
-                          for (final todo in upcoming.reversed)
-                            ToDoItem(
-                              todo: todo,
-                              onEditItem: (_) {},
-                              onViewItem: (_) {},
-                              onToDoChanged: (_) async {
-                                await todoVM.toggleTodo(todo);
-                              },
-                              onDeleteItem: (_) async {
-                                await todoVM.deleteTodo(todo.id!);
-                              },
+                        ),
+                      ),
+
+                      // Upcoming Quests (Top 3 + View All)
+                      Builder(
+                        builder: (context) {
+                          // Sort: Time ASC, then Difficulty ASC (Medium Energy Logic)
+                          upcoming.sort((a, b) {
+                            final timeCompare = a.estimatedTime.compareTo(
+                              b.estimatedTime,
+                            );
+                            if (timeCompare != 0) return timeCompare;
+                            return a.difficulty.compareTo(b.difficulty);
+                          });
+
+                          final top3 = upcoming.take(3).toList();
+
+                          return Column(
+                            children: [
+                              for (final todo in top3)
+                                ToDoItem(
+                                  todo: todo,
+                                  onToDoChanged: (_) async {
+                                    await todoVM.toggleTodo(todo);
+                                  },
+                                  onDeleteItem: (_) async {
+                                    await todoVM.deleteTodo(todo.id!);
+                                  },
+                                ),
+                              if (upcoming.length > 3)
+                                TextButton(
+                                  onPressed: () {
+                                    // Navigate to full list or expand
+                                    // For now, maybe just show a snackbar or simple dialog
+                                    // User asked for "View All" button below list
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      const SnackBar(
+                                        content: Text(
+                                          'Full quest list coming soon!',
+                                        ),
+                                      ),
+                                    );
+                                  },
+                                  child: const Text('View All'),
+                                ),
+                            ],
+                          );
+                        },
+                      ),
+
+                      if (completed.isNotEmpty) ...[
+                        const SizedBox(height: 24),
+                        ExpansionTile(
+                          title: const Text(
+                            'Completed Quests',
+                            style: TextStyle(
+                              fontSize: 20,
+                              fontWeight: FontWeight.bold,
+                              color: tdGrey,
                             ),
-                          if (completed.isNotEmpty) ...[
-                            const SizedBox(height: 24),
-                            const Text(
-                              'Completed Quests',
-                              style: TextStyle(
-                                fontSize: 20,
-                                fontWeight: FontWeight.bold,
-                                color: tdGrey,
-                              ),
-                            ),
-                            const SizedBox(height: 8),
+                          ),
+                          children: [
                             for (final todo in completed.reversed)
                               ToDoItem(
                                 todo: todo,
-                                onEditItem: (_) {},
-                                onViewItem: (_) {},
                                 onToDoChanged: (_) async {
                                   await todoVM.toggleTodo(todo);
                                 },
@@ -140,10 +281,10 @@ class _HomeState extends State<Home> {
                                 },
                               ),
                           ],
-                        ],
-                      ),
-                    ),
-                  ],
+                        ),
+                      ],
+                    ],
+                  ),
                 ),
               ),
               // Add button
@@ -151,18 +292,6 @@ class _HomeState extends State<Home> {
                 alignment: Alignment.bottomCenter,
                 child: Row(
                   children: [
-                    IconButton(
-                      icon: const Icon(Icons.whatshot, color: tdRed, size: 30),
-                      onPressed: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (context) => const BossListScreen(),
-                          ),
-                        );
-                      },
-                    ),
-                    const SizedBox(width: 10),
                     Expanded(
                       child: Container(
                         margin: const EdgeInsets.only(

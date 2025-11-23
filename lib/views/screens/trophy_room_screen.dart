@@ -1,0 +1,203 @@
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import '../../viewmodels/boss_viewmodel.dart';
+import '../../viewmodels/analytics_viewmodel.dart';
+import '../../data/services/gamification_service.dart';
+import '../widgets/boss_detail_modal.dart';
+
+class TrophyRoomScreen extends StatelessWidget {
+  const TrophyRoomScreen({Key? key}) : super(key: key);
+
+  @override
+  Widget build(BuildContext context) {
+    final bossVM = context.watch<BossViewModel>();
+    final analyticsVM = context.watch<AnalyticsViewModel>();
+    final defeatedBosses = bossVM.defeatedBosses;
+    final categories = analyticsVM.categories;
+    final gamificationService = GamificationService();
+
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Trophy Room'),
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        foregroundColor: Colors.black,
+      ),
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // Defeated Bosses Section
+            if (defeatedBosses.isNotEmpty) ...[
+              const Text(
+                'Defeated Bosses',
+                style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+              ),
+              const SizedBox(height: 16),
+              GridView.builder(
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: 3,
+                  childAspectRatio: 0.8,
+                  crossAxisSpacing: 16,
+                  mainAxisSpacing: 16,
+                ),
+                itemCount: defeatedBosses.length,
+                itemBuilder: (context, index) {
+                  final boss = defeatedBosses[index];
+                  return GestureDetector(
+                    onTap: () {
+                      // Show boss details
+                      showDialog(
+                        context: context,
+                        builder: (context) => BossDetailModal(boss: boss),
+                      );
+                    },
+                    child: Column(
+                      children: [
+                        CircleAvatar(
+                          radius: 30,
+                          backgroundColor: Colors.red.shade100,
+                          child: const Icon(
+                            Icons.whatshot,
+                            color: Colors.red,
+                            size: 30,
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        Text(
+                          boss.name,
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(fontWeight: FontWeight.bold),
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        Text(
+                          'Lvl ${(boss.totalXp / 100).floor()}',
+                          style: TextStyle(
+                            color: Colors.grey[600],
+                            fontSize: 12,
+                          ),
+                        ),
+                      ],
+                    ),
+                  );
+                },
+              ),
+              const SizedBox(height: 32),
+            ],
+
+            // Category Trophies Section
+            if (categories.isNotEmpty) ...[
+              const Text(
+                'Category Mastery',
+                style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+              ),
+              const SizedBox(height: 16),
+              GridView.builder(
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: 3,
+                  childAspectRatio: 0.8,
+                  crossAxisSpacing: 16,
+                  mainAxisSpacing: 16,
+                ),
+                itemCount: categories.length,
+                itemBuilder: (context, index) {
+                  final category = categories[index];
+                  final level = gamificationService.getLevelFromXP(category.xp);
+                  final badgeName = gamificationService.getCategoryBadge(
+                    category.xp,
+                  );
+
+                  // Calculate XP progress
+                  // Assuming 100 XP per level for simplicity based on getLevelFromXP
+                  final currentLevelXp = category.xp % 100;
+                  final nextLevelXp = 100;
+                  final progress = currentLevelXp / nextLevelXp;
+
+                  IconData badgeIcon;
+                  Color badgeColor;
+
+                  // Assign icon based on rank/badge name
+                  if (badgeName.contains('Legendary')) {
+                    badgeIcon = Icons.military_tech;
+                    badgeColor = Colors.amber;
+                  } else if (badgeName.contains('Pro')) {
+                    badgeIcon = Icons.workspace_premium;
+                    badgeColor = Colors.purple;
+                  } else if (badgeName.contains('Epic')) {
+                    badgeIcon = Icons.star;
+                    badgeColor = Colors.deepOrange;
+                  } else if (badgeName.contains('Veteran')) {
+                    badgeIcon = Icons.verified;
+                    badgeColor = Colors.blue;
+                  } else if (badgeName.contains('Experienced')) {
+                    badgeIcon = Icons.explore;
+                    badgeColor = Colors.teal;
+                  } else if (badgeName.contains('Junior')) {
+                    badgeIcon = Icons.school;
+                    badgeColor = Colors.green;
+                  } else {
+                    badgeIcon = Icons.person; // Rookie
+                    badgeColor = Colors.grey;
+                  }
+
+                  return Column(
+                    children: [
+                      Stack(
+                        alignment: Alignment.center,
+                        children: [
+                          SizedBox(
+                            width: 60, // Adjust size as needed
+                            height: 60, // Adjust size as needed
+                            child: CircularProgressIndicator(
+                              value: progress,
+                              backgroundColor: Colors.grey[200],
+                              color: badgeColor,
+                              strokeWidth: 4,
+                            ),
+                          ),
+                          CircleAvatar(
+                            radius: 24,
+                            backgroundColor: badgeColor.withOpacity(0.1),
+                            child: Icon(badgeIcon, color: badgeColor, size: 24),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        category.name,
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 12,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      Text(
+                        '$badgeName (Lvl $level)',
+                        style: TextStyle(color: Colors.grey[600], fontSize: 10),
+                        textAlign: TextAlign.center,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      Text(
+                        '${category.xp} XP',
+                        style: TextStyle(color: Colors.grey[500], fontSize: 10),
+                      ),
+                    ],
+                  );
+                },
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}

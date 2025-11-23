@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:focus_leveling/viewmodels/analytics_viewmodel.dart';
 import '../constants/colors.dart';
-import 'package:focus_leveling/data/services/gamification_service.dart';
 import '../../viewmodels/boss_viewmodel.dart';
+import 'trophy_room_screen.dart';
 
 class AnalyticsScreen extends StatefulWidget {
   const AnalyticsScreen({Key? key}) : super(key: key);
@@ -173,98 +173,92 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
   }
 
   Widget _buildTrophyRoom(AnalyticsViewModel vm, BossViewModel bossVm) {
-    final gamificationService = GamificationService();
     final defeatedBosses = bossVm.defeatedBosses;
 
     if (vm.categories.isEmpty && defeatedBosses.isEmpty) {
       return const SizedBox.shrink();
     }
 
-    return Card(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-      child: Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Text(
-              'Trophy Room',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 12),
-            ListView.separated(
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              itemCount: vm.categories.length,
-              separatorBuilder: (context, index) => const Divider(),
-              itemBuilder: (context, index) {
-                final category = vm.categories[index];
-                final badge = gamificationService.getCategoryBadge(category.xp);
-                // Simple level calc: XP / 100? Or just use badge.
-                // Let's show XP and Badge.
-                return ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  leading: CircleAvatar(
-                    backgroundColor: Color(
-                      category.color,
-                    ).withValues(alpha: 0.1),
-                    child: Icon(
-                      _getBadgeIcon(badge),
-                      color: Color(category.color),
-                    ),
+    return GestureDetector(
+      onTap: () {
+        Navigator.push(
+          context,
+          MaterialPageRoute(builder: (context) => const TrophyRoomScreen()),
+        );
+      },
+      child: Card(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        child: Padding(
+          padding: const EdgeInsets.all(16.0),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: const [
+                  Text(
+                    'Trophy Room',
+                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                   ),
-                  title: Text(
-                    category.name,
-                    style: const TextStyle(fontWeight: FontWeight.bold),
-                  ),
-                  subtitle: Text('$badge • ${category.xp} XP'),
-                  trailing: SizedBox(
-                    width: 60,
-                    child: Text(
-                      badge,
-                      style: const TextStyle(fontSize: 10, color: Colors.grey),
-                      textAlign: TextAlign.right,
-                    ),
-                  ),
-                );
-              },
-            ),
-            if (defeatedBosses.isNotEmpty) ...[
-              const SizedBox(height: 16),
-              const Text(
-                'Defeated Bosses',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                  Icon(Icons.arrow_forward_ios, size: 16, color: Colors.grey),
+                ],
               ),
-              const SizedBox(height: 8),
-              ListView.separated(
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                itemCount: defeatedBosses.length,
-                separatorBuilder: (context, index) => const Divider(),
-                itemBuilder: (context, index) {
-                  final boss = defeatedBosses[index];
-                  return ListTile(
-                    contentPadding: EdgeInsets.zero,
-                    leading: CircleAvatar(
-                      backgroundColor: Colors.red.withOpacity(0.1),
-                      child: const Icon(Icons.whatshot, color: Colors.red),
-                    ),
-                    title: Text(
-                      boss.name,
-                      style: const TextStyle(fontWeight: FontWeight.bold),
-                    ),
-                    subtitle: Text(
-                      'Defeated on ${boss.defeatedAt?.toString().split(' ')[0]}',
-                    ),
-                    trailing: const Icon(
-                      Icons.emoji_events,
-                      color: Colors.amber,
-                    ),
-                  );
-                },
+              const SizedBox(height: 12),
+              SizedBox(
+                height: 40,
+                child: ListView(
+                  scrollDirection: Axis.horizontal,
+                  children: [
+                    // Show up to 3 boss icons
+                    ...defeatedBosses
+                        .take(3)
+                        .map(
+                          (boss) => Padding(
+                            padding: const EdgeInsets.only(right: 8),
+                            child: CircleAvatar(
+                              radius: 20,
+                              backgroundColor: Colors.red.shade100,
+                              child: const Icon(
+                                Icons.whatshot,
+                                color: Colors.red,
+                                size: 20,
+                              ),
+                            ),
+                          ),
+                        ),
+                    // Show up to 2 category icons (if space allows)
+                    ...vm.categories
+                        .take(5 - defeatedBosses.take(3).length)
+                        .map(
+                          (cat) => Padding(
+                            padding: const EdgeInsets.only(right: 8),
+                            child: CircleAvatar(
+                              radius: 20,
+                              backgroundColor: Color(
+                                cat.color,
+                              ).withOpacity(0.2),
+                              child: Icon(
+                                IconData(cat.icon, fontFamily: 'MaterialIcons'),
+                                color: Color(cat.color),
+                                size: 20,
+                              ),
+                            ),
+                          ),
+                        ),
+                    if (defeatedBosses.length + vm.categories.length > 5)
+                      const CircleAvatar(
+                        radius: 20,
+                        backgroundColor: Colors.grey,
+                        child: Text(
+                          '...',
+                          style: TextStyle(color: Colors.white),
+                        ),
+                      ),
+                  ],
+                ),
               ),
             ],
-          ],
+          ),
         ),
       ),
     );
@@ -366,15 +360,5 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
         ),
       ),
     );
-  }
-
-  IconData _getBadgeIcon(String badgeName) {
-    if (badgeName.contains('Legendary')) return Icons.workspace_premium;
-    if (badgeName.contains('Pro')) return Icons.military_tech;
-    if (badgeName.contains('Epic')) return Icons.star;
-    if (badgeName.contains('Veteran')) return Icons.verified;
-    if (badgeName.contains('Experienced')) return Icons.explore;
-    if (badgeName.contains('Junior')) return Icons.school;
-    return Icons.emoji_events; // Rookie
   }
 }

@@ -104,14 +104,19 @@ class TaskRepository {
   // Update task difficulty and estimated time
   Future<void> updateTask(
     int id, {
+    String? title,
     int? difficulty,
     int? estimatedTime,
     int? categoryId,
     String? bossId,
+    DateTime? deadline,
   }) async {
     final db = await _db.database;
     final updates = <String, dynamic>{};
 
+    if (title != null && title.isNotEmpty) {
+      updates['title'] = title;
+    }
     if (difficulty != null) {
       updates['difficulty'] = difficulty.clamp(1, 3);
     }
@@ -123,6 +128,9 @@ class TaskRepository {
     }
     if (bossId != null) {
       updates['boss_id'] = bossId;
+    }
+    if (deadline != null) {
+      updates['deadline'] = deadline.millisecondsSinceEpoch;
     }
 
     if (updates.isNotEmpty) {

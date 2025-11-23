@@ -225,6 +225,16 @@ class UserViewModel extends ChangeNotifier {
     _healthTimer = null;
   }
 
+  void decreaseHealth(int amount) {
+    if (_user == null) return;
+    final newHealth = (_user!.health - amount).clamp(0, 100);
+    if (newHealth != _user!.health) {
+      _user = _user!.copyWith(health: newHealth);
+      _userRepository.updateUser(_user!);
+      notifyListeners();
+    }
+  }
+
   void _startHealthTimer() {
     _healthTimer?.cancel();
     _healthTimer = Timer.periodic(const Duration(minutes: 1), (timer) async {

@@ -155,15 +155,21 @@ class TodoListViewModel extends ChangeNotifier {
   /// Only the fields provided will be updated.
   Future<void> updateTodo({
     required int id,
+    String? title,
     int? difficulty,
     int? estimatedTime,
     int? categoryId,
+    String? bossId,
+    DateTime? deadline,
   }) async {
     await _taskRepository.updateTask(
       id,
+      title: title,
       difficulty: difficulty,
       estimatedTime: estimatedTime,
       categoryId: categoryId,
+      bossId: bossId,
+      deadline: deadline,
     );
     await loadTodos();
   }
