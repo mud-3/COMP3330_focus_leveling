@@ -74,49 +74,6 @@ class _CalendarScreenState extends State<CalendarScreen>
         ),
         iconTheme: const IconThemeData(color: Colors.black),
         actions: [
-          IconButton(
-            icon: const Icon(Icons.delete_sweep),
-            tooltip: 'Clear All Data',
-            onPressed: () async {
-              // Show confirmation dialog
-              final confirm = await showDialog<bool>(
-                context: context,
-                builder: (context) => AlertDialog(
-                  title: const Text('Clear All Sessions?'),
-                  content: const Text(
-                    'This will delete all session data. This action cannot be undone.',
-                  ),
-                  actions: [
-                    TextButton(
-                      onPressed: () => Navigator.pop(context, false),
-                      child: const Text('Cancel'),
-                    ),
-                    TextButton(
-                      onPressed: () => Navigator.pop(context, true),
-                      child: const Text(
-                        'Clear',
-                        style: TextStyle(color: Colors.red),
-                      ),
-                    ),
-                  ],
-                ),
-              );
-
-              if (confirm == true) {
-                await Provider.of<SessionViewModel>(
-                  context,
-                  listen: false,
-                ).clearAllSessions();
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text('All sessions cleared!'),
-                    duration: Duration(seconds: 2),
-                  ),
-                );
-                setState(() {}); // Trigger rebuild
-              }
-            },
-          ),
           Padding(
             padding: const EdgeInsets.only(right: 16),
             child: NeoButton(
@@ -518,7 +475,7 @@ class _CalendarScreenState extends State<CalendarScreen>
                                   vertical: 0.5,
                                 ),
                                 decoration: BoxDecoration(
-                                  color: Colors.black.withOpacity(0.1),
+                                  color: Colors.black.withValues(alpha: .1),
                                   borderRadius: BorderRadius.circular(3),
                                   border: Border.all(
                                     color: Colors.black,
@@ -578,9 +535,9 @@ class _CalendarScreenState extends State<CalendarScreen>
 
   Color _getXpColor(int xp) {
     if (xp == 0) return NeoTheme.white;
-    if (xp < 50) return NeoTheme.secondary.withOpacity(0.3);
-    if (xp < 100) return NeoTheme.secondary.withOpacity(0.6);
-    if (xp < 200) return NeoTheme.secondary.withOpacity(0.8);
+    if (xp < 25) return NeoTheme.secondary.withValues(alpha: 0.3);
+    if (xp < 50) return NeoTheme.secondary.withValues(alpha: 0.6);
+    if (xp < 100) return NeoTheme.secondary.withValues(alpha: 0.8);
     return NeoTheme.secondary;
   }
 

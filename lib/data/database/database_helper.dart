@@ -26,7 +26,7 @@ class DatabaseHelper {
 
     return await openDatabase(
       path,
-      version: 9, // Bumped for User Profile icon feature
+      version: 10, // Bumped for Settings features
       onCreate: _createDB,
       onUpgrade: _onUpgrade,
     );
@@ -93,9 +93,9 @@ class DatabaseHelper {
         health INTEGER DEFAULT 100,
         streak INTEGER DEFAULT 0,
         total_hours REAL DEFAULT 0.0,
-        total_hours REAL DEFAULT 0.0,
         last_login_date INTEGER DEFAULT 0,
-        icon_path TEXT
+        icon_path TEXT,
+        notifications_enabled INTEGER DEFAULT 1
       )
     ''');
 
@@ -457,6 +457,16 @@ class DatabaseHelper {
         // Ignore if already exists
       }
     }
+    if (oldVersion < 10) {
+      // Add notifications_enabled to user_profile
+      try {
+        await db.execute(
+          'ALTER TABLE user_profile ADD COLUMN notifications_enabled INTEGER DEFAULT 1',
+        );
+      } catch (e) {
+        // Ignore
+      }
+    }
   }
 
   // === Existing Todo Methods (Keep!) ===
@@ -527,5 +537,23 @@ class DatabaseHelper {
       where: 'id = ?',
       whereArgs: [id],
     );
+  }
+
+  // === Reset Database ===
+  Future<void> resetDatabase() async {
+    final dbPath = await getDatabasesPath();
+    final path = join(dbPath, 'focus_leveling.db');
+
+    // Close existing connection
+    if (_database != null) {
+      await _database!.close();
+      _database = null;
+    }
+
+    // Delete the database file
+    await deleteDatabase(path);
+
+    // Re-initialize (this will trigger _createDB and seed default data)
+    _database = await _initDB('focus_leveling.db');
   }
 }

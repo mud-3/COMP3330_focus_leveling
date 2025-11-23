@@ -8,6 +8,7 @@ class UserProfile {
   final double totalHours;
   final DateTime lastLoginDate;
   final String? iconPath;
+  final bool notificationsEnabled;
 
   UserProfile({
     required this.id,
@@ -19,6 +20,7 @@ class UserProfile {
     required this.totalHours,
     required this.lastLoginDate,
     this.iconPath,
+    this.notificationsEnabled = true,
   });
 
   factory UserProfile.fromMap(Map<String, dynamic> map) {
@@ -34,6 +36,7 @@ class UserProfile {
         map['last_login_date'] ?? 0,
       ),
       iconPath: map['icon_path'],
+      notificationsEnabled: (map['notifications_enabled'] ?? 1) == 1,
     );
   }
 
@@ -48,6 +51,7 @@ class UserProfile {
       'total_hours': totalHours,
       'last_login_date': lastLoginDate.millisecondsSinceEpoch,
       'icon_path': iconPath,
+      'notifications_enabled': notificationsEnabled ? 1 : 0,
     };
   }
 
@@ -61,6 +65,7 @@ class UserProfile {
     double? totalHours,
     DateTime? lastLoginDate,
     String? iconPath,
+    bool? notificationsEnabled,
   }) {
     return UserProfile(
       id: id ?? this.id,
@@ -72,6 +77,7 @@ class UserProfile {
       totalHours: totalHours ?? this.totalHours,
       lastLoginDate: lastLoginDate ?? this.lastLoginDate,
       iconPath: iconPath ?? this.iconPath,
+      notificationsEnabled: notificationsEnabled ?? this.notificationsEnabled,
     );
   }
 }

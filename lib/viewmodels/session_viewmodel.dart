@@ -112,10 +112,6 @@ class SessionViewModel extends ChangeNotifier {
     return _sessionRepository.getXpByDateRange(start, end);
   }
 
-  Future<void> clearAllSessions() async {
-    await _sessionRepository.clearAllSessions();
-  }
-
   /// Record a manual (past) session that was not tracked live in the app.
   /// Returns the created session.
   Future<StudySession> recordManualSession({

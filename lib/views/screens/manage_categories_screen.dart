@@ -142,30 +142,86 @@ class _CategoryDialogState extends State<CategoryDialog> {
     0xFFF44336, // Red
     0xFF9C27B0, // Purple
     0xFF00BCD4, // Cyan
-    0xFF607D8B, // Blue Grey
     0xFF9E9E9E, // Grey
     0xFFFFEB3B, // Yellow
     0xFF795548, // Brown
     0xFFE91E63, // Pink
     0xFF3F51B5, // Indigo
-    0xFF009688, // Teal
     0xFFCDDC39, // Lime
-    0xFFFF5722, // Deep Orange
   ];
 
-  final List<int> _icons = [
-    0xe8f9, // work
-    0xe7fd, // person
-    0xeb43, // fitness_center
-    0xe87d, // favorite
-    0xe80c, // school
-    0xe904, // flight
-    0xeb40, // spa
-    0xe88a, // label
-    0xe318, // code
-    0xe3b7, // color_lens
-    0xe57f, // videocam
-    0xe021, // library_books
+  final List<IconData> _icons = [
+    // Education & Learning
+    Icons.school,
+    Icons.menu_book,
+    Icons.psychology,
+    Icons.science,
+    Icons.calculate,
+    Icons.translate,
+
+    // Work & Professional
+    Icons.work,
+    Icons.business_center,
+    Icons.computer,
+    Icons.code,
+    Icons.edit,
+    Icons.folder,
+
+    // Health & Fitness
+    Icons.fitness_center,
+    Icons.self_improvement,
+    Icons.spa,
+    Icons.local_hospital,
+    Icons.sports_soccer,
+    Icons.directions_run,
+
+    // Creative & Arts
+    Icons.palette,
+    Icons.music_note,
+    Icons.camera,
+    Icons.movie,
+    Icons.brush,
+    Icons.piano,
+
+    // Daily Life
+    Icons.restaurant,
+    Icons.shopping_cart,
+    Icons.home,
+    Icons.directions_car,
+    Icons.flight,
+    Icons.hotel,
+
+    // Hobbies & Entertainment
+    Icons.videogame_asset,
+    Icons.sports_esports,
+    Icons.casino,
+    Icons.headphones,
+    Icons.pets,
+    Icons.park,
+
+    // Social & Communication
+    Icons.people,
+    Icons.group,
+    Icons.forum,
+    Icons.mail,
+    Icons.phone,
+    Icons.celebration,
+
+    // Finance & Shopping
+    Icons.attach_money,
+    Icons.account_balance,
+    Icons.credit_card,
+    Icons.shopping_bag,
+    Icons.local_offer,
+    Icons.savings,
+
+    // Personal Development
+    Icons.emoji_events,
+    Icons.lightbulb,
+    Icons.star,
+    Icons.favorite,
+    Icons.track_changes,
+    Icons.military_tech,
   ];
 
   @override
@@ -173,7 +229,7 @@ class _CategoryDialogState extends State<CategoryDialog> {
     super.initState();
     _nameController = TextEditingController(text: widget.category?.name ?? '');
     _selectedColor = widget.category?.color ?? _colors[0];
-    _selectedIcon = widget.category?.icon ?? _icons[0];
+    _selectedIcon = widget.category?.icon ?? _icons[0].codePoint;
   }
 
   @override
@@ -236,22 +292,22 @@ class _CategoryDialogState extends State<CategoryDialog> {
               Wrap(
                 spacing: 8,
                 runSpacing: 8,
-                children: _icons.map((iconCode) {
+                children: _icons.map((iconData) {
                   return GestureDetector(
-                    onTap: () => setState(() => _selectedIcon = iconCode),
+                    onTap: () => setState(() => _selectedIcon = iconData.codePoint),
                     child: Container(
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
                         border: Border.all(color: Colors.black, width: 1),
                       ),
                       child: CircleAvatar(
-                        backgroundColor: _selectedIcon == iconCode
+                        backgroundColor: _selectedIcon == iconData.codePoint
                             ? NeoTheme.primary
                             : Colors.grey[200],
                         radius: 18,
                         child: Icon(
-                          IconData(iconCode, fontFamily: 'MaterialIcons'),
-                          color: _selectedIcon == iconCode
+                          iconData,
+                          color: _selectedIcon == iconData.codePoint
                               ? Colors.black
                               : Colors.black54,
                           size: 20,

@@ -19,8 +19,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   // Available user icons
   final List<String> _availableIcons = List.generate(
-    10,
-    (index) => 'assets/images/monster/monster_${index + 1}.png',
+    8,
+    (index) => 'assets/images/avatars/avatar_${index + 1}.png',
   );
 
   @override
@@ -258,9 +258,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       style: TextStyle(fontWeight: FontWeight.bold),
                     ),
                     trailing: Switch(
-                      value: true,
-                      activeColor: NeoTheme.primary,
-                      onChanged: (val) {},
+                      value: user.notificationsEnabled,
+                      activeThumbColor: NeoTheme.primary,
+                      onChanged: (val) {
+                        userVM.toggleNotifications(val);
+                      },
                     ),
                   ),
                 ],
@@ -273,25 +275,80 @@ class _SettingsScreenState extends State<SettingsScreen> {
             ),
             const SizedBox(height: 16),
             NeoCard(
-              child: ListTile(
-                leading: const Icon(
-                  Icons.delete_forever,
-                  color: NeoTheme.accent,
-                ),
-                title: const Text(
-                  'Reset All Data',
-                  style: TextStyle(
-                    fontWeight: FontWeight.bold,
-                    color: NeoTheme.accent,
-                  ),
-                ),
-                onTap: () {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text('Reset Data feature coming soon!'),
+              child: Column(
+                children: [
+                  ListTile(
+                    leading: const Icon(Icons.science, color: NeoTheme.primary),
+                    title: const Text(
+                      'Add Test Data',
+                      style: TextStyle(
+                        fontWeight: FontWeight.bold,
+                        color: NeoTheme.primary,
+                      ),
                     ),
-                  );
-                },
+                    subtitle: const Text(
+                      'Generates sessions & quests',
+                      style: TextStyle(fontSize: 12),
+                    ),
+                    onTap: () async {
+                      await userVM.generateTestData();
+                      if (context.mounted) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(content: Text('Test data generated!')),
+                        );
+                      }
+                    },
+                  ),
+                  const Divider(color: Colors.black, thickness: 1),
+                  ListTile(
+                    leading: const Icon(
+                      Icons.delete_forever,
+                      color: NeoTheme.accent,
+                    ),
+                    title: const Text(
+                      'Reset All Data',
+                      style: TextStyle(
+                        fontWeight: FontWeight.bold,
+                        color: NeoTheme.accent,
+                      ),
+                    ),
+                    onTap: () async {
+                      final confirm = await showDialog<bool>(
+                        context: context,
+                        builder: (context) => AlertDialog(
+                          title: const Text('Reset Everything?'),
+                          content: const Text(
+                            'This will delete ALL data including your progress, sessions, and tasks. This cannot be undone.',
+                          ),
+                          actions: [
+                            TextButton(
+                              onPressed: () => Navigator.pop(context, false),
+                              child: const Text('Cancel'),
+                            ),
+                            TextButton(
+                              onPressed: () => Navigator.pop(context, true),
+                              child: const Text(
+                                'Reset',
+                                style: TextStyle(color: Colors.red),
+                              ),
+                            ),
+                          ],
+                        ),
+                      );
+
+                      if (confirm == true) {
+                        await userVM.resetAllData();
+                        if (context.mounted) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                              content: Text('All data reset to default!'),
+                            ),
+                          );
+                        }
+                      }
+                    },
+                  ),
+                ],
               ),
             ),
             const SizedBox(height: 32),

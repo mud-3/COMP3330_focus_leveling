@@ -73,19 +73,6 @@ class HomeAppBar extends StatelessWidget implements PreferredSizeWidget {
                   textColor: Colors.black,
                 ),
               ),
-              // Avatar
-              Container(
-                height: 40,
-                width: 40,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  border: Border.all(color: Colors.black, width: 2),
-                ),
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(20),
-                  child: Image.asset('assets/images/avatar.png'),
-                ),
-              ),
             ],
           ),
         ],

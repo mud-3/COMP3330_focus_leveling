@@ -4,8 +4,8 @@ class NeoTheme {
   // Colors
   static const Color background = Color(0xFFE0E7FF); // Light Indigo
   static const Color primary = Color(0xFF8B5CF6); // Violet
-  static const Color secondary = Color(0xFF10B981); // Emerald
-  static const Color accent = Color(0xFFF43F5E); // Rose
+  static const Color secondary = Colors.green;
+  static const Color accent = Colors.redAccent;
   static const Color text = Colors.black;
   static const Color white = Colors.white;
   static const Color offWhite = Color(0xFFFDFDFD);

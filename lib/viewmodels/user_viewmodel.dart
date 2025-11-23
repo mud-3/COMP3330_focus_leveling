@@ -11,6 +11,10 @@ import 'package:focus_leveling/data/repository/analytics_repository.dart';
 import 'package:focus_leveling/data/repository/break_repository.dart';
 // import 'package:focus_leveling/data/repository/boss_repository.dart';
 
+import 'package:focus_leveling/data/repository/task_repository.dart';
+import 'package:focus_leveling/utils/test_data_generator.dart';
+import 'package:focus_leveling/data/database/database_helper.dart';
+
 class UserViewModel extends ChangeNotifier {
   final UserRepository _userRepository = UserRepository();
   final GamificationService _gamificationService = GamificationService();
@@ -28,7 +32,7 @@ class UserViewModel extends ChangeNotifier {
   UserProfile? get user => _user;
   int get xp => _user?.xp ?? 0;
   int get level => _user?.level ?? 1;
-  int get maxXp => _user != null ? _getMaxXp(_user!.level) : 1000;
+  int get maxXp => _user != null ? _getMaxXp(_user!.level) : 100;
 
   UserViewModel() {
     loadUser();
@@ -197,25 +201,10 @@ class UserViewModel extends ChangeNotifier {
     await _achievementRepository.checkWorkLifeBalancer(todayHours);
 
     await _achievementRepository.checkWeekWarrior(_user!.streak);
-
-    // Boss Check (Procrastination Demon)
-    // Logic was: if 3+ overdue tasks, spawn boss.
-    // We need to query overdue tasks. This logic was in UserRepository.
-    // Ideally, we should have a TaskRepository to query this.
-    // For now, I'll leave it as a TODO or move the query to a TaskRepository if I can.
-    // But wait, I can't access TaskRepository easily without circular deps maybe?
-    // Actually, BossRepository might handle the check if we pass it data?
-    // The original code queried DB directly in UserRepository.
-    // I will skip the direct DB query here to avoid leaking DB details into ViewModel.
-    // I should add `getOverdueTaskCount` to a repository (TaskRepository/TodoListRepository).
-    // For now, I will omit the direct DB query to keep it clean and maybe add it later if critical.
-    // Or better, I'll add a method to BossRepository to check spawn conditions if it has access to DB.
-    // But BossRepository is for Boss data.
-    // Let's assume we will refactor TaskRepository later and add `getOverdueCount`.
   }
 
   int _getMaxXp(int level) {
-    return 1000 + (level - 1) * 200;
+    return 500 + (level - 1) * 200;
   }
 
   // Health System
@@ -271,6 +260,35 @@ class UserViewModel extends ChangeNotifier {
         notifyListeners();
       }
     });
+  }
+
+  Future<void> toggleNotifications(bool enabled) async {
+    if (_user == null) return;
+    _user = _user!.copyWith(notificationsEnabled: enabled);
+    await _userRepository.updateUser(_user!);
+    notifyListeners();
+  }
+
+  Future<void> resetAllData() async {
+    // 1. Reset Database
+    await DatabaseHelper.instance.resetDatabase();
+
+    // 2. Reload User (will be default)
+    await loadUser();
+
+    // 3. Notify
+    notifyListeners();
+  }
+
+  Future<void> generateTestData() async {
+    final generator = TestDataGenerator(
+      taskRepo: TaskRepository(),
+      sessionRepo: _sessionRepository,
+      userRepo: _userRepository,
+      categoryRepo: _categoryRepository,
+    );
+    await generator.generateTestData();
+    await loadUser(); // Reload to reflect XP changes
   }
 
   @override
