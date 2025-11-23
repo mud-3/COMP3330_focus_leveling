@@ -26,7 +26,7 @@ class DatabaseHelper {
 
     return await openDatabase(
       path,
-      version: 8, // Bumped for Boss icon feature
+      version: 9, // Bumped for User Profile icon feature
       onCreate: _createDB,
       onUpgrade: _onUpgrade,
     );
@@ -93,7 +93,9 @@ class DatabaseHelper {
         health INTEGER DEFAULT 100,
         streak INTEGER DEFAULT 0,
         total_hours REAL DEFAULT 0.0,
-        last_login_date INTEGER DEFAULT 0
+        total_hours REAL DEFAULT 0.0,
+        last_login_date INTEGER DEFAULT 0,
+        icon_path TEXT
       )
     ''');
 
@@ -442,6 +444,15 @@ class DatabaseHelper {
       // Add icon_path to bosses table
       try {
         await db.execute('ALTER TABLE bosses ADD COLUMN icon_path TEXT');
+      } catch (e) {
+        // Ignore if already exists
+      }
+    }
+
+    if (oldVersion < 9) {
+      // Add icon_path to user_profile table
+      try {
+        await db.execute('ALTER TABLE user_profile ADD COLUMN icon_path TEXT');
       } catch (e) {
         // Ignore if already exists
       }

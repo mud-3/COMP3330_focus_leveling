@@ -64,6 +64,20 @@ class UserViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
+  Future<void> updateName(String newName) async {
+    if (_user == null) return;
+    _user = _user!.copyWith(name: newName);
+    await _userRepository.updateUser(_user!);
+    notifyListeners();
+  }
+
+  Future<void> updateIcon(String newIconPath) async {
+    if (_user == null) return;
+    _user = _user!.copyWith(iconPath: newIconPath);
+    await _userRepository.updateUser(_user!);
+    notifyListeners();
+  }
+
   Future<void> addCategoryXP(
     int categoryId,
     int difficulty,

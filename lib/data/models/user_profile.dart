@@ -7,6 +7,7 @@ class UserProfile {
   final int streak;
   final double totalHours;
   final DateTime lastLoginDate;
+  final String? iconPath;
 
   UserProfile({
     required this.id,
@@ -17,6 +18,7 @@ class UserProfile {
     required this.streak,
     required this.totalHours,
     required this.lastLoginDate,
+    this.iconPath,
   });
 
   factory UserProfile.fromMap(Map<String, dynamic> map) {
@@ -28,7 +30,10 @@ class UserProfile {
       health: map['health'] ?? 100,
       streak: map['streak'] ?? 0,
       totalHours: (map['total_hours'] ?? 0.0).toDouble(),
-      lastLoginDate: DateTime.fromMillisecondsSinceEpoch(map['last_login_date'] ?? 0),
+      lastLoginDate: DateTime.fromMillisecondsSinceEpoch(
+        map['last_login_date'] ?? 0,
+      ),
+      iconPath: map['icon_path'],
     );
   }
 
@@ -42,6 +47,7 @@ class UserProfile {
       'streak': streak,
       'total_hours': totalHours,
       'last_login_date': lastLoginDate.millisecondsSinceEpoch,
+      'icon_path': iconPath,
     };
   }
 
@@ -54,6 +60,7 @@ class UserProfile {
     int? streak,
     double? totalHours,
     DateTime? lastLoginDate,
+    String? iconPath,
   }) {
     return UserProfile(
       id: id ?? this.id,
@@ -64,6 +71,7 @@ class UserProfile {
       streak: streak ?? this.streak,
       totalHours: totalHours ?? this.totalHours,
       lastLoginDate: lastLoginDate ?? this.lastLoginDate,
+      iconPath: iconPath ?? this.iconPath,
     );
   }
 }

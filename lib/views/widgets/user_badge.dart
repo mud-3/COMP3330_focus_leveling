@@ -38,12 +38,18 @@ class UserBadge extends StatelessWidget {
               ),
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(20),
-                child: Image.asset(
-                  'assets/images/avatar.png',
-                  height: compact ? 32 : 40,
-                  width: compact ? 32 : 40,
-                  fit: BoxFit.cover,
-                ),
+                child: user.iconPath != null
+                    ? Image.asset(
+                        user.iconPath!,
+                        height: compact ? 32 : 40,
+                        width: compact ? 32 : 40,
+                        fit: BoxFit.cover,
+                      )
+                    : Icon(
+                        Icons.person,
+                        size: compact ? 20 : 24,
+                        color: Colors.black,
+                      ),
               ),
             ),
             const SizedBox(width: 12),

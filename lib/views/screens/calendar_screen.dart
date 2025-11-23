@@ -4,7 +4,6 @@ import '../../data/models/study_session.dart';
 import '../../viewmodels/session_viewmodel.dart';
 import '../constants/neobrutalism_theme.dart';
 import '../widgets/neo_button.dart';
-import '../widgets/neo_card.dart';
 
 class CalendarScreen extends StatefulWidget {
   const CalendarScreen({Key? key}) : super(key: key);
@@ -486,13 +485,7 @@ class _CalendarScreenState extends State<CalendarScreen>
                           : NeoTheme.primary,
                       borderRadius: NeoTheme.neoRadius,
                       border: NeoTheme.neoBorder,
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black,
-                          offset: const Offset(2, 2),
-                          blurRadius: 0,
-                        ),
-                      ],
+                      boxShadow: NeoTheme.neoShadow,
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -508,58 +501,65 @@ class _CalendarScreenState extends State<CalendarScreen>
                                     session.categoryName ??
                                     'Session',
                                 style: const TextStyle(
-                                  fontSize: 11,
+                                  fontSize: 10,
                                   fontWeight: FontWeight.bold,
                                   color: Colors.black,
+                                  height: 1.0,
                                 ),
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                               ),
                             ),
                             if (session.categoryName != null) ...[
-                              const SizedBox(width: 4),
+                              const SizedBox(width: 3),
                               Container(
                                 padding: const EdgeInsets.symmetric(
-                                  horizontal: 4,
-                                  vertical: 1,
+                                  horizontal: 3,
+                                  vertical: 0.5,
                                 ),
                                 decoration: BoxDecoration(
                                   color: Colors.black.withOpacity(0.1),
-                                  borderRadius: BorderRadius.circular(4),
+                                  borderRadius: BorderRadius.circular(3),
                                   border: Border.all(
                                     color: Colors.black,
-                                    width: 1,
+                                    width: 0.5,
                                   ),
                                 ),
                                 child: Text(
                                   session.categoryName!,
                                   style: const TextStyle(
-                                    fontSize: 8,
+                                    fontSize: 7,
                                     color: Colors.black,
                                     fontWeight: FontWeight.bold,
+                                    height: 1.0,
                                   ),
                                 ),
                               ),
                             ],
                           ],
                         ),
-                        const SizedBox(height: 2),
+                        const SizedBox(height: 1),
                         // Row 2: Time - Time  Duration: Xm
                         Row(
                           children: [
-                            Text(
-                              '${start.hour.toString().padLeft(2, '0')}:${start.minute.toString().padLeft(2, '0')} - ${end.hour.toString().padLeft(2, '0')}:${end.minute.toString().padLeft(2, '0')}',
-                              style: const TextStyle(
-                                fontSize: 9,
-                                color: Colors.white70,
+                            Flexible(
+                              child: Text(
+                                '${start.hour.toString().padLeft(2, '0')}:${start.minute.toString().padLeft(2, '0')} - ${end.hour.toString().padLeft(2, '0')}:${end.minute.toString().padLeft(2, '0')}',
+                                style: const TextStyle(
+                                  fontSize: 8,
+                                  color: Colors.white70,
+                                  height: 1.0,
+                                ),
+                                overflow: TextOverflow.ellipsis,
                               ),
                             ),
-                            const SizedBox(width: 8),
+                            const SizedBox(width: 4),
                             Text(
-                              'Duration: ${_formatDuration(session.duration)}',
+                              '${_formatDuration(session.duration)}',
                               style: const TextStyle(
-                                fontSize: 9,
+                                fontSize: 8,
                                 color: Colors.white70,
+                                height: 1.0,
                               ),
                             ),
                           ],

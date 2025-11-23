@@ -77,9 +77,28 @@ class ToDoItem extends StatelessWidget {
             horizontal: 20,
             vertical: 5,
           ),
-          leading: Icon(
-            isCompleted ? Icons.check_box : Icons.check_box_outline_blank,
-            color: NeoTheme.primary,
+          leading: GestureDetector(
+            onTap: () => onToDoChanged(todo),
+            child: Container(
+              width: 40,
+              height: 40,
+              decoration: BoxDecoration(
+                color: categoryColor.withOpacity(0.2),
+                shape: BoxShape.circle,
+                border: Border.all(
+                  color: isCompleted ? Colors.grey : Colors.black,
+                  width: 2,
+                ),
+              ),
+              child: Icon(
+                IconData(
+                  todo.categoryIcon ?? 0xe88a,
+                  fontFamily: 'MaterialIcons',
+                ),
+                color: isCompleted ? Colors.grey : Colors.black,
+                size: 20,
+              ),
+            ),
           ),
           title: Column(
             crossAxisAlignment: CrossAxisAlignment.start,

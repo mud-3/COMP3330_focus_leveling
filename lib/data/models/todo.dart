@@ -13,6 +13,7 @@ class Todo {
   final DateTime? completedDate;
   final String? bossId; // NEW: Link to Boss
   final String? bossName; // Transient: Joined from DB
+  final String? bossIconPath; // Transient: Joined from DB
 
   Todo({
     this.id,
@@ -29,6 +30,7 @@ class Todo {
     this.completedDate,
     this.bossId,
     this.bossName,
+    this.bossIconPath,
   });
 
   Map<String, dynamic> toMap() {
@@ -66,6 +68,7 @@ class Todo {
           : null,
       bossId: map['boss_id'],
       bossName: map['boss_name'], // Needs JOIN
+      bossIconPath: map['boss_icon_path'], // Needs JOIN
     );
   }
 
@@ -85,6 +88,7 @@ class Todo {
     DateTime? completedDate,
     String? bossId,
     String? bossName,
+    String? bossIconPath,
   }) {
     return Todo(
       id: id ?? this.id,
@@ -101,6 +105,7 @@ class Todo {
       completedDate: completedDate ?? this.completedDate,
       bossId: bossId ?? this.bossId,
       bossName: bossName ?? this.bossName,
+      bossIconPath: bossIconPath ?? this.bossIconPath,
     );
   }
 }

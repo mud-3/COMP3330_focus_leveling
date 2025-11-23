@@ -17,7 +17,6 @@ import 'boss_detail_screen.dart';
 import '../widgets/add_task_modal.dart';
 import '../widgets/record_session_modal.dart';
 import '../widgets/home_app_bar.dart';
-import 'manage_categories_screen.dart';
 import 'boss_list_screen.dart';
 import 'settings_screen.dart';
 
@@ -97,7 +96,7 @@ class _HomeState extends State<Home> {
                     children: [
                       const UserBadge(),
                       _navigateToWorkSessionButton(),
-                      _buildManageCategoriesButton(context),
+
                       // Boss Row
                       Consumer<BossViewModel>(
                         builder: (context, bossVM, child) {
@@ -189,10 +188,19 @@ class _HomeState extends State<Home> {
                                               radius: 24,
                                               backgroundColor:
                                                   Colors.red.shade100,
-                                              child: const Icon(
-                                                Icons.whatshot,
-                                                color: Colors.red,
-                                              ),
+                                              child: boss.iconPath != null
+                                                  ? ClipOval(
+                                                      child: Image.asset(
+                                                        boss.iconPath!,
+                                                        width: 32,
+                                                        height: 32,
+                                                        fit: BoxFit.contain,
+                                                      ),
+                                                    )
+                                                  : const Icon(
+                                                      Icons.whatshot,
+                                                      color: Colors.red,
+                                                    ),
                                             ),
                                             const SizedBox(height: 4),
                                             Text(
@@ -259,9 +267,6 @@ class _HomeState extends State<Home> {
                               if (upcoming.length > 3)
                                 TextButton(
                                   onPressed: () {
-                                    // Navigate to full list or expand
-                                    // For now, maybe just show a snackbar or simple dialog
-                                    // User asked for "View All" button below list
                                     ScaffoldMessenger.of(context).showSnackBar(
                                       const SnackBar(
                                         content: Text(
@@ -367,30 +372,6 @@ class _HomeState extends State<Home> {
         icon: Icons.rocket_launch,
         label: 'Start Leveling Up!',
         color: NeoTheme.primary,
-      ),
-    );
-  }
-
-  Widget _buildManageCategoriesButton(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      margin: const EdgeInsets.only(bottom: 12),
-      child: NeoButton(
-        onPressed: () async {
-          await Navigator.push(
-            context,
-            MaterialPageRoute(
-              builder: (context) => const ManageCategoriesScreen(),
-            ),
-          );
-          if (context.mounted) {
-            context.read<TodoListViewModel>().loadTodos();
-          }
-        },
-        icon: Icons.category,
-        label: 'Manage Categories',
-        color: NeoTheme.white,
-        textColor: NeoTheme.primary,
       ),
     );
   }

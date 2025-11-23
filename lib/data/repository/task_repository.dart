@@ -11,7 +11,7 @@ class TaskRepository {
     final result = await db.rawQuery('''
       SELECT t.*, 
              c.name as category_name, c.color as category_color, c.icon as category_icon,
-             b.name as boss_name
+             b.name as boss_name, b.icon_path as boss_icon_path
       FROM todos t
       LEFT JOIN categories c ON t.category_id = c.id
       LEFT JOIN bosses b ON t.boss_id = b.id

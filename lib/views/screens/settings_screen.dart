@@ -1,12 +1,104 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import '../constants/neobrutalism_theme.dart';
 import '../widgets/neo_card.dart';
+import '../widgets/neo_input.dart';
+import '../../viewmodels/user_viewmodel.dart';
+import 'manage_categories_screen.dart';
 
-class SettingsScreen extends StatelessWidget {
+class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
 
   @override
+  State<SettingsScreen> createState() => _SettingsScreenState();
+}
+
+class _SettingsScreenState extends State<SettingsScreen> {
+  final _nameController = TextEditingController();
+  bool _isEditingName = false;
+
+  // Available user icons
+  final List<String> _availableIcons = List.generate(
+    10,
+    (index) => 'assets/images/monster/monster_${index + 1}.png',
+  );
+
+  @override
+  void initState() {
+    super.initState();
+    final user = context.read<UserViewModel>().user;
+    if (user != null) {
+      _nameController.text = user.name;
+    }
+  }
+
+  @override
+  void dispose() {
+    _nameController.dispose();
+    super.dispose();
+  }
+
+  void _showIconPicker(BuildContext context) {
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: NeoTheme.background,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (context) {
+        return Container(
+          padding: const EdgeInsets.all(20),
+          height: 300,
+          child: Column(
+            children: [
+              const Text(
+                'Choose Your Avatar',
+                style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+              ),
+              const SizedBox(height: 20),
+              Expanded(
+                child: GridView.builder(
+                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: 4,
+                    crossAxisSpacing: 16,
+                    mainAxisSpacing: 16,
+                  ),
+                  itemCount: _availableIcons.length,
+                  itemBuilder: (context, index) {
+                    final iconPath = _availableIcons[index];
+                    return GestureDetector(
+                      onTap: () {
+                        context.read<UserViewModel>().updateIcon(iconPath);
+                        Navigator.pop(context);
+                      },
+                      child: Container(
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          border: Border.all(color: Colors.black, width: 2),
+                          color: Colors.white,
+                        ),
+                        child: ClipOval(
+                          child: Image.asset(iconPath, fit: BoxFit.cover),
+                        ),
+                      ),
+                    );
+                  },
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final userVM = context.watch<UserViewModel>();
+    final user = userVM.user;
+
+    if (user == null) return const Center(child: CircularProgressIndicator());
+
     return Scaffold(
       backgroundColor: NeoTheme.background,
       appBar: AppBar(
@@ -24,6 +116,110 @@ class SettingsScreen extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const Text(
+              'Profile',
+              style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 16),
+            NeoCard(
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  children: [
+                    // Icon
+                    GestureDetector(
+                      onTap: () => _showIconPicker(context),
+                      child: Stack(
+                        children: [
+                          Container(
+                            width: 80,
+                            height: 80,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              border: Border.all(color: Colors.black, width: 3),
+                              color: Colors.white,
+                            ),
+                            child: user.iconPath != null
+                                ? ClipOval(
+                                    child: Image.asset(
+                                      user.iconPath!,
+                                      fit: BoxFit.cover,
+                                    ),
+                                  )
+                                : const Icon(
+                                    Icons.person,
+                                    size: 40,
+                                    color: Colors.black,
+                                  ),
+                          ),
+                          Positioned(
+                            bottom: 0,
+                            right: 0,
+                            child: Container(
+                              padding: const EdgeInsets.all(4),
+                              decoration: BoxDecoration(
+                                color: NeoTheme.primary,
+                                shape: BoxShape.circle,
+                                border: Border.all(color: Colors.black),
+                              ),
+                              child: const Icon(
+                                Icons.edit,
+                                size: 12,
+                                color: Colors.white,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    // Name
+                    if (_isEditingName)
+                      Row(
+                        children: [
+                          Expanded(
+                            child: NeoInput(
+                              controller: _nameController,
+                              label: 'Name',
+                              hint: 'Enter your name',
+                            ),
+                          ),
+                          IconButton(
+                            icon: const Icon(Icons.check, color: Colors.green),
+                            onPressed: () {
+                              if (_nameController.text.isNotEmpty) {
+                                userVM.updateName(_nameController.text);
+                                setState(() => _isEditingName = false);
+                              }
+                            },
+                          ),
+                        ],
+                      )
+                    else
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Text(
+                            user.name,
+                            style: const TextStyle(
+                              fontSize: 24,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                          IconButton(
+                            icon: const Icon(Icons.edit, size: 20),
+                            onPressed: () {
+                              _nameController.text = user.name;
+                              setState(() => _isEditingName = true);
+                            },
+                          ),
+                        ],
+                      ),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 32),
+            const Text(
               'General',
               style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
             ),
@@ -32,9 +228,9 @@ class SettingsScreen extends StatelessWidget {
               child: Column(
                 children: [
                   ListTile(
-                    leading: const Icon(Icons.person, color: Colors.black),
+                    leading: const Icon(Icons.category, color: Colors.black),
                     title: const Text(
-                      'Profile',
+                      'Manage Categories',
                       style: TextStyle(fontWeight: FontWeight.bold),
                     ),
                     trailing: const Icon(
@@ -43,7 +239,12 @@ class SettingsScreen extends StatelessWidget {
                       color: Colors.black,
                     ),
                     onTap: () {
-                      // TODO: Navigate to profile settings
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => const ManageCategoriesScreen(),
+                        ),
+                      );
                     },
                   ),
                   const Divider(color: Colors.black, thickness: 1),
@@ -85,7 +286,6 @@ class SettingsScreen extends StatelessWidget {
                   ),
                 ),
                 onTap: () {
-                  // TODO: Implement reset data logic
                   ScaffoldMessenger.of(context).showSnackBar(
                     const SnackBar(
                       content: Text('Reset Data feature coming soon!'),
