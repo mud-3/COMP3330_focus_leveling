@@ -1,25 +1,32 @@
 import 'dart:math';
+import 'package:uuid/uuid.dart';
 import '../data/models/todo.dart';
 import '../data/models/category.dart';
+import '../data/models/boss.dart';
 import '../data/repository/task_repository.dart';
 import '../data/repository/session_repository.dart';
 import '../data/repository/user_repository.dart';
 import '../data/repository/category_repository.dart';
+import '../data/repository/boss_repository.dart';
 
 class TestDataGenerator {
   final TaskRepository _taskRepo;
   final SessionRepository _sessionRepo;
   final CategoryRepository _categoryRepo;
+  final BossRepository _bossRepo;
   final Random _random = Random();
+  final Uuid _uuid = const Uuid();
 
   TestDataGenerator({
     required TaskRepository taskRepo,
     required SessionRepository sessionRepo,
     required UserRepository userRepo,
     required CategoryRepository categoryRepo,
+    required BossRepository bossRepo,
   }) : _taskRepo = taskRepo,
        _sessionRepo = sessionRepo,
-       _categoryRepo = categoryRepo;
+       _categoryRepo = categoryRepo,
+       _bossRepo = bossRepo;
 
   Future<void> generateTestData() async {
     // 1. Get Categories
@@ -64,10 +71,81 @@ class TestDataGenerator {
     // 3. Generate Upcoming Tasks (9 combinations of difficulty 1-3 and time 30/60/90 min)
     final deadline = DateTime.now().add(const Duration(days: 2));
     for (int difficulty = 1; difficulty <= 3; difficulty++) {
-      for (int estimatedTime = 1; estimatedTime <= 3; estimatedTime++) {
+      for (int timeMultiplier = 1; timeMultiplier <= 3; timeMultiplier++) {
+        final estimatedTime = timeMultiplier * 30; // 30, 60, 90 minutes
         await _createUpcomingTask(categories, difficulty, estimatedTime, deadline);
       }
     }
+
+    // 4. Create COMP3330 Boss with milestones
+    await _createCOMP3330Boss();
+  }
+
+  Future<void> _createCOMP3330Boss() async {
+    final bossId = _uuid.v4();
+
+    // Create milestones
+    final milestones = [
+      Milestone(
+        id: _uuid.v4(),
+        bossId: bossId,
+        description: 'Revise all tutorials exercises',
+        orderIndex: 0,
+        xpReward: 50,
+      ),
+      Milestone(
+        id: _uuid.v4(),
+        bossId: bossId,
+        description: 'Group Project Presentation',
+        orderIndex: 1,
+        xpReward: 50,
+      ),
+      Milestone(
+        id: _uuid.v4(),
+        bossId: bossId,
+        description: 'Finish the project app',
+        orderIndex: 2,
+        xpReward: 50,
+      ),
+      Milestone(
+        id: _uuid.v4(),
+        bossId: bossId,
+        description: 'Project Report',
+        orderIndex: 3,
+        xpReward: 50,
+      ),
+      Milestone(
+        id: _uuid.v4(),
+        bossId: bossId,
+        description: 'Final Great Lock In Grinding',
+        orderIndex: 4,
+        xpReward: 50,
+      ),
+      Milestone(
+        id: _uuid.v4(),
+        bossId: bossId,
+        description: 'Final Exam',
+        orderIndex: 5,
+        xpReward: 50,
+      ),
+    ];
+
+    // Create the boss
+    final boss = Boss(
+      id: bossId,
+      name: 'COMP3330',
+      description: 'best CS course',
+      health: 100,
+      defeated: false,
+      startTime: DateTime.now(),
+      deadline: DateTime(2025, 12, 19), // 19/12/2025
+      totalXp: 0,
+      totalTime: 0,
+      milestones: milestones,
+      iconPath: 'assets/images/monster/monster_1.png', // First icon
+    );
+
+    await _bossRepo.addBoss(boss);
   }
 
   Future<void> _createSessionAndTask(
@@ -158,6 +236,10 @@ class TestDataGenerator {
       startTime: startTime,
       endTime: endTime,
     );
+
+    // Add XP to category (recordManualSession doesn't do this)
+    final xpEarned = task.difficulty * durationMins;
+    await _categoryRepo.addXpToCategory(category.id!, xpEarned);
   }
 
   Future<void> _createUpcomingTask(

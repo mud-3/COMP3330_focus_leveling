@@ -9,6 +9,7 @@ import 'package:focus_leveling/data/repository/session_repository.dart';
 import 'package:focus_leveling/data/repository/achievement_repository.dart';
 import 'package:focus_leveling/data/repository/analytics_repository.dart';
 import 'package:focus_leveling/data/repository/break_repository.dart';
+import 'package:focus_leveling/data/repository/boss_repository.dart';
 
 import 'package:focus_leveling/data/repository/task_repository.dart';
 import 'package:focus_leveling/utils/test_data_generator.dart';
@@ -284,6 +285,7 @@ class UserViewModel extends ChangeNotifier {
       sessionRepo: _sessionRepository,
       userRepo: _userRepository,
       categoryRepo: _categoryRepository,
+      bossRepo: BossRepository(),
     );
     await generator.generateTestData();
     await loadUser(); // Reload to reflect XP changes

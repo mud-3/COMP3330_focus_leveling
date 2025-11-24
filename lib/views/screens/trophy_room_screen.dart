@@ -66,15 +66,34 @@ class TrophyRoomScreen extends StatelessWidget {
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          CircleAvatar(
-                            radius: 24,
-                            backgroundColor: NeoTheme.accent.withOpacity(0.2),
-                            child: const Icon(
-                              Icons.whatshot,
-                              color: NeoTheme.accent,
-                              size: 24,
-                            ),
-                          ),
+                          boss.iconPath != null
+                              ? Container(
+                                  width: 48,
+                                  height: 48,
+                                  decoration: BoxDecoration(
+                                    shape: BoxShape.circle,
+                                    border: Border.all(
+                                      color: Colors.black,
+                                      width: 2,
+                                    ),
+                                    color: Colors.white,
+                                  ),
+                                  child: ClipOval(
+                                    child: Image.asset(
+                                      boss.iconPath!,
+                                      fit: BoxFit.cover,
+                                    ),
+                                  ),
+                                )
+                              : CircleAvatar(
+                                  radius: 24,
+                                  backgroundColor: NeoTheme.accent.withOpacity(0.2),
+                                  child: const Icon(
+                                    Icons.whatshot,
+                                    color: NeoTheme.accent,
+                                    size: 24,
+                                  ),
+                                ),
                           const SizedBox(height: 8),
                           Text(
                             boss.name,
