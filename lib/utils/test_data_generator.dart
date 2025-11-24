@@ -9,7 +9,6 @@ import '../data/repository/category_repository.dart';
 class TestDataGenerator {
   final TaskRepository _taskRepo;
   final SessionRepository _sessionRepo;
-  final UserRepository _userRepo;
   final CategoryRepository _categoryRepo;
   final Random _random = Random();
 
@@ -20,7 +19,6 @@ class TestDataGenerator {
     required CategoryRepository categoryRepo,
   }) : _taskRepo = taskRepo,
        _sessionRepo = sessionRepo,
-       _userRepo = userRepo,
        _categoryRepo = categoryRepo;
 
   Future<void> generateTestData() async {
@@ -55,8 +53,11 @@ class TestDataGenerator {
         sessionsCount = _random.nextInt(3) + 5;
       }
 
+      // Track used time slots for this day to prevent overlaps
+      final usedSlots = <({DateTime start, DateTime end})>[];
+
       for (int j = 0; j < sessionsCount; j++) {
-        await _createSessionAndTask(date, categories);
+        await _createSessionAndTask(date, categories, usedSlots);
       }
     }
 
@@ -64,20 +65,12 @@ class TestDataGenerator {
     for (int i = 0; i < 5; i++) {
       await _createUpcomingTask(categories);
     }
-
-    // 4. Update User Stats (Recalculate from DB)
-    // For now, we just add some random XP to simulate progress if not fully calculated
-    // But ideally, the app should recalculate based on history.
-    // Let's just ensure the user has some level.
-    final user = await _userRepo.getUser();
-    int newXp = user.xp + 500 + _random.nextInt(1000);
-    int newLevel = (newXp / 1000).floor() + 1;
-    await _userRepo.updateUser(user.copyWith(xp: newXp, level: newLevel));
-    }
+  }
 
   Future<void> _createSessionAndTask(
     DateTime date,
     List<Category> categories,
+    List<({DateTime start, DateTime end})> usedSlots,
   ) async {
     final category = categories[_random.nextInt(categories.length)];
 
@@ -95,9 +88,55 @@ class TestDataGenerator {
       durationMins = 90 + _random.nextInt(91); // 90-180 mins
     }
 
+    // Try to find a non-overlapping time slot (max 20 attempts)
+    DateTime? startTime;
+    DateTime? endTime;
+    int attempts = 0;
+
+    while (attempts < 20) {
+      // Create a session with more varied start times throughout the day
+      // Morning (6-9), Mid-morning (9-12), Afternoon (12-17), Evening (17-23)
+      final hourStart = 6 + _random.nextInt(17); // 6 AM to 11 PM
+      final minuteStart = _random.nextInt(60);
+      final proposedStart = DateTime(
+        date.year,
+        date.month,
+        date.day,
+        hourStart,
+        minuteStart,
+      );
+      final proposedEnd = proposedStart.add(Duration(minutes: durationMins));
+
+      // Check if this time slot overlaps with any existing sessions
+      bool hasOverlap = false;
+      for (final slot in usedSlots) {
+        // Check if proposed session overlaps with existing slot
+        if ((proposedStart.isBefore(slot.end) && proposedEnd.isAfter(slot.start))) {
+          hasOverlap = true;
+          break;
+        }
+      }
+
+      if (!hasOverlap) {
+        startTime = proposedStart;
+        endTime = proposedEnd;
+        break;
+      }
+
+      attempts++;
+    }
+
+    // If we couldn't find a non-overlapping slot after 20 attempts, skip this session
+    if (startTime == null || endTime == null) {
+      return;
+    }
+
+    // Add this slot to the used slots list
+    usedSlots.add((start: startTime, end: endTime));
+
     // Create a completed task
     final task = Todo(
-      title: 'Study ${category.name} - Session',
+      title: '${category.name} - Session',
       categoryId: category.id,
       difficulty: _random.nextInt(3) + 1,
       estimatedTime: durationMins,
@@ -107,18 +146,6 @@ class TestDataGenerator {
     );
     await _taskRepo.addTask(task);
 
-    // Create a session with more varied start times throughout the day
-    // Morning (6-9), Mid-morning (9-12), Afternoon (12-17), Evening (17-23)
-    final hourStart = 6 + _random.nextInt(17); // 6 AM to 11 PM
-    final minuteStart = _random.nextInt(60);
-    final startTime = DateTime(
-      date.year,
-      date.month,
-      date.day,
-      hourStart,
-      minuteStart,
-    );
-    final endTime = startTime.add(Duration(minutes: durationMins));
 
     // Use recordManualSession which handles XP calculation internally
     await _sessionRepo.recordManualSession(
@@ -135,7 +162,7 @@ class TestDataGenerator {
     final durationMins = 30 + _random.nextInt(60);
 
     final task = Todo(
-      title: 'Prepare for ${category.name} Exam',
+      title: 'Focused ${category.name} session',
       categoryId: category.id,
       difficulty: _random.nextInt(3) + 1,
       estimatedTime: durationMins,
