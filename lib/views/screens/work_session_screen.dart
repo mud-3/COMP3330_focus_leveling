@@ -32,7 +32,7 @@ class _WorkSessionScreenState extends State<WorkSessionScreen> {
     _loadTasks();
     // Select random background
     final random = Random();
-    final bgNumber = random.nextInt(6) + 1; // 1 to 6
+    final bgNumber = random.nextInt(8) + 1; // 1 to 6
     _backgroundImage = 'assets/images/background/workscreen_background$bgNumber.png';
   }
 
@@ -221,7 +221,6 @@ class _WorkSessionScreenState extends State<WorkSessionScreen> {
               );
 
               if (!mounted) return;
-              Navigator.pop(context);
               Navigator.pop(context);
             },
             child: const Text('Update & Return'),
@@ -440,8 +439,6 @@ class _WorkSessionScreenState extends State<WorkSessionScreen> {
     );
   }
 
-  // ... (skipping unchanged parts)
-
   Widget _buildWorkingView(
     SessionViewModel sessionVM,
     TodoListViewModel taskVM,
@@ -513,9 +510,9 @@ class _WorkSessionScreenState extends State<WorkSessionScreen> {
                 ), // Slightly less than 12 - 3
                 child: LinearProgressIndicator(
                   value: health / 100,
-                  backgroundColor: NeoTheme.accent.withOpacity(0.2),
+                  backgroundColor: NeoTheme.accent.withValues(alpha: .2),
                   valueColor: const AlwaysStoppedAnimation<Color>(
-                    NeoTheme.accent,
+                    Colors.red,
                   ),
                   minHeight: 16,
                 ),

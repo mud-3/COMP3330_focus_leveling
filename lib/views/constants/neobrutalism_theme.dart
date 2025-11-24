@@ -1,14 +1,16 @@
 import 'package:flutter/material.dart';
 
 class NeoTheme {
-  // Colors
-  static const Color background = Color(0xFFE0E7FF); // Light Indigo
-  static const Color primary = Color(0xFF8B5CF6); // Violet
-  static const Color secondary = Colors.green;
-  static const Color accent = Colors.redAccent;
-  static const Color text = Colors.black;
+// Core Colors
+  static const Color background = Color(0xFFF3E8FF); // Soft light purple for a calm, open canvas
+  static const Color primary = Color(0xFF7C3AED); // Bold violet for main actions (e.g., buttons, nav bars)
+  static const Color secondary = Color(0xFF22C55E); // Vibrant green for secondary elements (e.g., progress bars, tags)
+  static const Color accent = Colors.red; // Energetic amber yellow for highlights (e.g., icons, notifications)
+
+  // Text and Neutrals
+  static const Color text = Color(0xFF1F2937); // Dark gray for readability on light backgrounds
   static const Color white = Colors.white;
-  static const Color offWhite = Color(0xFFFDFDFD);
+  static const Color offWhite = Color(0xFFFAFAFA); // Subtle off-white for cards or subtle contrasts
 
   // Styles
   static Border neoBorder = Border.all(color: Colors.black, width: 3);

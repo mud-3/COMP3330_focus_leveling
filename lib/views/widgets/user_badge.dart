@@ -104,9 +104,9 @@ class UserBadge extends StatelessWidget {
                     borderRadius: BorderRadius.circular(4),
                     child: LinearProgressIndicator(
                       value: (user.health / 100).clamp(0.0, 1.0),
-                      backgroundColor: NeoTheme.accent.withOpacity(0.2),
+                      backgroundColor: NeoTheme.accent.withValues(alpha: 0.2),
                       valueColor: const AlwaysStoppedAnimation<Color>(
-                        NeoTheme.accent,
+                        Colors.red,
                       ),
                       minHeight: compact ? 6 : 8,
                     ),
