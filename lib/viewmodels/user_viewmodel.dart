@@ -53,7 +53,7 @@ class UserViewModel extends ChangeNotifier {
     // Difficulty 1-3 multiplier
     // Time in minutes
     // Formula: (Time * Difficulty) + Bonus
-    final baseXp = (estimatedTime * difficulty).toInt();
+    final baseXp = (estimatedTime * difficulty * 5).toInt();
     final totalXpGain = baseXp + bonusXp;
 
     // 2. Update User

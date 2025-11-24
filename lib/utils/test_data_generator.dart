@@ -64,8 +64,7 @@ class TestDataGenerator {
     // 3. Generate Upcoming Tasks (9 combinations of difficulty 1-3 and time 30/60/90 min)
     final deadline = DateTime.now().add(const Duration(days: 2));
     for (int difficulty = 1; difficulty <= 3; difficulty++) {
-      for (int timeMultiplier = 1; timeMultiplier <= 3; timeMultiplier++) {
-        final estimatedTime = timeMultiplier * 30; // 30, 60, 90 minutes
+      for (int estimatedTime = 1; estimatedTime <= 3; estimatedTime++) {
         await _createUpcomingTask(categories, difficulty, estimatedTime, deadline);
       }
     }
@@ -165,7 +164,7 @@ class TestDataGenerator {
     List<Category> categories,
     int difficulty,
     int estimatedTime,
-    DateTime deadline,
+    DateTime deadline
   ) async {
     final category = categories[_random.nextInt(categories.length)];
 

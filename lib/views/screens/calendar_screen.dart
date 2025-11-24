@@ -4,9 +4,10 @@ import '../../data/models/study_session.dart';
 import '../../viewmodels/session_viewmodel.dart';
 import '../constants/neobrutalism_theme.dart';
 import '../widgets/neo_button.dart';
+import '../widgets/record_session_modal.dart';
 
 class CalendarScreen extends StatefulWidget {
-  const CalendarScreen({Key? key}) : super(key: key);
+  const CalendarScreen({super.key});
 
   @override
   State<CalendarScreen> createState() => _CalendarScreenState();
@@ -74,6 +75,15 @@ class _CalendarScreenState extends State<CalendarScreen>
         ),
         iconTheme: const IconThemeData(color: Colors.black),
         actions: [
+          Padding(
+            padding: const EdgeInsets.only(right: 8),
+            child: NeoButton(
+              onPressed: () => _showRecordSessionModal(context),
+              icon: Icons.history_edu,
+              label: 'Record',
+              color: NeoTheme.primary,
+            ),
+          ),
           Padding(
             padding: const EdgeInsets.only(right: 16),
             child: NeoButton(
@@ -308,7 +318,8 @@ class _CalendarScreenState extends State<CalendarScreen>
 
     // Scrollable 24-hour timeline with session blocks
     const totalHours = 24;
-    const hourHeight = 90.0; // Each hour row is 80px tall (increased for better readability)
+    const hourHeight =
+        90.0; // Each hour row is 80px tall (increased for better readability)
 
     return SingleChildScrollView(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
@@ -373,6 +384,11 @@ class _CalendarScreenState extends State<CalendarScreen>
                 return const SizedBox.shrink();
               }
 
+              // Filter out 0-minute sessions
+              if (session.duration <= 0) {
+                return const SizedBox.shrink();
+              }
+
               // Calculate position from start of day in minutes
               final startMinutes = start
                   .difference(dayStart)
@@ -392,7 +408,7 @@ class _CalendarScreenState extends State<CalendarScreen>
               final height = (heightMinutes / 60.0) * hourHeight;
 
               return _buildSessionBlock(session, top, height, start, end);
-            }).toList(),
+            }),
           ],
         ),
       ),
@@ -474,11 +490,7 @@ class _CalendarScreenState extends State<CalendarScreen>
     );
   }
 
-  void _showSessionDetails(
-    StudySession session,
-    DateTime start,
-    DateTime end,
-  ) {
+  void _showSessionDetails(StudySession session, DateTime start, DateTime end) {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
@@ -508,44 +520,55 @@ class _CalendarScreenState extends State<CalendarScreen>
       ),
     );
   }
-  }
+}
 
-  Color _getXpColor(int xp) {
-    if (xp == 0) return NeoTheme.white;
-    if (xp < 25) return NeoTheme.secondary.withValues(alpha: 0.3);
-    if (xp < 50) return NeoTheme.secondary.withValues(alpha: 0.6);
-    if (xp < 100) return NeoTheme.secondary.withValues(alpha: 0.8);
-    return NeoTheme.secondary;
-  }
+Color _getXpColor(int xp) {
+  if (xp == 0) return NeoTheme.white;
+  if (xp < 25) return NeoTheme.secondary.withValues(alpha: 0.3);
+  if (xp < 50) return NeoTheme.secondary.withValues(alpha: 0.6);
+  if (xp < 100) return NeoTheme.secondary.withValues(alpha: 0.8);
+  return NeoTheme.secondary;
+}
 
-  String _getWeekdayName(int weekday) {
-    const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-    return days[weekday - 1];
-  }
+String _getWeekdayName(int weekday) {
+  const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+  return days[weekday - 1];
+}
 
-  String _getMonthName(int month) {
-    const months = [
-      'January',
-      'February',
-      'March',
-      'April',
-      'May',
-      'June',
-      'July',
-      'August',
-      'September',
-      'October',
-      'November',
-      'December',
-    ];
-    return months[month - 1];
-  }
+String _getMonthName(int month) {
+  const months = [
+    'January',
+    'February',
+    'March',
+    'April',
+    'May',
+    'June',
+    'July',
+    'August',
+    'September',
+    'October',
+    'November',
+    'December',
+  ];
+  return months[month - 1];
+}
 
-  String _formatDuration(int minutes) {
-    final hours = minutes ~/ 60;
-    final mins = minutes % 60;
-    if (hours > 0) {
-      return '${hours}h ${mins}m';
-    }
-    return '${mins}m';
+String _formatDuration(int minutes) {
+  final hours = minutes ~/ 60;
+  final mins = minutes % 60;
+  if (hours > 0) {
+    return '${hours}h ${mins}m';
   }
+  return '${mins}m';
+}
+
+void _showRecordSessionModal(BuildContext context) {
+  showModalBottomSheet(
+    context: context,
+    isScrollControlled: true,
+    shape: const RoundedRectangleBorder(
+      borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+    ),
+    builder: (context) => const RecordSessionModal(),
+  );
+}

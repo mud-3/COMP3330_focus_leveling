@@ -13,13 +13,18 @@ void main() {
 
   test('Boss spawns with 3+ overdue tasks', () async {
     final db = await DatabaseHelper.instance.database;
-    final now = DateTime.now().subtract(Duration(hours: 1)).millisecondsSinceEpoch;
+    final now = DateTime.now()
+        .subtract(Duration(hours: 1))
+        .millisecondsSinceEpoch;
 
     for (int i = 0; i < 3; i++) {
       await db.insert('todos', {
         'title': 'Overdue $i',
-        'deadline': now,
+        'deadline': DateTime.now()
+            .subtract(const Duration(days: 1))
+            .millisecondsSinceEpoch,
         'completed': 0,
+        'estimated_time': 30, // Added required field
       });
     }
   });

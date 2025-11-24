@@ -143,15 +143,12 @@ class TrophyRoomScreen extends StatelessWidget {
                   } else if (badgeName.contains('Pro')) {
                     badgeIcon = Icons.workspace_premium;
                     badgeColor = Colors.purple;
-                  } else if (badgeName.contains('Epic')) {
+                  } else if (badgeName.contains('Veteran')) {
                     badgeIcon = Icons.star;
                     badgeColor = Colors.deepOrange;
-                  } else if (badgeName.contains('Veteran')) {
+                  } else if (badgeName.contains('Experienced')) {
                     badgeIcon = Icons.verified;
                     badgeColor = Colors.blue;
-                  } else if (badgeName.contains('Experienced')) {
-                    badgeIcon = Icons.explore;
-                    badgeColor = Colors.teal;
                   } else if (badgeName.contains('Junior')) {
                     badgeIcon = Icons.school;
                     badgeColor = Colors.green;

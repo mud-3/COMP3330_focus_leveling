@@ -24,6 +24,38 @@ class ToDoItem extends StatelessWidget {
     return Color(colorValue);
   }
 
+  Widget? _buildTrailingIcon() {
+    if (todo.bossIconPath != null) {
+      return Container(
+        width: 32,
+        height: 32,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          border: Border.all(color: Colors.black, width: 1),
+        ),
+        child: ClipOval(
+          child: Image.asset(todo.bossIconPath!, fit: BoxFit.cover),
+        ),
+      );
+    } else if (todo.categoryIcon != null) {
+      return Container(
+        width: 32,
+        height: 32,
+        decoration: BoxDecoration(
+          color: _getCategoryColor(todo.categoryColor).withOpacity(0.2),
+          shape: BoxShape.circle,
+          border: Border.all(color: Colors.black, width: 1),
+        ),
+        child: Icon(
+          IconData(todo.categoryIcon!, fontFamily: 'MaterialIcons'),
+          size: 18,
+          color: _getCategoryColor(todo.categoryColor),
+        ),
+      );
+    }
+    return null;
+  }
+
   @override
   Widget build(BuildContext context) {
     final isCompleted = todo.completed;
@@ -100,6 +132,7 @@ class ToDoItem extends StatelessWidget {
                   : null,
             ),
           ),
+          trailing: _buildTrailingIcon(),
           title: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [

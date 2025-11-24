@@ -38,12 +38,11 @@ class Category {
   }
 
   String get badge {
-    if (xp >= 500) return 'Legendary $name Hero';
-    if (xp >= 400) return 'Pro $name';
-    if (xp >= 300) return 'Epic $name Warrior';
-    if (xp >= 200) return '$name Veteran';
-    if (xp >= 100) return 'Experienced $name Traveller';
-    if (xp >= 50) return '$name Junior';
+    if (xp >= 200) return 'Legendary $name';
+    if (xp >= 150) return 'Pro $name';
+    if (xp >= 100) return '$name Veteran';
+    if (xp >= 60) return 'Experienced $name';
+    if (xp >= 30) return '$name Junior';
     return '$name Rookie';
   }
 }

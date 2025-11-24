@@ -40,12 +40,11 @@ class GamificationService {
 
   // Get badge name based on Category XP
   String getCategoryBadge(int xp) {
-    if (xp >= 500) return 'Legendary Hero';
-    if (xp >= 400) return 'Pro';
-    if (xp >= 300) return 'Epic Warrior';
-    if (xp >= 200) return 'Veteran';
-    if (xp >= 100) return 'Experienced Traveller';
-    if (xp >= 50) return 'Junior';
+    if (xp >= 200) return 'Legendary Hero';
+    if (xp >= 150) return 'Pro';
+    if (xp >= 100) return 'Veteran';
+    if (xp >= 60) return 'Experienced';
+    if (xp >= 30) return 'Junior';
     return 'Rookie';
   }
 }

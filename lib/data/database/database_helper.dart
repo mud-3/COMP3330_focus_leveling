@@ -236,12 +236,7 @@ class DatabaseHelper {
       );
     }
     // Insert default boss
-    await db.insert('bosses', {
-      'id': 'procrastination',
-      'name': 'Procrastination Demon',
-      'description': 'Appears when you have 3+ overdue tasks',
-      'health': 100,
-    }, conflictAlgorithm: ConflictAlgorithm.ignore);
+    // Procrastination Demon removed as per request
 
     // Insert world zones
     final zones = [

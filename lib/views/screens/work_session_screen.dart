@@ -217,61 +217,84 @@ class _WorkSessionScreenState extends State<WorkSessionScreen> {
   }
 
   void _showUpdateTaskDialog(TodoListViewModel taskVM) {
-    final difficultyController = TextEditingController(
-      text: _selectedTask!.difficulty.toString(),
-    );
-    final timeController = TextEditingController(
-      text: _selectedTask!.estimatedTime.toString(),
+    int newDifficulty = _selectedTask!.difficulty;
+    int newEstimatedTime = (_selectedTask!.estimatedTime / 30).ceil().clamp(
+      1,
+      3,
     );
 
     showDialog(
       context: context,
       barrierDismissible: false,
-      builder: (context) => AlertDialog(
-        title: const Text('Update Task'),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            TextField(
-              controller: difficultyController,
-              decoration: const InputDecoration(
-                labelText: 'New Difficulty (1-3)',
+      builder: (context) => StatefulBuilder(
+        builder: (context, setState) => AlertDialog(
+          title: const Text('Update Task'),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // Difficulty Slider
+              const Text('Difficulty (1-3)'),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: const [Text('Easy'), Text('Normal'), Text('Hard')],
               ),
-              keyboardType: TextInputType.number,
-            ),
-            const SizedBox(height: 16),
-            TextField(
-              controller: timeController,
-              decoration: const InputDecoration(
-                labelText: 'Estimated Time Left (minutes)',
+              Slider(
+                value: newDifficulty.toDouble(),
+                min: 1,
+                max: 3,
+                divisions: 2,
+                label: newDifficulty == 1
+                    ? 'Easy'
+                    : (newDifficulty == 2 ? 'Normal' : 'Hard'),
+                onChanged: (val) {
+                  setState(() => newDifficulty = val.round());
+                },
+                activeColor: NeoTheme.primary,
+                inactiveColor: Colors.grey[300],
+                thumbColor: Colors.black,
               ),
-              keyboardType: TextInputType.number,
+              const SizedBox(height: 16),
+              // Estimated Time Slider
+              const Text('Estimated Time'),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: const [Text('Short'), Text('Normal'), Text('Long')],
+              ),
+              Slider(
+                value: newEstimatedTime.toDouble(),
+                min: 1,
+                max: 3,
+                divisions: 2,
+                label: newEstimatedTime == 1
+                    ? 'Short'
+                    : (newEstimatedTime == 2 ? 'Normal' : 'Long'),
+                onChanged: (val) {
+                  setState(() => newEstimatedTime = val.round());
+                },
+                activeColor: NeoTheme.primary,
+                inactiveColor: Colors.grey[300],
+                thumbColor: Colors.black,
+              ),
+            ],
+          ),
+          actions: [
+            ElevatedButton(
+              onPressed: () async {
+                await taskVM.updateTodo(
+                  id: _selectedTask!.id!,
+                  difficulty: newDifficulty,
+                  estimatedTime:
+                      newEstimatedTime * 30, // Convert back to minutes
+                );
+
+                if (!mounted) return;
+                Navigator.pop(context);
+              },
+              child: const Text('Update & Return'),
             ),
           ],
         ),
-        actions: [
-          ElevatedButton(
-            onPressed: () async {
-              final newDiff =
-                  (int.tryParse(difficultyController.text) ??
-                          _selectedTask!.difficulty)
-                      .clamp(1, 3);
-              final newTime =
-                  int.tryParse(timeController.text) ??
-                  _selectedTask!.estimatedTime;
-
-              await taskVM.updateTodo(
-                id: _selectedTask!.id!,
-                difficulty: newDiff,
-                estimatedTime: newTime,
-              );
-
-              if (!mounted) return;
-              Navigator.pop(context);
-            },
-            child: const Text('Update & Return'),
-          ),
-        ],
       ),
     );
   }

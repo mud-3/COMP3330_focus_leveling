@@ -15,10 +15,11 @@ import 'calendar_screen.dart';
 import 'analytics_screen.dart';
 import 'boss_detail_screen.dart';
 import '../widgets/add_task_modal.dart';
-import '../widgets/record_session_modal.dart';
+
 import '../widgets/home_app_bar.dart';
 import 'boss_list_screen.dart';
 import 'settings_screen.dart';
+import 'all_quests_screen.dart';
 
 class Home extends StatefulWidget {
   const Home({Key? key}) : super(key: key);
@@ -49,17 +50,6 @@ class _HomeState extends State<Home> {
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
       builder: (context) => const AddTaskModal(),
-    );
-  }
-
-  void _showRecordSessionModal(BuildContext context) {
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
-      builder: (context) => const RecordSessionModal(),
     );
   }
 
@@ -113,8 +103,8 @@ class _HomeState extends State<Home> {
                                     .where((b) => !b.defeated)
                                     .take(3)
                                     .toList();
-                                if (activeBosses.isEmpty)
-                                  return const SizedBox.shrink();
+                                // Always show the row to allow access to "All Bosses" button
+                                // if (activeBosses.isEmpty) return const SizedBox.shrink();
 
                                 return Container(
                                   margin: const EdgeInsets.only(bottom: 16),
@@ -261,7 +251,7 @@ class _HomeState extends State<Home> {
                             // Upcoming Quests (Top 3 + View All)
                             Builder(
                               builder: (context) {
-                                // Sort: Time ASC, then Difficulty ASC (Medium Energy Logic)
+                                // Default Sort: Time ASC, then Difficulty ASC
                                 upcoming.sort((a, b) {
                                   final timeCompare = a.estimatedTime.compareTo(
                                     b.estimatedTime,
@@ -287,13 +277,11 @@ class _HomeState extends State<Home> {
                                     if (upcoming.length > 3)
                                       TextButton(
                                         onPressed: () {
-                                          ScaffoldMessenger.of(
+                                          Navigator.push(
                                             context,
-                                          ).showSnackBar(
-                                            const SnackBar(
-                                              content: Text(
-                                                'Full quest list coming soon!',
-                                              ),
+                                            MaterialPageRoute(
+                                              builder: (context) =>
+                                                  const AllQuestsScreen(),
                                             ),
                                           );
                                         },
@@ -345,40 +333,20 @@ class _HomeState extends State<Home> {
               // Add button
               Align(
                 alignment: Alignment.bottomCenter,
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Container(
-                        margin: const EdgeInsets.only(
-                          bottom: 20,
-                          right: 10,
-                          left: 20,
-                        ),
-                        child: NeoButton(
-                          onPressed: () => _showAddTaskModal(context),
-                          icon: Icons.add_task,
-                          label: 'Add Quest',
-                          color: NeoTheme.white,
-                          textColor: Colors.black,
-                        ),
-                      ),
-                    ),
-                    Expanded(
-                      child: Container(
-                        margin: const EdgeInsets.only(
-                          bottom: 20,
-                          right: 20,
-                          left: 10,
-                        ),
-                        child: NeoButton(
-                          onPressed: () => _showRecordSessionModal(context),
-                          icon: Icons.history_edu,
-                          label: 'Record Session',
-                          color: NeoTheme.primary,
-                        ),
-                      ),
-                    ),
-                  ],
+                child: Container(
+                  width: double.infinity,
+                  margin: const EdgeInsets.only(
+                    bottom: 20,
+                    right: 20,
+                    left: 20,
+                  ),
+                  child: NeoButton(
+                    onPressed: () => _showAddTaskModal(context),
+                    icon: Icons.add_task,
+                    label: 'Add Quest',
+                    color: NeoTheme.white,
+                    textColor: Colors.black,
+                  ),
                 ),
               ),
             ],
