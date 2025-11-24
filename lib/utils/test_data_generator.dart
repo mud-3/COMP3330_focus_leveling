@@ -159,7 +159,7 @@ class TestDataGenerator {
 
   Future<void> _createUpcomingTask(List<Category> categories) async {
     final category = categories[_random.nextInt(categories.length)];
-    final durationMins = 30 + _random.nextInt(60);
+    final durationMins = _random.nextInt(3) + 1;
 
     final task = Todo(
       title: 'Focused ${category.name} session',
