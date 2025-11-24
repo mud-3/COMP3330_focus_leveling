@@ -4,7 +4,7 @@ class NeoTheme {
 // Core Colors
   static const Color background = Color(0xFFF0F3F8);
   static const Color primary    = Color(0xFF4A6FA5);
-  static const Color secondary = Color(0xFF10B981);
+  static const Color secondary = Colors.green;
   static const Color accent = Colors.red;
 
   // Text and Neutrals

@@ -40,12 +40,6 @@ class _WorkSessionScreenState extends State<WorkSessionScreen> {
     // Initialize with passed task if any
     if (widget.task != null) {
       _selectedTask = widget.task;
-      // If we have a task, we might want to start immediately or wait for user to press start?
-      // The previous logic implies we start immediately if passed?
-      // Let's just set it. The build method will show _buildWorkingView if _selectedTask is not null.
-      // But we also need to start the session in the VM if it's not running?
-      // For now, let's just set it. The user might need to press 'Resume' or we auto-start.
-      // Given the flow "Tap to start", we should probably auto-start.
       WidgetsBinding.instance.addPostFrameCallback((_) {
         final sessionVM = context.read<SessionViewModel>();
         if (!sessionVM.isRunning) {
@@ -77,6 +71,17 @@ class _WorkSessionScreenState extends State<WorkSessionScreen> {
     if (_selectedEnergy == EnergyLevel.low) {
       // Low energy: Easiest first (Difficulty ASC), then shortest time (Time ASC)
       tasks.sort((a, b) {
+        // 1. Deadline Priority
+        if (a.deadline != null && b.deadline != null) {
+          final deadlineCompare = a.deadline!.compareTo(b.deadline!);
+          if (deadlineCompare != 0) return deadlineCompare;
+        } else if (a.deadline != null) {
+          return -1; // a has deadline, comes first
+        } else if (b.deadline != null) {
+          return 1; // b has deadline, comes first
+        }
+
+        // 2. Energy Logic
         final diffCompare = a.difficulty.compareTo(b.difficulty);
         if (diffCompare != 0) return diffCompare;
         return a.estimatedTime.compareTo(b.estimatedTime);
@@ -84,6 +89,17 @@ class _WorkSessionScreenState extends State<WorkSessionScreen> {
     } else if (_selectedEnergy == EnergyLevel.high) {
       // High energy: Hardest first (Difficulty DESC), then shortest time (Time ASC)
       tasks.sort((a, b) {
+        // 1. Deadline Priority
+        if (a.deadline != null && b.deadline != null) {
+          final deadlineCompare = a.deadline!.compareTo(b.deadline!);
+          if (deadlineCompare != 0) return deadlineCompare;
+        } else if (a.deadline != null) {
+          return -1; // a has deadline, comes first
+        } else if (b.deadline != null) {
+          return 1; // b has deadline, comes first
+        }
+
+        // 2. Energy Logic
         final diffCompare = b.difficulty.compareTo(a.difficulty);
         if (diffCompare != 0) return diffCompare;
         return a.estimatedTime.compareTo(b.estimatedTime);
@@ -91,6 +107,17 @@ class _WorkSessionScreenState extends State<WorkSessionScreen> {
     } else {
       // Medium energy: Shortest time first (Time ASC), then easiest (Difficulty ASC)
       tasks.sort((a, b) {
+        // 1. Deadline Priority
+        if (a.deadline != null && b.deadline != null) {
+          final deadlineCompare = a.deadline!.compareTo(b.deadline!);
+          if (deadlineCompare != 0) return deadlineCompare;
+        } else if (a.deadline != null) {
+          return -1; // a has deadline, comes first
+        } else if (b.deadline != null) {
+          return 1; // b has deadline, comes first
+        }
+
+        // 2. Energy Logic
         final timeCompare = a.estimatedTime.compareTo(b.estimatedTime);
         if (timeCompare != 0) return timeCompare;
         return a.difficulty.compareTo(b.difficulty);
@@ -156,13 +183,6 @@ class _WorkSessionScreenState extends State<WorkSessionScreen> {
     );
 
     if (!mounted) return;
-
-    // If it was an immediate session (id == -1), just exit
-    if (_selectedTask!.id == -1) {
-      if (!mounted) return;
-      Navigator.pop(context);
-      return;
-    }
 
     // Ask if task is completed
     final isCompleted = await showDialog<bool>(
@@ -325,9 +345,7 @@ class _WorkSessionScreenState extends State<WorkSessionScreen> {
                 ),
               ),
               child: Container(
-                color: Colors.white.withValues(
-                  alpha: .85,
-                ), // Add overlay for better visibility
+                // Removed white overlay
                 child: _buildWorkingView(sessionVM, taskVM, userVM),
               ),
             ),
@@ -408,8 +426,14 @@ class _WorkSessionScreenState extends State<WorkSessionScreen> {
                             ),
                           ),
                           const SizedBox(width: 8),
-                          const Icon(Icons.access_time, size: 16),
-                          Text(' ${task.estimatedTime} min'),
+                          const SizedBox(width: 8),
+                          ...List.generate(
+                            (task.estimatedTime / 30).ceil().clamp(1, 3),
+                            (i) => const Text(
+                              '🕒',
+                              style: TextStyle(fontSize: 16),
+                            ),
+                          ),
                         ],
                       ),
                       if (task.deadline != null)
@@ -446,14 +470,6 @@ class _WorkSessionScreenState extends State<WorkSessionScreen> {
             style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 32),
-          NeoButton(
-            onPressed: () => _startImmediateSession(SessionViewModel()),
-            label: 'Start Adventure Immediately',
-            color: NeoTheme.primary,
-            textColor: Colors.white,
-            icon: Icons.rocket_launch,
-          ),
-          const SizedBox(height: 32),
           _energyButton('Low Energy', '🔋', EnergyLevel.low, Colors.orange),
           const SizedBox(height: 16),
           _energyButton('Medium Energy', '⚡', EnergyLevel.medium, Colors.blue),
@@ -462,20 +478,6 @@ class _WorkSessionScreenState extends State<WorkSessionScreen> {
         ],
       ),
     );
-  }
-
-  Future<void> _startImmediateSession(SessionViewModel sessionVM) async {
-    // Create a temporary "Adventure" task
-    final tempTask = Todo(
-      id: -1, // Temporary ID
-      title: 'Adventure Session',
-      difficulty: 2, // Default to medium
-      estimatedTime: 30, // Default to 30 mins
-      completed: false,
-      categoryId: 1, // Default category
-    );
-
-    await _startWorkSession(tempTask, sessionVM);
   }
 
   Widget _energyButton(

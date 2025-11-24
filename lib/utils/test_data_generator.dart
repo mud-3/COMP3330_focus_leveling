@@ -34,7 +34,7 @@ class TestDataGenerator {
     // - Some days (20%): Heavy work (5-7 sessions)
     final now = DateTime.now();
 
-    for (int i = 0; i < 60; i++) {
+    for (int i = 0; i < 30; i++) {
       final date = now.subtract(Duration(days: i));
       final rand = _random.nextDouble();
       int sessionsCount;
@@ -61,9 +61,13 @@ class TestDataGenerator {
       }
     }
 
-    // 3. Generate Upcoming Tasks (only a few)
-    for (int i = 0; i < 5; i++) {
-      await _createUpcomingTask(categories);
+    // 3. Generate Upcoming Tasks (9 combinations of difficulty 1-3 and time 30/60/90 min)
+    final deadline = DateTime.now().add(const Duration(days: 2));
+    for (int difficulty = 1; difficulty <= 3; difficulty++) {
+      for (int timeMultiplier = 1; timeMultiplier <= 3; timeMultiplier++) {
+        final estimatedTime = timeMultiplier * 30; // 30, 60, 90 minutes
+        await _createUpcomingTask(categories, difficulty, estimatedTime, deadline);
+      }
     }
   }
 
@@ -157,17 +161,21 @@ class TestDataGenerator {
     );
   }
 
-  Future<void> _createUpcomingTask(List<Category> categories) async {
+  Future<void> _createUpcomingTask(
+    List<Category> categories,
+    int difficulty,
+    int estimatedTime,
+    DateTime deadline,
+  ) async {
     final category = categories[_random.nextInt(categories.length)];
-    final durationMins = _random.nextInt(3) + 1;
 
     final task = Todo(
       title: 'Focused ${category.name} session',
       categoryId: category.id,
-      difficulty: _random.nextInt(3) + 1,
-      estimatedTime: durationMins,
+      difficulty: difficulty,
+      estimatedTime: estimatedTime,
       completed: false,
-      deadline: DateTime.now().add(Duration(days: _random.nextInt(7) + 1)),
+      deadline: deadline,
     );
     await _taskRepo.addTask(task);
   }
