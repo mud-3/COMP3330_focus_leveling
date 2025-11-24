@@ -308,7 +308,7 @@ class _CalendarScreenState extends State<CalendarScreen>
 
     // Scrollable 24-hour timeline with session blocks
     const totalHours = 24;
-    const hourHeight = 60.0; // Each hour row is 60px tall
+    const hourHeight = 90.0; // Each hour row is 80px tall (increased for better readability)
 
     return SingleChildScrollView(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
@@ -444,84 +444,110 @@ class _CalendarScreenState extends State<CalendarScreen>
                       border: NeoTheme.neoBorder,
                       boxShadow: NeoTheme.neoShadow,
                     ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        // Row 1: Session Name + Category Box
-                        Row(
-                          children: [
-                            Expanded(
-                              child: Text(
-                                session.sessionName ??
-                                    session.todoTitle ??
-                                    session.categoryName ??
-                                    'Session',
-                                style: const TextStyle(
-                                  fontSize: 10,
-                                  fontWeight: FontWeight.bold,
-                                  color: Colors.black,
-                                  height: 1.0,
+                    child: ClipRect(
+                      child: LayoutBuilder(
+                        builder: (context, constraints) {
+                          // Calculate available height after padding
+                          final availableHeight = constraints.maxHeight - 12; // 6px padding top + bottom
+
+                          // Estimate heights:
+                          // Row 1 (session name): ~10px text height
+                          // Spacing: 1px
+                          // Row 2 (time info): ~8px text height
+                          // Total needed: ~19px
+
+                          final canShowSecondRow = availableHeight >= 12; // Just first row + spacing
+
+                          // If too small, show nothing (just colored block)
+                          if (availableHeight < 10) {
+                            return const SizedBox.shrink();
+                          }
+
+                          return Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                            // Row 1: Session Name + Category Box (always show if height >= 10)
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: Text(
+                                    session.sessionName ??
+                                        session.todoTitle ??
+                                        session.categoryName ??
+                                        'Session',
+                                    style: const TextStyle(
+                                      fontSize: 10,
+                                      fontWeight: FontWeight.bold,
+                                      color: Colors.black,
+                                      height: 1.0,
+                                    ),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
                                 ),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                              ),
+                                if (session.categoryName != null && availableHeight >= 15) ...[
+                                  const SizedBox(width: 3),
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 3,
+                                      vertical: 0.5,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: Colors.black.withValues(alpha: .1),
+                                      borderRadius: BorderRadius.circular(3),
+                                      border: Border.all(
+                                        color: Colors.black,
+                                        width: 0.5,
+                                      ),
+                                    ),
+                                    child: Text(
+                                      session.categoryName!,
+                                      style: const TextStyle(
+                                        fontSize: 7,
+                                        color: Colors.black,
+                                        fontWeight: FontWeight.bold,
+                                        height: 1.0,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ],
                             ),
-                            if (session.categoryName != null) ...[
-                              const SizedBox(width: 3),
-                              Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 3,
-                                  vertical: 0.5,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: Colors.black.withValues(alpha: .1),
-                                  borderRadius: BorderRadius.circular(3),
-                                  border: Border.all(
-                                    color: Colors.black,
-                                    width: 0.5,
+                            // Row 2: Time info (only show if enough space)
+                            if (canShowSecondRow) ...[
+                              const SizedBox(height: 1),
+                              Row(
+                                children: [
+                                  Flexible(
+                                    child: Text(
+                                      '${start.hour.toString().padLeft(2, '0')}:${start.minute.toString().padLeft(2, '0')} - ${end.hour.toString().padLeft(2, '0')}:${end.minute.toString().padLeft(2, '0')}',
+                                      style: const TextStyle(
+                                        fontSize: 8,
+                                        color: Colors.white70,
+                                        height: 1.0,
+                                      ),
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
                                   ),
-                                ),
-                                child: Text(
-                                  session.categoryName!,
-                                  style: const TextStyle(
-                                    fontSize: 7,
-                                    color: Colors.black,
-                                    fontWeight: FontWeight.bold,
-                                    height: 1.0,
-                                  ),
-                                ),
+                                  if (availableHeight >= 19) ...[
+                                    const SizedBox(width: 4),
+                                    Text(
+                                      '${_formatDuration(session.duration)}',
+                                      style: const TextStyle(
+                                        fontSize: 8,
+                                        color: Colors.white70,
+                                        height: 1.0,
+                                      ),
+                                    ),
+                                  ],
+                                ],
                               ),
                             ],
                           ],
-                        ),
-                        const SizedBox(height: 1),
-                        // Row 2: Time - Time  Duration: Xm
-                        Row(
-                          children: [
-                            Flexible(
-                              child: Text(
-                                '${start.hour.toString().padLeft(2, '0')}:${start.minute.toString().padLeft(2, '0')} - ${end.hour.toString().padLeft(2, '0')}:${end.minute.toString().padLeft(2, '0')}',
-                                style: const TextStyle(
-                                  fontSize: 8,
-                                  color: Colors.white70,
-                                  height: 1.0,
-                                ),
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                            ),
-                            const SizedBox(width: 4),
-                            Text(
-                              '${_formatDuration(session.duration)}',
-                              style: const TextStyle(
-                                fontSize: 8,
-                                color: Colors.white70,
-                                height: 1.0,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ],
+                        );
+                      },
+                    ),
                     ),
                   ),
                 ),
