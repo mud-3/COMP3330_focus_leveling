@@ -47,15 +47,15 @@ class DatabaseHelper {
 
     // Insert default categories
     final defaultCategories = [
-      {'name': 'Computer Science', 'color': 0xFF2196F3, 'icon': Icons.code},
-      {'name': 'Science', 'color': 0xFF4CAF50, 'icon': Icons.science},
-      {'name': 'Mathematics', 'color': 0xFFFF9800, 'icon':  Icons.calculate},
-      {'name': 'Economics', 'color': 0xFF9C27B0, 'icon': Icons.account_balance},
-      {'name': 'Literature', 'color': 0xFFF44336, 'icon': Icons.menu_book},
-      {'name': 'Sports', 'color': 0xFF00BCD4, 'icon': Icons.fitness_center},
-      {'name': 'Music', 'color': 0xFF9E9E9E, 'icon': Icons.piano},
-      {'name': 'Arts', 'color': 0xFFFFEB3B, 'icon': Icons.brush},
-      {'name': 'Personal', 'color': 0xFF795548, 'icon': Icons.person},
+      {'name': 'Computer Science', 'color': 0xFF2196F3, 'icon': Icons.code.codePoint},
+      {'name': 'Science', 'color': 0xFF4CAF50, 'icon': Icons.science.codePoint},
+      {'name': 'Mathematics', 'color': 0xFFFF9800, 'icon': Icons.calculate.codePoint},
+      {'name': 'Economics', 'color': 0xFF9C27B0, 'icon': Icons.account_balance.codePoint},
+      {'name': 'Literature', 'color': 0xFFF44336, 'icon': Icons.menu_book.codePoint},
+      {'name': 'Sports', 'color': 0xFF00BCD4, 'icon': Icons.fitness_center.codePoint},
+      {'name': 'Music', 'color': 0xFF9E9E9E, 'icon': Icons.piano.codePoint},
+      {'name': 'Arts', 'color': 0xFFFFEB3B, 'icon': Icons.brush.codePoint},
+      {'name': 'Personal', 'color': 0xFF795548, 'icon': Icons.person.codePoint},
     ];
     for (var cat in defaultCategories) {
       await db.insert('categories', {
