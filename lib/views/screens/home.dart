@@ -5,7 +5,7 @@ import '../constants/neobrutalism_theme.dart';
 import '../widgets/neo_button.dart';
 import '../widgets/neo_card.dart';
 import '../widgets/todo_item.dart';
-import '../../viewmodels/task_viewmodel.dart';
+import 'package:focus_leveling/viewmodels/task_viewmodel.dart';
 import '../../viewmodels/user_viewmodel.dart';
 import '../../viewmodels/home_viewmodel.dart';
 import '../../viewmodels/boss_viewmodel.dart';
@@ -85,234 +85,259 @@ class _HomeState extends State<Home> {
           appBar: const HomeAppBar(),
           body: Stack(
             children: [
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 20,
-                  vertical: 15,
-                ),
+              RefreshIndicator(
+                onRefresh: () async {
+                  await context.read<UserViewModel>().loadUser();
+                  await context.read<TodoListViewModel>().loadTodos();
+                },
                 child: SingleChildScrollView(
+                  physics: const AlwaysScrollableScrollPhysics(),
                   padding: const EdgeInsets.only(bottom: 80), // Space for FABs
                   child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const UserBadge(),
-                      _navigateToWorkSessionButton(),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 20,
+                          vertical: 15,
+                        ),
+                        child: Column(
+                          children: [
+                            const UserBadge(),
+                            _navigateToWorkSessionButton(),
 
-                      // Boss Row
-                      Consumer<BossViewModel>(
-                        builder: (context, bossVM, child) {
-                          final activeBosses = bossVM.bosses
-                              .where((b) => !b.defeated)
-                              .take(3)
-                              .toList();
-                          if (activeBosses.isEmpty)
-                            return const SizedBox.shrink();
+                            // Boss Row
+                            Consumer<BossViewModel>(
+                              builder: (context, bossVM, child) {
+                                final activeBosses = bossVM.bosses
+                                    .where((b) => !b.defeated)
+                                    .take(3)
+                                    .toList();
+                                if (activeBosses.isEmpty)
+                                  return const SizedBox.shrink();
 
-                          return Container(
-                            margin: const EdgeInsets.only(bottom: 16),
-                            child: SingleChildScrollView(
-                              scrollDirection: Axis.horizontal,
-                              child: Row(
-                                mainAxisAlignment: MainAxisAlignment.start,
-                                children: [
-                                  // Boss List Icon
-                                  InkWell(
-                                    onTap: () {
-                                      Navigator.push(
-                                        context,
-                                        MaterialPageRoute(
-                                          builder: (context) =>
-                                              const BossListScreen(),
+                                return Container(
+                                  margin: const EdgeInsets.only(bottom: 16),
+                                  child: SingleChildScrollView(
+                                    scrollDirection: Axis.horizontal,
+                                    child: Row(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.start,
+                                      children: [
+                                        // Boss List Icon
+                                        InkWell(
+                                          onTap: () {
+                                            Navigator.push(
+                                              context,
+                                              MaterialPageRoute(
+                                                builder: (context) =>
+                                                    const BossListScreen(),
+                                              ),
+                                            );
+                                          },
+                                          borderRadius: BorderRadius.circular(
+                                            12,
+                                          ),
+                                          child: NeoCard(
+                                            padding: const EdgeInsets.all(8.0),
+                                            color: NeoTheme.white,
+                                            child: Column(
+                                              children: [
+                                                Container(
+                                                  decoration: BoxDecoration(
+                                                    shape: BoxShape.circle,
+                                                    border: Border.all(
+                                                      color: Colors.black,
+                                                      width: 2,
+                                                    ),
+                                                  ),
+                                                  child: CircleAvatar(
+                                                    radius: 24,
+                                                    backgroundColor: NeoTheme
+                                                        .accent
+                                                        .withValues(alpha: .2),
+                                                    child: const Icon(
+                                                      Icons
+                                                          .list, // Changed icon to list
+                                                      color: NeoTheme.accent,
+                                                    ),
+                                                  ),
+                                                ),
+                                                const SizedBox(height: 4),
+                                                const Text(
+                                                  // Changed text to 'All Bosses'
+                                                  'All Bosses',
+                                                  style: TextStyle(
+                                                    fontSize: 12,
+                                                    fontWeight: FontWeight.bold,
+                                                  ),
+                                                  maxLines: 1,
+                                                  overflow:
+                                                      TextOverflow.ellipsis,
+                                                ),
+                                              ],
+                                            ),
+                                          ),
                                         ),
-                                      );
-                                    },
-                                    borderRadius: BorderRadius.circular(12),
-                                    child: NeoCard(
-                                      padding: const EdgeInsets.all(8.0),
-                                      color: NeoTheme.white,
-                                      child: Column(
-                                        children: [
-                                          Container(
-                                            decoration: BoxDecoration(
-                                              shape: BoxShape.circle,
-                                              border: Border.all(
-                                                color: Colors.black,
-                                                width: 2,
+                                        const SizedBox(width: 8),
+                                        ...activeBosses.map((boss) {
+                                          return InkWell(
+                                            onTap: () {
+                                              Navigator.push(
+                                                context,
+                                                MaterialPageRoute(
+                                                  builder: (context) =>
+                                                      BossDetailScreen(
+                                                        bossId: boss.id,
+                                                      ),
+                                                ),
+                                              );
+                                            },
+                                            borderRadius: BorderRadius.circular(
+                                              12,
+                                            ),
+                                            child: Padding(
+                                              padding: const EdgeInsets.all(
+                                                8.0,
+                                              ),
+                                              child: Column(
+                                                children: [
+                                                  CircleAvatar(
+                                                    radius: 24,
+                                                    backgroundColor:
+                                                        Colors.red.shade100,
+                                                    child: boss.iconPath != null
+                                                        ? ClipOval(
+                                                            child: Image.asset(
+                                                              boss.iconPath!,
+                                                              width: 32,
+                                                              height: 32,
+                                                              fit: BoxFit
+                                                                  .contain,
+                                                            ),
+                                                          )
+                                                        : const Icon(
+                                                            Icons.whatshot,
+                                                            color: Colors.red,
+                                                          ),
+                                                  ),
+                                                  const SizedBox(height: 4),
+                                                  Text(
+                                                    boss.name,
+                                                    style: const TextStyle(
+                                                      fontSize: 12,
+                                                    ),
+                                                    maxLines: 1,
+                                                    overflow:
+                                                        TextOverflow.ellipsis,
+                                                  ),
+                                                ],
                                               ),
                                             ),
-                                            child: CircleAvatar(
-                                              radius: 24,
-                                              backgroundColor: NeoTheme.accent
-                                                  .withOpacity(0.2),
-                                              child: const Icon(
-                                                Icons
-                                                    .list, // Changed icon to list
-                                                color: NeoTheme.accent,
-                                              ),
-                                            ),
-                                          ),
-                                          const SizedBox(height: 4),
-                                          const Text(
-                                            // Changed text to 'All Bosses'
-                                            'All Bosses',
-                                            style: TextStyle(
-                                              fontSize: 12,
-                                              fontWeight: FontWeight.bold,
-                                            ),
-                                            maxLines: 1,
-                                            overflow: TextOverflow.ellipsis,
-                                          ),
-                                        ],
-                                      ),
+                                          );
+                                        }).toList(),
+                                      ],
                                     ),
                                   ),
-                                  const SizedBox(width: 8),
-                                  ...activeBosses.map((boss) {
-                                    return InkWell(
-                                      onTap: () {
-                                        Navigator.push(
-                                          context,
-                                          MaterialPageRoute(
-                                            builder: (context) =>
-                                                BossDetailScreen(
-                                                  bossId: boss.id,
-                                                ),
-                                          ),
-                                        );
-                                      },
-                                      borderRadius: BorderRadius.circular(12),
-                                      child: Padding(
-                                        padding: const EdgeInsets.all(8.0),
-                                        child: Column(
-                                          children: [
-                                            CircleAvatar(
-                                              radius: 24,
-                                              backgroundColor:
-                                                  Colors.red.shade100,
-                                              child: boss.iconPath != null
-                                                  ? ClipOval(
-                                                      child: Image.asset(
-                                                        boss.iconPath!,
-                                                        width: 32,
-                                                        height: 32,
-                                                        fit: BoxFit.contain,
-                                                      ),
-                                                    )
-                                                  : const Icon(
-                                                      Icons.whatshot,
-                                                      color: Colors.red,
-                                                    ),
-                                            ),
-                                            const SizedBox(height: 4),
-                                            Text(
-                                              boss.name,
-                                              style: const TextStyle(
-                                                fontSize: 12,
+                                );
+                              },
+                            ),
+
+                            const Padding(
+                              padding: EdgeInsets.only(top: 10, bottom: 12),
+                              child: Align(
+                                alignment: Alignment.centerLeft,
+                                child: Text(
+                                  'Upcoming Quests',
+                                  style: TextStyle(
+                                    fontSize: 30,
+                                    fontWeight: FontWeight.w900,
+                                    color: NeoTheme.text,
+                                  ),
+                                ),
+                              ),
+                            ),
+
+                            // Upcoming Quests (Top 3 + View All)
+                            Builder(
+                              builder: (context) {
+                                // Sort: Time ASC, then Difficulty ASC (Medium Energy Logic)
+                                upcoming.sort((a, b) {
+                                  final timeCompare = a.estimatedTime.compareTo(
+                                    b.estimatedTime,
+                                  );
+                                  if (timeCompare != 0) return timeCompare;
+                                  return a.difficulty.compareTo(b.difficulty);
+                                });
+
+                                final top3 = upcoming.take(3).toList();
+
+                                return Column(
+                                  children: [
+                                    for (final todo in top3)
+                                      ToDoItem(
+                                        todo: todo,
+                                        onToDoChanged: (_) async {
+                                          await todoVM.toggleTodo(todo);
+                                        },
+                                        onDeleteItem: (_) async {
+                                          await todoVM.deleteTodo(todo.id!);
+                                        },
+                                      ),
+                                    if (upcoming.length > 3)
+                                      TextButton(
+                                        onPressed: () {
+                                          ScaffoldMessenger.of(
+                                            context,
+                                          ).showSnackBar(
+                                            const SnackBar(
+                                              content: Text(
+                                                'Full quest list coming soon!',
                                               ),
-                                              maxLines: 1,
-                                              overflow: TextOverflow.ellipsis,
                                             ),
-                                          ],
+                                          );
+                                        },
+                                        child: const Text(
+                                          'View All',
+                                          style: TextStyle(
+                                            fontWeight: FontWeight.bold,
+                                            color: NeoTheme.primary,
+                                          ),
                                         ),
                                       ),
-                                    );
-                                  }).toList(),
+                                  ],
+                                );
+                              },
+                            ),
+
+                            if (completed.isNotEmpty) ...[
+                              const SizedBox(height: 24),
+                              ExpansionTile(
+                                title: const Text(
+                                  'Completed Quests',
+                                  style: TextStyle(
+                                    fontSize: 20,
+                                    fontWeight: FontWeight.bold,
+                                    color: NeoTheme.text,
+                                  ),
+                                ), // Added comma here
+                                children: [
+                                  for (final todo in completed.reversed)
+                                    ToDoItem(
+                                      todo: todo,
+                                      onToDoChanged: (_) async {
+                                        await todoVM.toggleTodo(todo);
+                                      },
+                                      onDeleteItem: (_) async {
+                                        await todoVM.deleteTodo(todo.id!);
+                                      },
+                                    ),
                                 ],
                               ),
-                            ),
-                          );
-                        },
-                      ),
-
-                      const Padding(
-                        padding: EdgeInsets.only(top: 10, bottom: 12),
-                        child: Align(
-                          alignment: Alignment.centerLeft,
-                          child: Text(
-                            'Upcoming Quests',
-                            style: TextStyle(
-                              fontSize: 30,
-                              fontWeight: FontWeight.w900,
-                              color: NeoTheme.text,
-                            ),
-                          ),
-                        ),
-                      ),
-
-                      // Upcoming Quests (Top 3 + View All)
-                      Builder(
-                        builder: (context) {
-                          // Sort: Time ASC, then Difficulty ASC (Medium Energy Logic)
-                          upcoming.sort((a, b) {
-                            final timeCompare = a.estimatedTime.compareTo(
-                              b.estimatedTime,
-                            );
-                            if (timeCompare != 0) return timeCompare;
-                            return a.difficulty.compareTo(b.difficulty);
-                          });
-
-                          final top3 = upcoming.take(3).toList();
-
-                          return Column(
-                            children: [
-                              for (final todo in top3)
-                                ToDoItem(
-                                  todo: todo,
-                                  onToDoChanged: (_) async {
-                                    await todoVM.toggleTodo(todo);
-                                  },
-                                  onDeleteItem: (_) async {
-                                    await todoVM.deleteTodo(todo.id!);
-                                  },
-                                ),
-                              if (upcoming.length > 3)
-                                TextButton(
-                                  onPressed: () {
-                                    ScaffoldMessenger.of(context).showSnackBar(
-                                      const SnackBar(
-                                        content: Text(
-                                          'Full quest list coming soon!',
-                                        ),
-                                      ),
-                                    );
-                                  },
-                                  child: const Text(
-                                    'View All',
-                                    style: TextStyle(
-                                      fontWeight: FontWeight.bold,
-                                      color: NeoTheme.primary,
-                                    ),
-                                  ),
-                                ),
                             ],
-                          );
-                        },
-                      ),
-
-                      if (completed.isNotEmpty) ...[
-                        const SizedBox(height: 24),
-                        ExpansionTile(
-                          title: const Text(
-                            'Completed Quests',
-                            style: TextStyle(
-                              fontSize: 20,
-                              fontWeight: FontWeight.bold,
-                              color: NeoTheme.text,
-                            ),
-                          ), // Added comma here
-                          children: [
-                            for (final todo in completed.reversed)
-                              ToDoItem(
-                                todo: todo,
-                                onToDoChanged: (_) async {
-                                  await todoVM.toggleTodo(todo);
-                                },
-                                onDeleteItem: (_) async {
-                                  await todoVM.deleteTodo(todo.id!);
-                                },
-                              ),
                           ],
                         ),
-                      ],
+                      ),
                     ],
                   ),
                 ),

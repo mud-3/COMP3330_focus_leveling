@@ -47,12 +47,32 @@ class DatabaseHelper {
 
     // Insert default categories
     final defaultCategories = [
-      {'name': 'Computer Science', 'color': 0xFF2196F3, 'icon': Icons.code.codePoint},
+      {
+        'name': 'Computer Science',
+        'color': 0xFF2196F3,
+        'icon': Icons.code.codePoint,
+      },
       {'name': 'Science', 'color': 0xFF4CAF50, 'icon': Icons.science.codePoint},
-      {'name': 'Mathematics', 'color': 0xFFFF9800, 'icon': Icons.calculate.codePoint},
-      {'name': 'Economics', 'color': 0xFF9C27B0, 'icon': Icons.account_balance.codePoint},
-      {'name': 'Literature', 'color': 0xFFF44336, 'icon': Icons.menu_book.codePoint},
-      {'name': 'Sports', 'color': 0xFF00BCD4, 'icon': Icons.fitness_center.codePoint},
+      {
+        'name': 'Mathematics',
+        'color': 0xFFFF9800,
+        'icon': Icons.calculate.codePoint,
+      },
+      {
+        'name': 'Economics',
+        'color': 0xFF9C27B0,
+        'icon': Icons.account_balance.codePoint,
+      },
+      {
+        'name': 'Literature',
+        'color': 0xFFF44336,
+        'icon': Icons.menu_book.codePoint,
+      },
+      {
+        'name': 'Sports',
+        'color': 0xFF00BCD4,
+        'icon': Icons.fitness_center.codePoint,
+      },
       {'name': 'Music', 'color': 0xFF9E9E9E, 'icon': Icons.piano.codePoint},
       {'name': 'Arts', 'color': 0xFFFFEB3B, 'icon': Icons.brush.codePoint},
       {'name': 'Personal', 'color': 0xFF795548, 'icon': Icons.person.codePoint},
@@ -553,7 +573,22 @@ class DatabaseHelper {
     }
 
     // Delete the database file
-    await deleteDatabase(path);
+    try {
+      await deleteDatabase(path);
+    } catch (e) {
+      // If delete fails, try to just clear tables
+      if (_database != null) {
+        await _database!.execute('DELETE FROM todos');
+        await _database!.execute('DELETE FROM sessions');
+        await _database!.execute('DELETE FROM categories');
+        await _database!.execute('DELETE FROM user_profile');
+        await _database!.execute('DELETE FROM achievements');
+        await _database!.execute('DELETE FROM bosses');
+        await _database!.execute('DELETE FROM milestones');
+        await _database!.execute('DELETE FROM world_zones');
+        await _database!.execute('DELETE FROM app_meta');
+      }
+    }
 
     // Re-initialize (this will trigger _createDB and seed default data)
     _database = await _initDB('focus_leveling.db');

@@ -4,6 +4,7 @@ import '../../data/models/todo.dart';
 import '../constants/neobrutalism_theme.dart';
 import 'neo_card.dart';
 import '../screens/boss_detail_screen.dart';
+import '../screens/work_session_screen.dart';
 import 'edit_task_modal.dart';
 
 class ToDoItem extends StatelessWidget {
@@ -70,7 +71,14 @@ class ToDoItem extends StatelessWidget {
         margin: const EdgeInsets.only(bottom: 20),
         padding: EdgeInsets.zero,
         onTap: () {
-          onToDoChanged(todo);
+          if (!isCompleted) {
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) => WorkSessionScreen(task: todo),
+              ),
+            );
+          }
         },
         child: ListTile(
           contentPadding: const EdgeInsets.symmetric(
@@ -80,24 +88,16 @@ class ToDoItem extends StatelessWidget {
           leading: GestureDetector(
             onTap: () => onToDoChanged(todo),
             child: Container(
-              width: 40,
-              height: 40,
+              width: 24,
+              height: 24,
               decoration: BoxDecoration(
-                color: categoryColor.withOpacity(0.2),
-                shape: BoxShape.circle,
-                border: Border.all(
-                  color: isCompleted ? Colors.grey : Colors.black,
-                  width: 2,
-                ),
+                color: isCompleted ? NeoTheme.primary : Colors.white,
+                borderRadius: BorderRadius.circular(6),
+                border: Border.all(color: Colors.black, width: 2),
               ),
-              child: Icon(
-                IconData(
-                  todo.categoryIcon ?? 0xe88a,
-                  fontFamily: 'MaterialIcons',
-                ),
-                color: isCompleted ? Colors.grey : Colors.black,
-                size: 20,
-              ),
+              child: isCompleted
+                  ? const Icon(Icons.check, size: 16, color: Colors.white)
+                  : null,
             ),
           ),
           title: Column(
@@ -193,14 +193,11 @@ class ToDoItem extends StatelessWidget {
                         const Icon(Icons.bolt, size: 14, color: Colors.black),
                   ),
                   const SizedBox(width: 8),
-                  const Icon(Icons.access_time, size: 14, color: Colors.black),
-                  Text(
-                    ' ${todo.estimatedTime} min',
-                    style: const TextStyle(
-                      fontSize: 12,
-                      color: Colors.black,
-                      fontWeight: FontWeight.bold,
-                    ),
+                  const SizedBox(width: 8),
+                  // Estimated Time (Clock Emojis)
+                  ...List.generate(
+                    (todo.estimatedTime / 30).ceil().clamp(1, 3), // 1-3 clocks
+                    (index) => const Text('🕒', style: TextStyle(fontSize: 12)),
                   ),
                 ],
               ),

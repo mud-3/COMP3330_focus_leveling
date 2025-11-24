@@ -13,7 +13,8 @@ import '../widgets/neo_card.dart';
 enum EnergyLevel { low, medium, high }
 
 class WorkSessionScreen extends StatefulWidget {
-  const WorkSessionScreen({super.key});
+  final Todo? task;
+  const WorkSessionScreen({super.key, this.task});
 
   @override
   State<WorkSessionScreen> createState() => _WorkSessionScreenState();
@@ -32,8 +33,26 @@ class _WorkSessionScreenState extends State<WorkSessionScreen> {
     _loadTasks();
     // Select random background
     final random = Random();
-    final bgNumber = random.nextInt(8) + 1; // 1 to 6
-    _backgroundImage = 'assets/images/background/workscreen_background$bgNumber.png';
+    final bgNumber = random.nextInt(8) + 1; // 1 to 8
+    _backgroundImage =
+        'assets/images/background/workscreen_background$bgNumber.png';
+
+    // Initialize with passed task if any
+    if (widget.task != null) {
+      _selectedTask = widget.task;
+      // If we have a task, we might want to start immediately or wait for user to press start?
+      // The previous logic implies we start immediately if passed?
+      // Let's just set it. The build method will show _buildWorkingView if _selectedTask is not null.
+      // But we also need to start the session in the VM if it's not running?
+      // For now, let's just set it. The user might need to press 'Resume' or we auto-start.
+      // Given the flow "Tap to start", we should probably auto-start.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        final sessionVM = context.read<SessionViewModel>();
+        if (!sessionVM.isRunning) {
+          _startWorkSession(widget.task!, sessionVM);
+        }
+      });
+    }
   }
 
   @override
@@ -137,6 +156,13 @@ class _WorkSessionScreenState extends State<WorkSessionScreen> {
     );
 
     if (!mounted) return;
+
+    // If it was an immediate session (id == -1), just exit
+    if (_selectedTask!.id == -1) {
+      if (!mounted) return;
+      Navigator.pop(context);
+      return;
+    }
 
     // Ask if task is completed
     final isCompleted = await showDialog<bool>(
@@ -298,7 +324,12 @@ class _WorkSessionScreenState extends State<WorkSessionScreen> {
                   opacity: 0.3,
                 ),
               ),
-              child: _buildWorkingView(sessionVM, taskVM, userVM),
+              child: Container(
+                color: Colors.white.withValues(
+                  alpha: .85,
+                ), // Add overlay for better visibility
+                child: _buildWorkingView(sessionVM, taskVM, userVM),
+              ),
             ),
     );
   }
@@ -415,6 +446,14 @@ class _WorkSessionScreenState extends State<WorkSessionScreen> {
             style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 32),
+          NeoButton(
+            onPressed: () => _startImmediateSession(SessionViewModel()),
+            label: 'Start Adventure Immediately',
+            color: NeoTheme.primary,
+            textColor: Colors.white,
+            icon: Icons.rocket_launch,
+          ),
+          const SizedBox(height: 32),
           _energyButton('Low Energy', '🔋', EnergyLevel.low, Colors.orange),
           const SizedBox(height: 16),
           _energyButton('Medium Energy', '⚡', EnergyLevel.medium, Colors.blue),
@@ -423,6 +462,20 @@ class _WorkSessionScreenState extends State<WorkSessionScreen> {
         ],
       ),
     );
+  }
+
+  Future<void> _startImmediateSession(SessionViewModel sessionVM) async {
+    // Create a temporary "Adventure" task
+    final tempTask = Todo(
+      id: -1, // Temporary ID
+      title: 'Adventure Session',
+      difficulty: 2, // Default to medium
+      estimatedTime: 30, // Default to 30 mins
+      completed: false,
+      categoryId: 1, // Default category
+    );
+
+    await _startWorkSession(tempTask, sessionVM);
   }
 
   Widget _energyButton(
@@ -471,12 +524,9 @@ class _WorkSessionScreenState extends State<WorkSessionScreen> {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               ...List.generate(
-                _selectedTask!.difficulty,
-                (i) => const Icon(Icons.bolt, size: 20, color: Colors.black),
+                (_selectedTask!.estimatedTime / 30).ceil().clamp(1, 3),
+                (i) => const Text('🕒', style: TextStyle(fontSize: 20)),
               ),
-              const SizedBox(width: 16),
-              const Icon(Icons.access_time, size: 20),
-              Text(' ${_selectedTask!.estimatedTime} min'),
             ],
           ),
           const SizedBox(height: 32),
@@ -511,9 +561,7 @@ class _WorkSessionScreenState extends State<WorkSessionScreen> {
                 child: LinearProgressIndicator(
                   value: health / 100,
                   backgroundColor: NeoTheme.accent.withValues(alpha: .2),
-                  valueColor: const AlwaysStoppedAnimation<Color>(
-                    Colors.red,
-                  ),
+                  valueColor: const AlwaysStoppedAnimation<Color>(Colors.red),
                   minHeight: 16,
                 ),
               ),

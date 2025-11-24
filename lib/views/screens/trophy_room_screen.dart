@@ -5,6 +5,7 @@ import '../../viewmodels/analytics_viewmodel.dart';
 import '../../data/services/gamification_service.dart';
 import '../widgets/boss_detail_modal.dart';
 import '../constants/neobrutalism_theme.dart';
+import '../widgets/neo_card.dart';
 
 class TrophyRoomScreen extends StatelessWidget {
   const TrophyRoomScreen({Key? key}) : super(key: key);
@@ -54,46 +55,47 @@ class TrophyRoomScreen extends StatelessWidget {
                   final boss = defeatedBosses[index];
                   return GestureDetector(
                     onTap: () {
-                      // Show boss details
                       showDialog(
                         context: context,
                         builder: (context) => BossDetailModal(boss: boss),
                       );
                     },
-                    child: Column(
-                      children: [
-                        Container(
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            border: Border.all(color: Colors.black, width: 2),
-                          ),
-                          child: CircleAvatar(
-                            radius: 30,
+                    child: NeoCard(
+                      padding: const EdgeInsets.all(8),
+                      color: NeoTheme.white,
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          CircleAvatar(
+                            radius: 24,
                             backgroundColor: NeoTheme.accent.withOpacity(0.2),
                             child: const Icon(
                               Icons.whatshot,
                               color: NeoTheme.accent,
-                              size: 30,
+                              size: 24,
                             ),
                           ),
-                        ),
-                        const SizedBox(height: 8),
-                        Text(
-                          boss.name,
-                          textAlign: TextAlign.center,
-                          style: const TextStyle(fontWeight: FontWeight.bold),
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                        Text(
-                          'Lvl ${(boss.totalXp / 100).floor()}',
-                          style: TextStyle(
-                            color: Colors.black.withOpacity(0.7),
-                            fontSize: 12,
-                            fontWeight: FontWeight.bold,
+                          const SizedBox(height: 8),
+                          Text(
+                            boss.name,
+                            textAlign: TextAlign.center,
+                            style: const TextStyle(
+                              fontWeight: FontWeight.bold,
+                              fontSize: 12,
+                            ),
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
                           ),
-                        ),
-                      ],
+                          Text(
+                            'Lvl ${(boss.totalXp / 100).floor()}',
+                            style: TextStyle(
+                              color: Colors.black.withOpacity(0.7),
+                              fontSize: 10,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   );
                 },
@@ -158,69 +160,58 @@ class TrophyRoomScreen extends StatelessWidget {
                     badgeColor = Colors.grey;
                   }
 
-                  return Column(
-                    children: [
-                      Stack(
-                        alignment: Alignment.center,
-                        children: [
-                          SizedBox(
-                            width: 60, // Adjust size as needed
-                            height: 60, // Adjust size as needed
-                            child: CircularProgressIndicator(
-                              value: progress,
-                              backgroundColor: Colors.grey[300],
-                              color: badgeColor,
-                              strokeWidth: 6,
-                            ),
-                          ),
-                          Container(
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              border: Border.all(color: Colors.black, width: 2),
-                            ),
-                            child: CircleAvatar(
-                              radius: 24,
-                              backgroundColor: badgeColor.withOpacity(0.2),
-                              child: Icon(
-                                badgeIcon,
+                  return NeoCard(
+                    padding: const EdgeInsets.all(8),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Stack(
+                          alignment: Alignment.center,
+                          children: [
+                            SizedBox(
+                              width: 50,
+                              height: 50,
+                              child: CircularProgressIndicator(
+                                value: progress,
+                                backgroundColor: Colors.grey[300],
                                 color: badgeColor,
-                                size: 24,
+                                strokeWidth: 4,
                               ),
                             ),
+                            Icon(badgeIcon, color: badgeColor, size: 24),
+                          ],
+                        ),
+                        const SizedBox(height: 8),
+                        Text(
+                          category.name,
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 12,
                           ),
-                        ],
-                      ),
-                      const SizedBox(height: 8),
-                      Text(
-                        category.name,
-                        textAlign: TextAlign.center,
-                        style: const TextStyle(
-                          fontWeight: FontWeight.bold,
-                          fontSize: 12,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                         ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                      Text(
-                        '$badgeName (Lvl $level)',
-                        style: TextStyle(
-                          color: Colors.black.withOpacity(0.7),
-                          fontSize: 10,
-                          fontWeight: FontWeight.bold,
+                        Text(
+                          '$badgeName',
+                          style: TextStyle(
+                            color: Colors.black.withOpacity(0.7),
+                            fontSize: 10,
+                            fontWeight: FontWeight.bold,
+                          ),
+                          textAlign: TextAlign.center,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                         ),
-                        textAlign: TextAlign.center,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                      Text(
-                        '${category.xp} XP',
-                        style: TextStyle(
-                          color: Colors.black.withOpacity(0.6),
-                          fontSize: 10,
-                          fontWeight: FontWeight.bold,
+                        Text(
+                          'Lvl $level',
+                          style: TextStyle(
+                            color: Colors.black.withOpacity(0.6),
+                            fontSize: 10,
+                          ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   );
                 },
               ),

@@ -1,7 +1,7 @@
 class GamificationService {
   // XP Calculation
   int calculateXP(int difficulty, int minutes) {
-    return difficulty * minutes ~/ 2; // e.g., Hard (3) x 60min = 18 XP
+    return difficulty * minutes; // e.g., Hard (3) x 60min = 180 XP
   }
 
   int getLevelFromXP(int xp) {

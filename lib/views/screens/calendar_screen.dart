@@ -391,172 +391,123 @@ class _CalendarScreenState extends State<CalendarScreen>
               );
               final height = (heightMinutes / 60.0) * hourHeight;
 
-              return Positioned(
-                top: top,
-                left: 68, // 60 (label width) + 8 (spacing)
-                right: 0,
-                height: height,
-                child: GestureDetector(
-                  onTap: () {
-                    showDialog(
-                      context: context,
-                      builder: (context) => AlertDialog(
-                        title: Text(session.sessionName ?? 'Session Details'),
-                        content: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            if (session.todoTitle != null)
-                              Text('Task: ${session.todoTitle}'),
-                            if (session.categoryName != null)
-                              Text('Category: ${session.categoryName}'),
-                            const SizedBox(height: 8),
-                            Text(
-                              'Time: ${start.hour.toString().padLeft(2, '0')}:${start.minute.toString().padLeft(2, '0')} - ${end.hour.toString().padLeft(2, '0')}:${end.minute.toString().padLeft(2, '0')}',
-                            ),
-                            Text(
-                              'Duration: ${_formatDuration(session.duration)}',
-                            ),
-                            const SizedBox(height: 8),
-                            Text('XP Earned: ${session.xpEarned}'),
-                          ],
-                        ),
-                        actions: [
-                          TextButton(
-                            onPressed: () => Navigator.pop(context),
-                            child: const Text('Close'),
-                          ),
-                        ],
-                      ),
-                    );
-                  },
-                  child: Container(
-                    margin: const EdgeInsets.symmetric(
-                      vertical: 1,
-                      horizontal: 4,
-                    ),
-                    padding: const EdgeInsets.all(6),
-                    decoration: BoxDecoration(
-                      color: session.categoryColor != null
-                          ? Color(session.categoryColor!)
-                          : NeoTheme.primary,
-                      borderRadius: NeoTheme.neoRadius,
-                      border: NeoTheme.neoBorder,
-                      boxShadow: NeoTheme.neoShadow,
-                    ),
-                    child: ClipRect(
-                      child: LayoutBuilder(
-                        builder: (context, constraints) {
-                          // Calculate available height after padding
-                          final availableHeight = constraints.maxHeight - 12; // 6px padding top + bottom
-
-                          // Estimate heights:
-                          // Row 1 (session name): ~10px text height
-                          // Spacing: 1px
-                          // Row 2 (time info): ~8px text height
-                          // Total needed: ~19px
-
-                          final canShowSecondRow = availableHeight >= 12; // Just first row + spacing
-
-                          // If too small, show nothing (just colored block)
-                          if (availableHeight < 10) {
-                            return const SizedBox.shrink();
-                          }
-
-                          return Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                            // Row 1: Session Name + Category Box (always show if height >= 10)
-                            Row(
-                              children: [
-                                Expanded(
-                                  child: Text(
-                                    session.sessionName ??
-                                        session.todoTitle ??
-                                        session.categoryName ??
-                                        'Session',
-                                    style: const TextStyle(
-                                      fontSize: 10,
-                                      fontWeight: FontWeight.bold,
-                                      color: Colors.black,
-                                      height: 1.0,
-                                    ),
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                  ),
-                                ),
-                                if (session.categoryName != null && availableHeight >= 15) ...[
-                                  const SizedBox(width: 3),
-                                  Container(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 3,
-                                      vertical: 0.5,
-                                    ),
-                                    decoration: BoxDecoration(
-                                      color: Colors.black.withValues(alpha: .1),
-                                      borderRadius: BorderRadius.circular(3),
-                                      border: Border.all(
-                                        color: Colors.black,
-                                        width: 0.5,
-                                      ),
-                                    ),
-                                    child: Text(
-                                      session.categoryName!,
-                                      style: const TextStyle(
-                                        fontSize: 7,
-                                        color: Colors.black,
-                                        fontWeight: FontWeight.bold,
-                                        height: 1.0,
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ],
-                            ),
-                            // Row 2: Time info (only show if enough space)
-                            if (canShowSecondRow) ...[
-                              const SizedBox(height: 1),
-                              Row(
-                                children: [
-                                  Flexible(
-                                    child: Text(
-                                      '${start.hour.toString().padLeft(2, '0')}:${start.minute.toString().padLeft(2, '0')} - ${end.hour.toString().padLeft(2, '0')}:${end.minute.toString().padLeft(2, '0')}',
-                                      style: const TextStyle(
-                                        fontSize: 8,
-                                        color: Colors.white70,
-                                        height: 1.0,
-                                      ),
-                                      overflow: TextOverflow.ellipsis,
-                                    ),
-                                  ),
-                                  if (availableHeight >= 19) ...[
-                                    const SizedBox(width: 4),
-                                    Text(
-                                      '${_formatDuration(session.duration)}',
-                                      style: const TextStyle(
-                                        fontSize: 8,
-                                        color: Colors.white70,
-                                        height: 1.0,
-                                      ),
-                                    ),
-                                  ],
-                                ],
-                              ),
-                            ],
-                          ],
-                        );
-                      },
-                    ),
-                    ),
-                  ),
-                ),
-              );
+              return _buildSessionBlock(session, top, height, start, end);
             }).toList(),
           ],
         ),
       ),
     );
+  }
+
+  Widget _buildSessionBlock(
+    StudySession session,
+    double top,
+    double height,
+    DateTime start,
+    DateTime end,
+  ) {
+    return Positioned(
+      top: top,
+      left: 68,
+      right: 0,
+      height: height,
+      child: GestureDetector(
+        onTap: () => _showSessionDetails(session, start, end),
+        child: Container(
+          margin: const EdgeInsets.symmetric(vertical: 1, horizontal: 4),
+          decoration: BoxDecoration(
+            color: session.categoryColor != null
+                ? Color(session.categoryColor!)
+                : NeoTheme.primary,
+            borderRadius: NeoTheme.neoRadius,
+            border: NeoTheme.neoBorder,
+            boxShadow: NeoTheme.neoShadow,
+          ),
+          child: ClipRect(
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                final availableHeight = constraints.maxHeight - 4; // Padding
+                final showTitle = availableHeight >= 14;
+                final showTime = availableHeight >= 28;
+
+                if (!showTitle) return const SizedBox.shrink();
+
+                return Padding(
+                  padding: const EdgeInsets.all(2.0),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        session.sessionName ??
+                            session.todoTitle ??
+                            session.categoryName ??
+                            'Session',
+                        style: const TextStyle(
+                          fontSize: 10,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.black,
+                          height: 1.1,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      if (showTime)
+                        Text(
+                          '${start.hour}:${start.minute.toString().padLeft(2, '0')} - ${end.hour}:${end.minute.toString().padLeft(2, '0')}',
+                          style: const TextStyle(
+                            fontSize: 8,
+                            color: Colors.black87,
+                            height: 1.1,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                    ],
+                  ),
+                );
+              },
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  void _showSessionDetails(
+    StudySession session,
+    DateTime start,
+    DateTime end,
+  ) {
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(session.sessionName ?? 'Session Details'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (session.todoTitle != null) Text('Task: ${session.todoTitle}'),
+            if (session.categoryName != null)
+              Text('Category: ${session.categoryName}'),
+            const SizedBox(height: 8),
+            Text(
+              'Time: ${start.hour.toString().padLeft(2, '0')}:${start.minute.toString().padLeft(2, '0')} - ${end.hour.toString().padLeft(2, '0')}:${end.minute.toString().padLeft(2, '0')}',
+            ),
+            Text('Duration: ${_formatDuration(session.duration)}'),
+            const SizedBox(height: 8),
+            Text('XP Earned: ${session.xpEarned}'),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Close'),
+          ),
+        ],
+      ),
+    );
+  }
   }
 
   Color _getXpColor(int xp) {
@@ -598,4 +549,3 @@ class _CalendarScreenState extends State<CalendarScreen>
     }
     return '${mins}m';
   }
-}
