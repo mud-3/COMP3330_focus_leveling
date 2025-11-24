@@ -200,7 +200,7 @@ class _CategoryDialogState extends State<CategoryDialog> {
     Icons.park,
 
     // Social & Communication
-    Icons.people,
+    Icons.person,
     Icons.group,
     Icons.forum,
     Icons.mail,

@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:sqflite/sqflite.dart';
 import 'package:flutter/foundation.dart';
 import 'package:path/path.dart';
@@ -46,14 +47,15 @@ class DatabaseHelper {
 
     // Insert default categories
     final defaultCategories = [
-      {'name': 'Work', 'color': 0xFF2196F3, 'icon': 0xe8f9}, // work
-      {'name': 'Personal', 'color': 0xFF4CAF50, 'icon': 0xe7fd}, // person
-      {'name': 'Sports', 'color': 0xFFFF9800, 'icon': 0xeb43}, // fitness_center
-      {'name': 'Health', 'color': 0xFFF44336, 'icon': 0xe87d}, // favorite
-      {'name': 'Study', 'color': 0xFF9C27B0, 'icon': 0xe80c}, // school
-      {'name': 'Travel', 'color': 0xFF00BCD4, 'icon': 0xe904}, // flight
-      {'name': 'Relaxation', 'color': 0xFF607D8B, 'icon': 0xeb40}, // spa
-      {'name': 'Other', 'color': 0xFF9E9E9E, 'icon': 0xe88a}, // label
+      {'name': 'Computer Science', 'color': 0xFF2196F3, 'icon': Icons.code},
+      {'name': 'Science', 'color': 0xFF4CAF50, 'icon': Icons.science},
+      {'name': 'Mathematics', 'color': 0xFFFF9800, 'icon':  Icons.calculate},
+      {'name': 'Economics', 'color': 0xFF9C27B0, 'icon': Icons.account_balance},
+      {'name': 'Literature', 'color': 0xFFF44336, 'icon': Icons.menu_book},
+      {'name': 'Sports', 'color': 0xFF00BCD4, 'icon': Icons.fitness_center},
+      {'name': 'Music', 'color': 0xFF9E9E9E, 'icon': Icons.piano},
+      {'name': 'Arts', 'color': 0xFFFFEB3B, 'icon': Icons.brush},
+      {'name': 'Personal', 'color': 0xFF795548, 'icon': Icons.person},
     ];
     for (var cat in defaultCategories) {
       await db.insert('categories', {
