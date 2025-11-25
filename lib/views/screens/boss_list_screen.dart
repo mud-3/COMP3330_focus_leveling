@@ -8,7 +8,7 @@ import 'add_boss_screen.dart';
 import 'boss_detail_screen.dart';
 
 class BossListScreen extends StatefulWidget {
-  const BossListScreen({Key? key}) : super(key: key);
+  const BossListScreen({super.key});
 
   @override
   State<BossListScreen> createState() => _BossListScreenState();

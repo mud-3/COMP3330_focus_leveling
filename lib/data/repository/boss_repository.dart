@@ -1,11 +1,8 @@
-import 'package:sqflite/sqflite.dart';
-import 'package:uuid/uuid.dart';
 import '../database/database_helper.dart';
 import '../models/boss.dart';
 
 class BossRepository {
   final DatabaseHelper _dbHelper = DatabaseHelper.instance;
-  final Uuid _uuid = const Uuid();
 
   Future<List<Boss>> getAllBosses() async {
     final db = await _dbHelper.database;

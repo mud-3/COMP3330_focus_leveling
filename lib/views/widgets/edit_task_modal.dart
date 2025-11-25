@@ -13,7 +13,7 @@ import '../widgets/neo_button.dart';
 class EditTaskModal extends StatefulWidget {
   final Todo todo;
 
-  const EditTaskModal({Key? key, required this.todo}) : super(key: key);
+  const EditTaskModal({super.key, required this.todo});
 
   @override
   State<EditTaskModal> createState() => _EditTaskModalState();
@@ -168,7 +168,7 @@ class _EditTaskModalState extends State<EditTaskModal>
                 children: [
                   // Category Dropdown
                   DropdownButtonFormField<int>(
-                    value: selectedCategoryId,
+                    initialValue: selectedCategoryId,
                     items: categories.map((Category c) {
                       return DropdownMenuItem<int>(
                         value: c.id,
@@ -209,7 +209,7 @@ class _EditTaskModalState extends State<EditTaskModal>
                   activeBosses.isEmpty
                       ? const Center(child: Text('No active bosses found.'))
                       : DropdownButtonFormField<String>(
-                          value: selectedBossId,
+                          initialValue: selectedBossId,
                           items: activeBosses.map((Boss b) {
                             return DropdownMenuItem<String>(
                               value: b.id,

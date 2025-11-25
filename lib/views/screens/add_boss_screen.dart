@@ -9,7 +9,7 @@ import '../widgets/neo_button.dart';
 import '../widgets/neo_card.dart';
 
 class AddBossScreen extends StatefulWidget {
-  const AddBossScreen({Key? key}) : super(key: key);
+  const AddBossScreen({super.key});
 
   @override
   State<AddBossScreen> createState() => _AddBossScreenState();

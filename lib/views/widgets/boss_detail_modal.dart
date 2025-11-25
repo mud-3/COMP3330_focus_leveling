@@ -5,7 +5,7 @@ import '../constants/colors.dart';
 class BossDetailModal extends StatelessWidget {
   final Boss boss;
 
-  const BossDetailModal({Key? key, required this.boss}) : super(key: key);
+  const BossDetailModal({super.key, required this.boss});
 
   @override
   Widget build(BuildContext context) {

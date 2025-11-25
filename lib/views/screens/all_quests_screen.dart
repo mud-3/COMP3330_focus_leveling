@@ -5,7 +5,7 @@ import '../constants/neobrutalism_theme.dart';
 import '../widgets/todo_item.dart';
 
 class AllQuestsScreen extends StatefulWidget {
-  const AllQuestsScreen({Key? key}) : super(key: key);
+  const AllQuestsScreen({super.key});
 
   @override
   State<AllQuestsScreen> createState() => _AllQuestsScreenState();
@@ -102,9 +102,9 @@ class _AllQuestsScreenState extends State<AllQuestsScreen> {
               int result = 0;
               switch (_sortType) {
                 case 'Deadline':
-                  if (a.deadline == null && b.deadline == null)
+                  if (a.deadline == null && b.deadline == null) {
                     result = 0;
-                  else if (a.deadline == null)
+                  } else if (a.deadline == null)
                     result = 1; // No deadline last
                   else if (b.deadline == null)
                     result = -1;

@@ -9,7 +9,7 @@ import '../widgets/neo_input.dart';
 import '../widgets/neo_button.dart';
 
 class RecordSessionModal extends StatefulWidget {
-  const RecordSessionModal({Key? key}) : super(key: key);
+  const RecordSessionModal({super.key});
 
   @override
   State<RecordSessionModal> createState() => _RecordSessionModalState();
@@ -129,7 +129,7 @@ class _RecordSessionModalState extends State<RecordSessionModal> {
             ),
             const SizedBox(height: 8),
             DropdownButtonFormField<int>(
-              value: selectedCategoryId,
+              initialValue: selectedCategoryId,
               items: categories.map((Category c) {
                 return DropdownMenuItem<int>(value: c.id, child: Text(c.name));
               }).toList(),

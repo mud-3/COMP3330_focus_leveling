@@ -7,7 +7,7 @@ import '../../viewmodels/boss_viewmodel.dart';
 import 'trophy_room_screen.dart';
 
 class AnalyticsScreen extends StatefulWidget {
-  const AnalyticsScreen({Key? key}) : super(key: key);
+  const AnalyticsScreen({super.key});
 
   @override
   State<AnalyticsScreen> createState() => _AnalyticsScreenState();

@@ -8,7 +8,7 @@ import '../constants/neobrutalism_theme.dart';
 import '../widgets/neo_card.dart';
 
 class TrophyRoomScreen extends StatelessWidget {
-  const TrophyRoomScreen({Key? key}) : super(key: key);
+  const TrophyRoomScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -209,7 +209,7 @@ class TrophyRoomScreen extends StatelessWidget {
                           overflow: TextOverflow.ellipsis,
                         ),
                         Text(
-                          '$badgeName',
+                          badgeName,
                           style: TextStyle(
                             color: Colors.black.withOpacity(0.7),
                             fontSize: 10,

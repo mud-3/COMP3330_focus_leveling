@@ -1,6 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
-import 'package:sqflite/sqflite.dart';
 import 'package:focus_leveling/data/database/database_helper.dart';
 import 'package:focus_leveling/data/repository/boss_repository.dart';
 import 'package:focus_leveling/data/repository/task_repository.dart';

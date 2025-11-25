@@ -8,7 +8,7 @@ import '../widgets/neo_card.dart';
 class BossDetailScreen extends StatelessWidget {
   final String bossId;
 
-  const BossDetailScreen({Key? key, required this.bossId}) : super(key: key);
+  const BossDetailScreen({super.key, required this.bossId});
 
   @override
   Widget build(BuildContext context) {

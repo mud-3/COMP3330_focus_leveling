@@ -9,13 +9,13 @@ class NeoButton extends StatefulWidget {
   final IconData? icon;
 
   const NeoButton({
-    Key? key,
+    super.key,
     required this.label,
     required this.onPressed,
     this.color,
     this.textColor,
     this.icon,
-  }) : super(key: key);
+  });
 
   @override
   State<NeoButton> createState() => _NeoButtonState();

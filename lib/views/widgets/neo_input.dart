@@ -12,7 +12,7 @@ class NeoInput extends StatelessWidget {
   final ValueChanged<String>? onSubmitted;
 
   const NeoInput({
-    Key? key,
+    super.key,
     this.controller,
     required this.label,
     this.hint,
@@ -21,7 +21,7 @@ class NeoInput extends StatelessWidget {
     this.maxLines = 1,
     this.onChanged,
     this.onSubmitted,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {

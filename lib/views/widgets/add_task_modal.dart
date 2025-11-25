@@ -10,7 +10,7 @@ import '../widgets/neo_input.dart';
 import '../widgets/neo_button.dart';
 
 class AddTaskModal extends StatefulWidget {
-  const AddTaskModal({Key? key}) : super(key: key);
+  const AddTaskModal({super.key});
 
   @override
   State<AddTaskModal> createState() => _AddTaskModalState();
@@ -155,7 +155,7 @@ class _AddTaskModalState extends State<AddTaskModal>
                 children: [
                   // Category Dropdown
                   DropdownButtonFormField<int>(
-                    value: selectedCategoryId,
+                    initialValue: selectedCategoryId,
                     items: categories.map((Category c) {
                       return DropdownMenuItem<int>(
                         value: c.id,
@@ -196,7 +196,7 @@ class _AddTaskModalState extends State<AddTaskModal>
                   activeBosses.isEmpty
                       ? const Center(child: Text('No active bosses found.'))
                       : DropdownButtonFormField<String>(
-                          value: selectedBossId,
+                          initialValue: selectedBossId,
                           items: activeBosses.map((Boss b) {
                             return DropdownMenuItem<String>(
                               value: b.id,

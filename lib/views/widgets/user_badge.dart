@@ -8,8 +8,7 @@ class UserBadge extends StatelessWidget {
   final bool compact;
   final EdgeInsetsGeometry? padding;
 
-  const UserBadge({Key? key, this.compact = false, this.padding})
-    : super(key: key);
+  const UserBadge({super.key, this.compact = false, this.padding});
 
   @override
   Widget build(BuildContext context) {
