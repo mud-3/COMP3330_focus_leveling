@@ -73,7 +73,12 @@ class TestDataGenerator {
     for (int difficulty = 1; difficulty <= 3; difficulty++) {
       for (int timeMultiplier = 1; timeMultiplier <= 3; timeMultiplier++) {
         final estimatedTime = timeMultiplier * 30; // 30, 60, 90 minutes
-        await _createUpcomingTask(categories, difficulty, estimatedTime, deadline);
+        await _createUpcomingTask(
+          categories,
+          difficulty,
+          estimatedTime,
+          deadline,
+        );
       }
     }
 
@@ -192,7 +197,8 @@ class TestDataGenerator {
       bool hasOverlap = false;
       for (final slot in usedSlots) {
         // Check if proposed session overlaps with existing slot
-        if ((proposedStart.isBefore(slot.end) && proposedEnd.isAfter(slot.start))) {
+        if ((proposedStart.isBefore(slot.end) &&
+            proposedEnd.isAfter(slot.start))) {
           hasOverlap = true;
           break;
         }
@@ -227,7 +233,6 @@ class TestDataGenerator {
     );
     await _taskRepo.addTask(task);
 
-
     // Use recordManualSession which handles XP calculation internally
     await _sessionRepo.recordManualSession(
       categoryId: category.id!,
@@ -246,7 +251,7 @@ class TestDataGenerator {
     List<Category> categories,
     int difficulty,
     int estimatedTime,
-    DateTime deadline
+    DateTime deadline,
   ) async {
     final category = categories[_random.nextInt(categories.length)];
 

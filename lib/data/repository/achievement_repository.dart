@@ -12,6 +12,7 @@ class AchievementRepository {
   Future<void> unlock(String id) async {
     await _dbHelper.unlockAchievement(id);
   }
+
   // Check time-based achievements
   // Midnight Grinder (0–6 AM)
   Future<void> checkMidnightGrinder() async {
