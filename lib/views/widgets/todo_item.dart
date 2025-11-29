@@ -29,6 +29,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_slidable/flutter_slidable.dart';
 import '../../data/models/todo.dart';
+import '../../utils/icons.dart';
 import '../constants/neobrutalism_theme.dart';
 import 'neo_card.dart';
 import '../screens/boss_detail_screen.dart';
@@ -52,8 +53,18 @@ class ToDoItem extends StatelessWidget {
     return Color(colorValue);
   }
 
+  /// Builds the trailing icon for the task item.
+  ///
+  /// Displays either:
+  /// - Boss icon (from assets) if task is associated with a boss
+  /// - Category icon (from AppIcons) if task has a category
+  /// - null if neither is present
+  ///
+  /// For category icons, todo.categoryIcon stores the stable code (0-53) which
+  /// is mapped to the actual IconData via AppIcons.categoryIcon().
   Widget? _buildTrailingIcon() {
     if (todo.bossIconPath != null) {
+      // Boss icon from asset path
       return Container(
         width: 32,
         height: 32,
@@ -66,6 +77,7 @@ class ToDoItem extends StatelessWidget {
         ),
       );
     } else if (todo.categoryIcon != null) {
+      // Category icon from AppIcons mapping
       return Container(
         width: 32,
         height: 32,
@@ -75,7 +87,7 @@ class ToDoItem extends StatelessWidget {
           border: Border.all(color: Colors.black, width: 1),
         ),
         child: Icon(
-          IconData(todo.categoryIcon!, fontFamily: 'MaterialIcons'),
+          AppIcons.categoryIcon(todo.categoryIcon!), // Map code → IconData
           size: 18,
           color: _getCategoryColor(todo.categoryColor),
         ),

@@ -38,6 +38,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:focus_leveling/viewmodels/analytics_viewmodel.dart';
+import '../../utils/icons.dart';
 import '../constants/neobrutalism_theme.dart';
 import '../widgets/neo_card.dart';
 import '../../viewmodels/boss_viewmodel.dart';
@@ -308,10 +309,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                                 radius: 20,
                                 backgroundColor: Color(cat.color),
                                 child: Icon(
-                                  IconData(
-                                    cat.icon,
-                                    fontFamily: 'MaterialIcons',
-                                  ),
+                                  AppIcons.categoryIcon(cat.icon),
                                   color: Colors.white,
                                   size: 20,
                                 ),

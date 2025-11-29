@@ -40,6 +40,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:focus_leveling/data/models/category.dart';
 import 'package:focus_leveling/viewmodels/category_viewmodel.dart';
+import '../../utils/icons.dart';
 import '../constants/neobrutalism_theme.dart';
 import '../widgets/neo_card.dart';
 import '../widgets/neo_button.dart';
@@ -83,7 +84,7 @@ class ManageCategoriesScreen extends StatelessWidget {
                     child: CircleAvatar(
                       backgroundColor: Color(category.color),
                       child: Icon(
-                        IconData(category.icon, fontFamily: 'MaterialIcons'),
+                        AppIcons.categoryIcon(category.icon),
                         color: Colors.white,
                       ),
                     ),
@@ -188,8 +189,18 @@ class _CategoryDialogState extends State<CategoryDialog> {
     0xFFCDDC39, // Lime
   ];
 
+  /// Icon picker options for category dialog.
+  ///
+  /// Each entry's **index** corresponds to the stable code used by AppIcons.categoryIcon().
+  /// For example:
+  /// - _icons[0] = Icons.school → stored as code 0 in DB
+  /// - _icons[8] = Icons.code → stored as code 8 in DB
+  /// - _icons[23] = Icons.piano → stored as code 23 in DB
+  ///
+  /// **IMPORTANT:** Keep this list in sync with AppIcons.categoryIcon() in utils/icons.dart.
+  /// The order and indices here must match the switch cases there.
   final List<IconData> _icons = [
-    // Education & Learning
+    // Education & Learning (0-5)
     Icons.school,
     Icons.menu_book,
     Icons.psychology,
@@ -197,15 +208,15 @@ class _CategoryDialogState extends State<CategoryDialog> {
     Icons.calculate,
     Icons.translate,
 
-    // Work & Professional
+    // Work & Professional (6-11)
     Icons.work,
-    Icons.business_center,
     Icons.computer,
     Icons.code,
+    Icons.business_center,
     Icons.edit,
     Icons.folder,
 
-    // Health & Fitness
+    // Health & Fitness (12-17)
     Icons.fitness_center,
     Icons.self_improvement,
     Icons.spa,
@@ -213,7 +224,7 @@ class _CategoryDialogState extends State<CategoryDialog> {
     Icons.sports_soccer,
     Icons.directions_run,
 
-    // Creative & Arts
+    // Creative & Arts (18-23)
     Icons.palette,
     Icons.music_note,
     Icons.camera,
@@ -221,7 +232,7 @@ class _CategoryDialogState extends State<CategoryDialog> {
     Icons.brush,
     Icons.piano,
 
-    // Daily Life
+    // Daily Life (24-29)
     Icons.restaurant,
     Icons.shopping_cart,
     Icons.home,
@@ -229,7 +240,7 @@ class _CategoryDialogState extends State<CategoryDialog> {
     Icons.flight,
     Icons.hotel,
 
-    // Hobbies & Entertainment
+    // Hobbies & Entertainment (30-35)
     Icons.videogame_asset,
     Icons.sports_esports,
     Icons.casino,
@@ -237,7 +248,7 @@ class _CategoryDialogState extends State<CategoryDialog> {
     Icons.pets,
     Icons.park,
 
-    // Social & Communication
+    // Social & Communication (36-41)
     Icons.person,
     Icons.group,
     Icons.forum,
@@ -245,7 +256,7 @@ class _CategoryDialogState extends State<CategoryDialog> {
     Icons.phone,
     Icons.celebration,
 
-    // Finance & Shopping
+    // Finance & Shopping (42-47)
     Icons.attach_money,
     Icons.account_balance,
     Icons.credit_card,
@@ -253,7 +264,7 @@ class _CategoryDialogState extends State<CategoryDialog> {
     Icons.local_offer,
     Icons.savings,
 
-    // Personal Development
+    // Personal Development (48-53)
     Icons.emoji_events,
     Icons.lightbulb,
     Icons.star,
@@ -267,7 +278,22 @@ class _CategoryDialogState extends State<CategoryDialog> {
     super.initState();
     _nameController = TextEditingController(text: widget.category?.name ?? '');
     _selectedColor = widget.category?.color ?? _colors[0];
-    _selectedIcon = widget.category?.icon ?? _icons[0].codePoint;
+
+    // Load icon selection from category model.
+    // The category.icon field stores the stable integer code (0-53), which
+    // we use directly as the index into the _icons list for display.
+    if (widget.category != null) {
+      final code = widget.category!.icon;
+      if (code >= 0 && code < _icons.length) {
+        _selectedIcon = code;
+      } else {
+        // Fallback to Icons.school (code 0) if code is out of range
+        _selectedIcon = 0;
+      }
+    } else {
+      // New category defaults to Icons.school
+      _selectedIcon = 0;
+    }
   }
 
   @override
@@ -330,25 +356,23 @@ class _CategoryDialogState extends State<CategoryDialog> {
               Wrap(
                 spacing: 8,
                 runSpacing: 8,
-                children: _icons.map((iconData) {
+                children: _icons.asMap().entries.map((entry) {
+                  final index = entry.key;
+                  final iconData = entry.value;
                   return GestureDetector(
-                    onTap: () =>
-                        setState(() => _selectedIcon = iconData.codePoint),
+                    onTap: () => setState(() => _selectedIcon = index),
                     child: Container(
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
                         border: Border.all(color: Colors.black, width: 1),
                       ),
                       child: CircleAvatar(
-                        backgroundColor: _selectedIcon == iconData.codePoint
-                            ? NeoTheme.primary
-                            : Colors.grey[200],
+                        backgroundColor:
+                            _selectedIcon == index ? NeoTheme.primary : Colors.grey[200],
                         radius: 18,
                         child: Icon(
                           iconData,
-                          color: _selectedIcon == iconData.codePoint
-                              ? Colors.black
-                              : Colors.black54,
+                          color: _selectedIcon == index ? Colors.black : Colors.black54,
                           size: 20,
                         ),
                       ),
@@ -374,6 +398,12 @@ class _CategoryDialogState extends State<CategoryDialog> {
     );
   }
 
+  /// Saves the category with the selected name, color, and icon code.
+  ///
+  /// The icon field stores the stable integer code (0-53) that corresponds
+  /// to the selected icon's index in the _icons list. This code is then
+  /// persisted in the database and used by AppIcons.categoryIcon() to
+  /// retrieve the actual IconData when rendering.
   void _saveCategory() {
     if (_formKey.currentState!.validate()) {
       final vm = Provider.of<CategoryViewModel>(context, listen: false);
@@ -382,7 +412,7 @@ class _CategoryDialogState extends State<CategoryDialog> {
         name: _nameController.text,
         xp: widget.category?.xp ?? 0,
         color: _selectedColor,
-        icon: _selectedIcon,
+        icon: _selectedIcon, // Store the stable code (0-53), not codePoint
       );
 
       if (widget.category == null) {

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:sqflite/sqflite.dart';
 import 'package:path/path.dart';
 import '../models/todo.dart';
+import '../../utils/icons.dart';
 
 class DatabaseHelper {
   static final DatabaseHelper instance = DatabaseHelper._init();
@@ -26,7 +27,7 @@ class DatabaseHelper {
 
     return await openDatabase(
       path,
-      version: 10, // Bumped for Settings features
+      version: 11, // Bumped for icon code migration
       onCreate: _createDB,
       onUpgrade: _onUpgrade,
     );
@@ -44,37 +45,62 @@ class DatabaseHelper {
       )
     ''');
 
-    // Insert default categories
+    // === Insert Default Categories ===
+    //
+    // Pre-populates the database with 9 common academic/personal categories.
+    // Each category has:
+    // - name: Display name shown in UI
+    // - color: ARGB hex color for visual identification
+    // - icon: Stable integer code (0-53) mapped via AppIcons.categoryCodeForIcon()
+    //
+    // Icon codes are used instead of raw codePoints to enable icon tree-shaking.
+    // See utils/icons.dart for the complete icon mapping.
     final defaultCategories = [
       {
         'name': 'Computer Science',
-        'color': 0xFF2196F3,
-        'icon': Icons.code.codePoint,
+        'color': 0xFF2196F3, // Blue
+        'icon': AppIcons.categoryCodeForIcon(Icons.code), // Code: 8
       },
-      {'name': 'Science', 'color': 0xFF4CAF50, 'icon': Icons.science.codePoint},
+      {
+        'name': 'Science',
+        'color': 0xFF4CAF50, // Green
+        'icon': AppIcons.categoryCodeForIcon(Icons.science), // Code: 3
+      },
       {
         'name': 'Mathematics',
-        'color': 0xFFFF9800,
-        'icon': Icons.calculate.codePoint,
+        'color': 0xFFFF9800, // Orange
+        'icon': AppIcons.categoryCodeForIcon(Icons.calculate), // Code: 4
       },
       {
         'name': 'Economics',
-        'color': 0xFF9C27B0,
-        'icon': Icons.account_balance.codePoint,
+        'color': 0xFF9C27B0, // Purple
+        'icon': AppIcons.categoryCodeForIcon(Icons.account_balance), // Code: 43
       },
       {
         'name': 'Literature',
-        'color': 0xFFF44336,
-        'icon': Icons.menu_book.codePoint,
+        'color': 0xFFF44336, // Red
+        'icon': AppIcons.categoryCodeForIcon(Icons.menu_book), // Code: 1
       },
       {
         'name': 'Sports',
-        'color': 0xFF00BCD4,
-        'icon': Icons.fitness_center.codePoint,
+        'color': 0xFF00BCD4, // Cyan
+        'icon': AppIcons.categoryCodeForIcon(Icons.fitness_center), // Code: 12
       },
-      {'name': 'Music', 'color': 0xFF9E9E9E, 'icon': Icons.piano.codePoint},
-      {'name': 'Arts', 'color': 0xFFFFEB3B, 'icon': Icons.brush.codePoint},
-      {'name': 'Personal', 'color': 0xFF795548, 'icon': Icons.person.codePoint},
+      {
+        'name': 'Music',
+        'color': 0xFF9E9E9E, // Grey
+        'icon': AppIcons.categoryCodeForIcon(Icons.piano), // Code: 23
+      },
+      {
+        'name': 'Arts',
+        'color': 0xFFFFEB3B, // Yellow
+        'icon': AppIcons.categoryCodeForIcon(Icons.brush), // Code: 22
+      },
+      {
+        'name': 'Personal',
+        'color': 0xFF795548, // Brown
+        'icon': AppIcons.categoryCodeForIcon(Icons.person), // Code: 36
+      },
     ];
     for (var cat in defaultCategories) {
       await db.insert('categories', {
@@ -481,6 +507,86 @@ class DatabaseHelper {
         );
       } catch (e) {
         // Ignore
+      }
+    }
+    if (oldVersion < 11) {
+      // === Icon Code Migration (v10 → v11) ===
+      //
+      // Migrates category icons from legacy codePoint-based storage to the new
+      // stable code system (0-53) used by AppIcons.categoryIcon().
+      //
+      // **Why this migration is needed:**
+      // Previously, categories.icon stored values like 0xe38a (Icons.code.codePoint).
+      // These large integers were used to construct IconData dynamically at runtime,
+      // which breaks Flutter's icon tree-shaking in release builds.
+      //
+      // **Migration strategy:**
+      // 1. Read all existing categories from the database
+      // 2. For each icon value, match it against known Material icon codePoints
+      // 3. Convert matched codePoints to stable codes via AppIcons.categoryCodeForIcon()
+      // 4. Update the database row with the new code
+      // 5. Unknown icons default to code 0 (Icons.school)
+      //
+      // **Note:** This is a best-effort migration. If you have custom categories with
+      // unusual icons, they may default to Icons.school. Users can manually re-select
+      // the correct icon in the Manage Categories screen after upgrade.
+      try {
+        final categories = await db.query('categories');
+        for (final cat in categories) {
+          final id = cat['id'] as int?;
+          final rawIcon = cat['icon'];
+          if (id == null || rawIcon == null) continue;
+
+          final int iconValue = rawIcon is int ? rawIcon : int.tryParse('$rawIcon') ?? 0;
+
+          // Map legacy codePoints to new stable codes
+          int code = 0; // Fallback to Icons.school (code 0)
+
+          // Match common Material icon codePoints to their stable codes
+          if (iconValue == Icons.code.codePoint) {
+            code = AppIcons.categoryCodeForIcon(Icons.code);
+          } else if (iconValue == Icons.science.codePoint) {
+            code = AppIcons.categoryCodeForIcon(Icons.science);
+          } else if (iconValue == Icons.calculate.codePoint) {
+            code = AppIcons.categoryCodeForIcon(Icons.calculate);
+          } else if (iconValue == Icons.account_balance.codePoint) {
+            code = AppIcons.categoryCodeForIcon(Icons.account_balance);
+          } else if (iconValue == Icons.menu_book.codePoint) {
+            code = AppIcons.categoryCodeForIcon(Icons.menu_book);
+          } else if (iconValue == Icons.fitness_center.codePoint) {
+            code = AppIcons.categoryCodeForIcon(Icons.fitness_center);
+          } else if (iconValue == Icons.piano.codePoint) {
+            code = AppIcons.categoryCodeForIcon(Icons.piano);
+          } else if (iconValue == Icons.brush.codePoint) {
+            code = AppIcons.categoryCodeForIcon(Icons.brush);
+          } else if (iconValue == Icons.person.codePoint) {
+            code = AppIcons.categoryCodeForIcon(Icons.person);
+          } else if (iconValue == Icons.school.codePoint) {
+            code = AppIcons.categoryCodeForIcon(Icons.school);
+          } else if (iconValue == Icons.work.codePoint) {
+            code = AppIcons.categoryCodeForIcon(Icons.work);
+          } else if (iconValue == Icons.computer.codePoint) {
+            code = AppIcons.categoryCodeForIcon(Icons.computer);
+          } else if (iconValue == Icons.palette.codePoint) {
+            code = AppIcons.categoryCodeForIcon(Icons.palette);
+          } else if (iconValue == Icons.music_note.codePoint) {
+            code = AppIcons.categoryCodeForIcon(Icons.music_note);
+          } else if (iconValue == Icons.home.codePoint) {
+            code = AppIcons.categoryCodeForIcon(Icons.home);
+          } else {
+            // For any other icons, default to school icon
+            code = 0;
+          }
+
+          await db.update(
+            'categories',
+            {'icon': code},
+            where: 'id = ?',
+            whereArgs: [id],
+          );
+        }
+      } catch (e) {
+        // Best-effort migration; if anything goes wrong, keep existing values.
       }
     }
   }
