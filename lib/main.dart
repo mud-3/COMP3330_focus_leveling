@@ -1,3 +1,21 @@
+/// Focus Leveling App
+///
+/// A gamified productivity and study tracking application that helps users
+/// level up their focus and complete tasks through an RPG-inspired system.
+///
+/// **Core Features**:
+/// - Task management with difficulty levels and deadlines
+/// - Study session tracking with XP rewards
+/// - Category mastery system
+/// - Boss battles (major projects with milestones)
+/// - Achievement system
+/// - Analytics and progress tracking
+///
+/// **Architecture**:
+/// - Uses Provider for state management
+/// - MVVM pattern with ViewModels
+/// - SQLite for local data persistence
+/// - Neobrutalism UI design
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:focus_leveling/viewmodels/boss_viewmodel.dart';

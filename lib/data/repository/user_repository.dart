@@ -1,3 +1,13 @@
+/// User Repository
+///
+/// Handles all database operations related to the user profile.
+/// Manages user data persistence, check-in tracking, and profile updates.
+///
+/// **Key Operations**:
+/// - Get and update user profile
+/// - Track daily check-ins
+/// - Manage user statistics (XP, level, health, streak)
+
 import 'package:focus_leveling/data/database/database_helper.dart';
 import 'package:sqflite/sqflite.dart';
 import '../models/user_profile.dart';

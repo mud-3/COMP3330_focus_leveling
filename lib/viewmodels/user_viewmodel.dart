@@ -1,3 +1,26 @@
+/// User ViewModel
+///
+/// Manages user profile state and coordinates all user-related operations.
+/// Acts as the central orchestrator for XP, levels, health, and achievements.
+///
+/// **Key Responsibilities**:
+/// - User profile state management
+/// - XP and level progression
+/// - Health system (regeneration and depletion)
+/// - Daily check-in and streak tracking
+/// - Session completion coordination
+/// - Achievement triggers
+/// - Category XP distribution
+///
+/// **Health System**:
+/// - Regenerates slowly when not working
+/// - Depletes during work sessions based on difficulty
+/// - Updates every minute via timer
+///
+/// **XP Calculation**:
+/// - Base XP = estimatedTime × difficulty × 5
+/// - Additional bonus XP can be awarded
+/// - Level calculated from total XP
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:focus_leveling/data/models/user_profile.dart';

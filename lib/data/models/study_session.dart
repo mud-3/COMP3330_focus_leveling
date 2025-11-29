@@ -1,14 +1,31 @@
+/// Study Session Model
+///
+/// Represents a work/study session tracked by the app.
+///
+/// **Persistent Fields**:
+/// - [id]: Unique session identifier
+/// - [todoId]: Optional reference to associated task
+/// - [categoryId]: Reference to category
+/// - [sessionName]: Custom name for the session
+/// - [startTime]: When the session began
+/// - [endTime]: When the session ended (null if ongoing)
+/// - [duration]: Session length in minutes
+/// - [xpEarned]: Experience points earned from this session
+///
+/// **Transient Fields** (from database joins):
+/// - [categoryName], [categoryColor]: Category details
+/// - [todoTitle]: Associated task title
 class StudySession {
   final int? id;
   final int? todoId;
   final int? categoryId;
-  final String? sessionName; // NEW
-  final String? categoryName; // Transient
-  final int? categoryColor; // Transient
-  final String? todoTitle; // Transient
+  final String? sessionName;
+  final String? categoryName;
+  final int? categoryColor;
+  final String? todoTitle;
   final DateTime startTime;
   final DateTime? endTime;
-  final int duration; // minutes
+  final int duration;
   final int xpEarned;
 
   StudySession({

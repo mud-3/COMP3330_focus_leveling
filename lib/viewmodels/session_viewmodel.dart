@@ -1,3 +1,24 @@
+/// Session ViewModel
+///
+/// Manages study/work session state and timer functionality.
+/// Handles session lifecycle: start, pause, resume, and stop.
+///
+/// **Key Responsibilities**:
+/// - Session timer management
+/// - Session state tracking (idle/running/paused)
+/// - Elapsed time calculation
+/// - Session persistence via repository
+///
+/// **Session States**:
+/// - `idle`: No active session
+/// - `running`: Session in progress
+/// - `paused`: Session temporarily stopped
+///
+/// **Usage**:
+/// 1. Call `startSession()` to begin tracking
+/// 2. Call `updateElapsedTime()` periodically (e.g., every second)
+/// 3. Use `pauseSession()` / `resumeSession()` for breaks
+/// 4. Call `stopSession()` to end and persist
 import 'package:flutter/material.dart';
 import 'package:focus_leveling/data/models/study_session.dart';
 import 'package:focus_leveling/data/repository/session_repository.dart';

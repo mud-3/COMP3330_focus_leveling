@@ -5,8 +5,28 @@ import 'package:focus_leveling/viewmodels/user_viewmodel.dart';
 import 'package:focus_leveling/data/models/category.dart';
 import 'package:focus_leveling/data/repository/category_repository.dart';
 
-/// ViewModel class for managing the state and logic of the Todo list.
-/// This class extends `ChangeNotifier` to notify listeners about state changes.
+/// Task ViewModel
+///
+/// Manages task/quests list state and operations.
+/// Handles task CRUD, prioritization, category assignment, and completion tracking.
+///
+/// **Key Responsibilities**:
+/// - Task list management with priority-based sorting
+/// - Task creation, editing, and deletion
+/// - Task completion/incompletion toggling
+/// - Category assignment for tasks
+/// - Integration with UserViewModel for XP rewards
+///
+/// **Task Prioritization**:
+/// Tasks are automatically sorted by priority score calculated from:
+/// - Deadline urgency
+/// - Difficulty level
+/// - Time pressure
+///
+/// **Completion Behavior**:
+/// - Completed tasks are marked with strikethrough
+/// - Completed tasks move to bottom of list
+/// - Clicking toggles between completed/uncompleted states
 class TodoListViewModel extends ChangeNotifier {
   /// List of Todo items.
   List<Todo> todos = [];

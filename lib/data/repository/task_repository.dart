@@ -1,3 +1,18 @@
+/// Task Repository
+///
+/// Handles all database operations for tasks/todos.
+/// Implements task prioritization algorithm and CRUD operations.
+///
+/// **Key Features**:
+/// - Intelligent task prioritization based on deadline, difficulty, and time pressure
+/// - Task CRUD operations
+/// - Task completion tracking
+/// - Integration with categories and bosses
+///
+/// **Priority Score Algorithm**:
+/// - Deadline urgency: 0-100 points (overdue=100, <24h=80, <72h=50, >72h=20)
+/// - Difficulty: 10-30 points (difficulty × 10)
+/// - Time pressure: +30 points if estimated time > 80% of time remaining
 import 'package:focus_leveling/data/database/database_helper.dart';
 import '../models/todo.dart';
 

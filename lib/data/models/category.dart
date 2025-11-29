@@ -1,9 +1,27 @@
+/// Category Model
+///
+/// Represents a task category with associated mastery progress.
+///
+/// **Fields**:
+/// - [id]: Unique category identifier
+/// - [name]: Category display name
+/// - [xp]: Experience points earned in this category (determines mastery level)
+/// - [color]: Category color as ARGB integer value
+/// - [icon]: Icon codepoint from Material Icons
+///
+/// **Mastery Levels** (based on XP):
+/// - 0-49: Rookie
+/// - 50-99: Junior
+/// - 100-199: Experienced
+/// - 200-299: Veteran
+/// - 300-399: Pro
+/// - 400+: Legendary
 class Category {
   final int? id;
   final String name;
   final int xp;
-  final int color; // ARGB value
-  final int icon; // Icon code point
+  final int color;
+  final int icon;
 
   Category({
     this.id,

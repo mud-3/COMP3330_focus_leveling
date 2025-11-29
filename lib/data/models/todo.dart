@@ -1,19 +1,41 @@
+/// Quest Model
+///
+/// Represents a task/quest in the Focus Leveling system.
+///
+/// **Persistent Fields** (stored in database):
+/// - [id]: Unique identifier
+/// - [title]: Task description
+/// - [categoryId]: Reference to category table
+/// - [priority]: Task priority (1=Low, 2=Medium, 3=High)
+/// - [difficulty]: RPG difficulty level (1-3)
+/// - [estimatedTime]: Expected duration in minutes
+/// - [deadline]: Due date for the task
+/// - [completed]: Completion status
+/// - [completedDate]: Timestamp when task was completed
+/// - [bossId]: Optional reference to boss table
+///
+/// **Transient Fields** (joined from database queries):
+/// - [categoryName], [categoryColor], [categoryIcon]: Category details
+/// - [bossName], [bossIconPath]: Boss details
 class Todo {
+  // Persistent fields
   final int? id;
   final String title;
-  final int? categoryId; // NEW: Foreign key
-  final String? categoryName; // Transient: Joined from DB
-  final int? categoryColor; // Transient
-  final int? categoryIcon; // Transient
-  final int priority; // 1=Low, 2=Medium, 3=High
-  final int difficulty; // 1–3 (RPG difficulty)
-  final int estimatedTime; // minutes
-  final DateTime? deadline; // NEW: due date
+  final int? categoryId;
+  final int priority;
+  final int difficulty;
+  final int estimatedTime;
+  final DateTime? deadline;
   final bool completed;
   final DateTime? completedDate;
-  final String? bossId; // NEW: Link to Boss
-  final String? bossName; // Transient: Joined from DB
-  final String? bossIconPath; // Transient: Joined from DB
+  final String? bossId;
+
+  // Transient fields (from database joins)
+  final String? categoryName;
+  final int? categoryColor;
+  final int? categoryIcon;
+  final String? bossName;
+  final String? bossIconPath;
 
   Todo({
     this.id,

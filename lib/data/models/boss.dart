@@ -1,16 +1,34 @@
+/// Boss Model
+///
+/// Represents a major project or goal with associated milestones.
+/// Bosses provide a gamified way to track large, multi-step objectives.
+///
+/// **Fields**:
+/// - [id]: Unique boss identifier
+/// - [name]: Boss display name
+/// - [description]: Boss description/context
+/// - [health]: Current health points (decreases as milestones are completed)
+/// - [defeated]: Whether the boss has been defeated
+/// - [defeatedAt]: Timestamp when boss was defeated
+/// - [startTime]: When work on this boss began
+/// - [deadline]: Target completion date
+/// - [totalXp]: Total XP earned fighting this boss
+/// - [totalTime]: Total time spent in minutes
+/// - [milestones]: List of milestones/sub-goals
+/// - [iconPath]: Path to boss icon image asset
 class Boss {
   final String id;
   final String name;
   final String? description;
-  final int health; // Current HP
+  final int health;
   final bool defeated;
   final DateTime? defeatedAt;
   final DateTime? startTime;
   final DateTime? deadline;
   final int totalXp;
-  final int totalTime; // in minutes
+  final int totalTime;
   final List<Milestone> milestones;
-  final String? iconPath; // Path to the boss icon
+  final String? iconPath;
 
   Boss({
     required this.id,
@@ -100,6 +118,18 @@ class Boss {
   }
 }
 
+/// Milestone Model
+///
+/// Represents a sub-goal or checkpoint within a Boss.
+///
+/// **Fields**:
+/// - [id]: Unique milestone identifier
+/// - [bossId]: Reference to parent boss
+/// - [description]: Milestone description
+/// - [isCompleted]: Completion status
+/// - [deadline]: Optional target completion date
+/// - [orderIndex]: Display order within boss (0-based)
+/// - [xpReward]: XP awarded upon completion
 class Milestone {
   final String id;
   final String bossId;

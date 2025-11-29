@@ -1,3 +1,18 @@
+/// User Profile Model
+///
+/// Represents the user's profile and progress in the Focus Leveling system.
+///
+/// **Fields**:
+/// - [id]: Unique user identifier (always 1 for single-user app)
+/// - [name]: User's display name
+/// - [level]: Current experience level
+/// - [xp]: Experience points
+/// - [health]: Health points (0-100)
+/// - [streak]: Consecutive days of activity
+/// - [totalHours]: Total study time accumulated
+/// - [lastLoginDate]: Last time user opened the app
+/// - [iconPath]: Path to user's avatar icon
+/// - [notificationsEnabled]: Whether notifications are enabled
 class UserProfile {
   final int id;
   final String name;

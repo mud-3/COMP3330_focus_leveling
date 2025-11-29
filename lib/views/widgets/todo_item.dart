@@ -42,7 +42,7 @@ class ToDoItem extends StatelessWidget {
         width: 32,
         height: 32,
         decoration: BoxDecoration(
-          color: _getCategoryColor(todo.categoryColor).withOpacity(0.2),
+          color: _getCategoryColor(todo.categoryColor).withValues(alpha: 0.2),
           shape: BoxShape.circle,
           border: Border.all(color: Colors.black, width: 1),
         ),
@@ -157,7 +157,7 @@ class ToDoItem extends StatelessWidget {
                         vertical: 2,
                       ),
                       decoration: BoxDecoration(
-                        color: categoryColor.withOpacity(0.2),
+                        color: categoryColor.withValues(alpha: 0.2),
                         borderRadius: BorderRadius.circular(4),
                         border: Border.all(color: Colors.black, width: 2),
                       ),
@@ -189,7 +189,7 @@ class ToDoItem extends StatelessWidget {
                           vertical: 2,
                         ),
                         decoration: BoxDecoration(
-                          color: NeoTheme.accent.withOpacity(0.2),
+                          color: NeoTheme.accent.withValues(alpha: 0.2),
                           borderRadius: BorderRadius.circular(4),
                           border: Border.all(color: Colors.black, width: 2),
                         ),
@@ -223,14 +223,15 @@ class ToDoItem extends StatelessWidget {
                   ...List.generate(
                     todo.difficulty,
                     (index) =>
-                        const Icon(Icons.bolt, size: 14, color: Colors.black),
+                      const Icon(Icons.bolt, size: 14, color: Colors.black),
                   ),
                   const SizedBox(width: 8),
                   const SizedBox(width: 8),
                   // Estimated Time (Clock Emojis)
                   ...List.generate(
-                    (todo.estimatedTime / 30).ceil().clamp(1, 3), // 1-3 clocks
-                    (index) => const Text('🕒', style: TextStyle(fontSize: 12)),
+                    todo.estimatedTime, // 1-3 clocks
+                    (index) =>
+                      const Icon(Icons.access_time_rounded, size: 14, color: Colors.black),
                   ),
                 ],
               ),

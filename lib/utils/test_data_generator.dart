@@ -1,3 +1,21 @@
+/// Test Data Generator
+///
+/// Generates realistic test data for development and testing purposes.
+/// Creates a variety of tasks, sessions, categories, and bosses to simulate
+/// real user activity over a 60-day period.
+///
+/// **Generated Data**:
+/// - Past 60 days of sessions with realistic work patterns:
+///   - 10% no-work days (0 sessions)
+///   - 20% light days (1-2 sessions)
+///   - 50% normal days (3-4 sessions)
+///   - 20% heavy days (5-7 sessions)
+/// - Session durations: 40% short (15-40min), 40% medium (45-75min), 20% long (90-180min)
+/// - 9 upcoming tasks covering all difficulty/time combinations
+/// - COMP3330 boss with 6 milestones
+///
+/// **Important**: Includes overlap prevention to ensure realistic calendar display.
+library;
 import 'dart:math';
 import 'package:uuid/uuid.dart';
 import '../data/models/todo.dart';
@@ -71,8 +89,7 @@ class TestDataGenerator {
     // 3. Generate Upcoming Tasks (9 combinations of difficulty 1-3 and time 30/60/90 min)
     final deadline = DateTime.now().add(const Duration(days: 2));
     for (int difficulty = 1; difficulty <= 3; difficulty++) {
-      for (int timeMultiplier = 1; timeMultiplier <= 3; timeMultiplier++) {
-        final estimatedTime = timeMultiplier * 30; // 30, 60, 90 minutes
+      for (int estimatedTime = 1; estimatedTime <= 3; estimatedTime++) {
         await _createUpcomingTask(
           categories,
           difficulty,
@@ -221,29 +238,18 @@ class TestDataGenerator {
     // Add this slot to the used slots list
     usedSlots.add((start: startTime, end: endTime));
 
-    // Create a completed task
-    final task = Todo(
-      title: '${category.name} - Session',
-      categoryId: category.id,
-      difficulty: _random.nextInt(3) + 1,
-      estimatedTime: durationMins,
-      completed: true,
-      completedDate: date,
-      deadline: date,
-    );
-    await _taskRepo.addTask(task);
-
+    final difficulty = _random.nextInt(3) + 1;
     // Use recordManualSession which handles XP calculation internally
     await _sessionRepo.recordManualSession(
       categoryId: category.id!,
       sessionName: 'Deep Work: ${category.name}',
-      difficulty: task.difficulty,
+      difficulty: difficulty,
       startTime: startTime,
       endTime: endTime,
     );
 
     // Add XP to category (recordManualSession doesn't do this)
-    final xpEarned = task.difficulty * durationMins;
+    final xpEarned = difficulty * durationMins;
     await _categoryRepo.addXpToCategory(category.id!, xpEarned);
   }
 

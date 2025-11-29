@@ -1,3 +1,18 @@
+/// Session Repository
+///
+/// Manages study/work session data and calculations.
+/// Handles both live-tracked sessions and manually recorded past sessions.
+///
+/// **Key Features**:
+/// - Start and end session tracking
+/// - Automatic XP calculation based on duration and difficulty
+/// - Session history queries by date/date range
+/// - Manual session recording for retroactive logging
+/// - Development utilities for testing
+///
+/// **XP Calculation**: 1 XP per 10 minutes per difficulty level
+/// (e.g., 60-minute session at difficulty 2 = 12 XP)
+
 import 'package:focus_leveling/data/database/database_helper.dart';
 import '../models/study_session.dart';
 
