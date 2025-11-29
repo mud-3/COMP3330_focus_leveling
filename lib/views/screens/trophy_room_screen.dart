@@ -1,3 +1,35 @@
+/// Trophy Room Screen
+///
+/// Displays user achievements, category mastery, and defeated bosses.
+/// Serves as a showcase of user progress and accomplishments.
+///
+/// **Features**:
+/// - Category mastery cards with XP progress bars
+/// - Mastery badge labels (Rookie, Junior, Pro, Legendary, etc.)
+/// - Defeated boss trophies with details
+/// - Visual progress indicators
+/// - Category color-coded cards
+///
+/// **Mastery Levels**:
+/// - Rookie: 0-49 XP
+/// - Junior: 50-99 XP
+/// - Experienced: 100-199 XP
+/// - Veteran: 200-299 XP
+/// - Pro: 300-399 XP
+/// - Legendary: 400+ XP
+///
+/// **Display Sections**:
+/// 1. **Category Mastery**: Cards showing category XP and mastery badges
+/// 2. **Defeated Bosses**: Trophies for completed major projects
+///
+/// **Interactions**:
+/// - Tap category card: View category details (future feature)
+/// - Tap boss trophy: View boss details
+/// - Scroll: View all categories and bosses
+///
+/// **State Management**:
+/// - CategoryViewModel: Category data and mastery levels
+/// - BossViewModel: Defeated boss data
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../viewmodels/boss_viewmodel.dart';

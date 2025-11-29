@@ -1,3 +1,41 @@
+/// Manage Categories Screen
+///
+/// Allows users to create, edit, and delete task categories.
+/// Categories are used to organize tasks and track mastery progress.
+///
+/// **Features**:
+/// - List of all categories
+/// - Add new category button
+/// - Edit category name, color, and icon
+/// - Delete categories (with confirmation)
+/// - Color picker (12 preset colors)
+/// - Icon picker (common category icons)
+/// - Category XP and mastery display
+///
+/// **Category Properties**:
+/// - Name: Category label
+/// - Color: Visual identifier
+/// - Icon: Material icon
+/// - XP: Accumulated experience points
+/// - Mastery Level: Calculated from XP
+///
+/// **Interactions**:
+/// - Tap "Add Category": Open create form
+/// - Tap category: Edit category details
+/// - Tap delete icon: Confirm and delete category
+/// - Pick color: Show color picker
+/// - Pick icon: Show icon picker
+///
+/// **Preset Options**:
+/// - 12 colors matching app theme
+/// - Common category icons (work, study, health, etc.)
+///
+/// **State Management**:
+/// - CategoryViewModel: Category CRUD operations
+///
+/// **Warnings**:
+/// - Deleting category doesn't delete associated tasks
+/// - Tasks from deleted category become uncategorized
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:focus_leveling/data/models/category.dart';

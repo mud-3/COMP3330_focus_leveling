@@ -1,3 +1,36 @@
+/// Boss Detail Screen
+///
+/// Displays detailed information about a specific boss and allows milestone management.
+/// Shows progress, milestones, and allows marking milestones as complete/incomplete.
+///
+/// **Features**:
+/// - Boss icon and name display
+/// - Boss description and deadline
+/// - Health bar visualization
+/// - Milestone list with checkboxes
+/// - Milestone completion tracking
+/// - Boss defeat animation (when all milestones done)
+/// - Associated task navigation
+///
+/// **Milestone Management**:
+/// - Tap checkbox to toggle milestone completion
+/// - Health decreases as milestones are completed
+/// - Boss automatically defeated when all milestones done
+/// - Each milestone awards XP upon completion
+///
+/// **Interactions**:
+/// - Tap milestone checkbox: Toggle completion
+/// - Boss health updates automatically
+/// - Navigate back when boss defeated
+///
+/// **State Management**:
+/// - BossViewModel: Boss data and milestone operations
+///
+/// **Boss Defeat**:
+/// - Triggered when all milestones are completed
+/// - Health drops to 0
+/// - Boss marked as defeated with timestamp
+/// - Celebration message displayed
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../viewmodels/boss_viewmodel.dart';
@@ -50,7 +83,7 @@ class BossDetailScreen extends StatelessWidget {
                     decoration: BoxDecoration(
                       color: boss.iconPath != null
                           ? Colors.white
-                          : NeoTheme.accent.withOpacity(0.2),
+                          : NeoTheme.accent.withValues(alpha: 0.2),
                       shape: BoxShape.circle,
                       border: Border.all(color: Colors.black, width: 3),
                       boxShadow: NeoTheme.neoShadow,
@@ -103,7 +136,7 @@ class BossDetailScreen extends StatelessWidget {
                     borderRadius: BorderRadius.circular(9),
                     child: LinearProgressIndicator(
                       value: boss.health / 100,
-                      backgroundColor: NeoTheme.accent.withOpacity(0.2),
+                      backgroundColor: NeoTheme.accent.withValues(alpha: 0.2),
                       color: NeoTheme.accent,
                       minHeight: 20,
                     ),
@@ -165,7 +198,7 @@ class BossDetailScreen extends StatelessWidget {
                     margin: const EdgeInsets.only(top: 24),
                     padding: const EdgeInsets.all(16),
                     decoration: BoxDecoration(
-                      color: NeoTheme.secondary.withOpacity(0.2),
+                      color: NeoTheme.secondary.withValues(alpha: 0.2),
                       borderRadius: NeoTheme.neoRadius,
                       border: NeoTheme.neoBorder,
                       boxShadow: NeoTheme.neoShadow,

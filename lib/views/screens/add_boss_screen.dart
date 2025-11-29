@@ -1,3 +1,43 @@
+/// Add Boss Screen
+///
+/// Form screen for creating a new boss (major project) with milestones.
+/// Allows users to define boss properties and associated milestones.
+///
+/// **Features**:
+/// - Boss name input
+/// - Boss description textarea
+/// - Deadline picker
+/// - Boss icon selection (from 10 monster icons)
+/// - Milestone list builder (add/remove milestones)
+/// - Form validation
+/// - Boss creation via BossViewModel
+///
+/// **Form Fields**:
+/// - **Name**: Required text input
+/// - **Description**: Optional textarea
+/// - **Deadline**: Date picker
+/// - **Icon**: Icon selector (10 monster options)
+/// - **Milestones**: Dynamic list (add/remove)
+///
+/// **Milestone Creation**:
+/// - Each milestone has description and XP reward
+/// - Can add multiple milestones
+/// - Can remove milestones before submission
+/// - Automatic ordering (0, 1, 2, etc.)
+///
+/// **Interactions**:
+/// - Tap icon: Show icon picker modal
+/// - Tap "+ Add Milestone": Add new milestone field
+/// - Tap remove icon: Delete milestone
+/// - Tap "Create Boss": Validate and submit
+///
+/// **Validation**:
+/// - Boss name required
+/// - At least one milestone required
+/// - Milestone descriptions required
+///
+/// **State Management**:
+/// - BossViewModel: Boss creation operation
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:uuid/uuid.dart';

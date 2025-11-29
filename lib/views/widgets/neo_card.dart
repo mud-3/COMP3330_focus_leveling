@@ -1,3 +1,30 @@
+/// Neobrutalism Card Widget
+///
+/// A container widget styled with the neobrutalism design system.
+/// Used for grouping content with a bold, bordered appearance.
+///
+/// **Features**:
+/// - Thick black border
+/// - Hard shadow effect
+/// - Optional tap interaction
+/// - Customizable size and colors
+/// - Default white background
+///
+/// **Usage**:
+/// ```dart
+/// NeoCard(
+///   padding: EdgeInsets.all(16),
+///   child: Text('Card content'),
+///   onTap: () => print('Card tapped'),
+/// )
+/// ```
+///
+/// **Common Use Cases**:
+/// - Task/quest cards
+/// - Content containers
+/// - Interactive panels
+/// - Information displays
+
 import 'package:flutter/material.dart';
 import '../constants/neobrutalism_theme.dart';
 

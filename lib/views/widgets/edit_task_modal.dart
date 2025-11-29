@@ -1,3 +1,29 @@
+/// Edit Task Modal Widget
+///
+/// A bottom sheet modal for editing existing tasks/quests.
+/// Pre-fills form fields with current task data.
+///
+/// **Features**:
+/// - Pre-populated fields from existing task
+/// - Edit title, difficulty, estimated time
+/// - Change category assignment
+/// - Modify deadline
+/// - Save changes via TodoListViewModel
+///
+/// **Interactions**:
+/// - Form fields pre-filled with task data
+/// - Difficulty and time selectors update visually
+/// - Save updates the task in database
+/// - Cancel closes modal without changes
+///
+/// **Usage**:
+/// ```dart
+/// showModalBottomSheet(
+///   context: context,
+///   builder: (context) => EditTaskModal(quest: task),
+/// )
+/// ```
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../viewmodels/task_viewmodel.dart';

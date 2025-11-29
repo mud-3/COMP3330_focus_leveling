@@ -1,3 +1,40 @@
+/// Settings Screen
+///
+/// User preferences and app configuration screen.
+/// Allows customization of user profile and app settings.
+///
+/// **Features**:
+/// - User profile editing (name, avatar)
+/// - Notifications toggle
+/// - Category management navigation
+/// - Data management (reset all data)
+/// - Developer tools (add test data)
+/// - App information display
+///
+/// **Settings Sections**:
+/// 1. **Profile**: Edit name and avatar
+/// 2. **Categories**: Manage task categories
+/// 3. **Notifications**: Enable/disable notifications
+/// 4. **Data**: Reset all data (with confirmation)
+/// 5. **Developer**: Generate test data (for testing)
+///
+/// **Interactions**:
+/// - Tap "Edit Profile": Open profile edit dialog
+/// - Tap "Manage Categories": Navigate to category management screen
+/// - Toggle "Notifications": Enable/disable app notifications
+/// - Tap "Reset Data": Confirm and delete all user data
+/// - Tap "Add Test Data": Generate sample sessions and tasks
+///
+/// **Data Management**:
+/// - Reset Data: Deletes all tasks, sessions, categories, and user progress
+/// - Add Test Data: Generates 60 days of varied sessions for testing
+///
+/// **State Management**:
+/// - UserViewModel: User profile and data operations
+///
+/// **Warnings**:
+/// - Reset Data is irreversible - confirmation dialog required
+/// - Test data is for development/testing purposes only
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../constants/neobrutalism_theme.dart';

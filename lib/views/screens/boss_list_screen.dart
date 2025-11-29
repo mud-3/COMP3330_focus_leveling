@@ -1,3 +1,30 @@
+/// Boss List Screen
+///
+/// Displays all bosses (both active and defeated).
+/// Allows navigation to individual boss details and creation of new bosses.
+///
+/// **Features**:
+/// - List of all bosses with status indicators
+/// - Boss health bars
+/// - Defeated status display
+/// - Navigation to boss details
+/// - Add new boss button
+/// - Visual distinction between active and defeated bosses
+///
+/// **Boss Display**:
+/// - Boss icon (if available)
+/// - Boss name and description
+/// - Health bar (for active bosses)
+/// - Deadline countdown
+/// - Defeated timestamp (for completed bosses)
+///
+/// **Interactions**:
+/// - Tap boss card: Navigate to boss detail screen
+/// - Tap "Add Boss": Navigate to add boss screen
+/// - Pull to refresh: Reload boss list
+///
+/// **State Management**:
+/// - BossViewModel: Boss data and loading state
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../viewmodels/boss_viewmodel.dart';
@@ -105,7 +132,7 @@ class _BossListScreenState extends State<BossListScreen> {
                               decoration: BoxDecoration(
                                 color: boss.iconPath != null
                                     ? Colors.white
-                                    : NeoTheme.accent.withOpacity(0.2),
+                                    : NeoTheme.accent.withValues(alpha: 0.2),
                                 shape: BoxShape.circle,
                                 border: Border.all(
                                   color: Colors.black,
@@ -167,7 +194,7 @@ class _BossListScreenState extends State<BossListScreen> {
                             borderRadius: BorderRadius.circular(9),
                             child: LinearProgressIndicator(
                               value: boss.health / 100,
-                              backgroundColor: NeoTheme.accent.withOpacity(0.2),
+                              backgroundColor: NeoTheme.accent.withValues(alpha: 0.2),
                               color: NeoTheme.accent,
                               minHeight: 10,
                             ),

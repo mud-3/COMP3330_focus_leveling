@@ -1,3 +1,29 @@
+/// Home App Bar Widget
+///
+/// Custom app bar for the home screen featuring daily check-in functionality.
+/// Displays a check-in button that awards XP and maintains streak tracking.
+///
+/// **Features**:
+/// - Daily check-in button
+/// - XP reward (+50 XP)
+/// - Streak tracking
+/// - Success/failure feedback via SnackBar
+/// - Animated confetti effect on successful check-in
+///
+/// **Behavior**:
+/// - Only allows one check-in per day
+/// - Awards 50 XP on check-in
+/// - Updates streak counter
+/// - Shows appropriate feedback messages
+///
+/// **Usage**:
+/// ```dart
+/// Scaffold(
+///   appBar: HomeAppBar(),
+///   body: ...
+/// )
+/// ```
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../viewmodels/user_viewmodel.dart';

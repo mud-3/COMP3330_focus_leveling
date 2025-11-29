@@ -1,3 +1,31 @@
+/// Add Task Modal Widget
+///
+/// A bottom sheet modal for creating new tasks/quests.
+/// Provides two tabs: "New Quest" for standalone tasks and optional boss association.
+///
+/// **Features**:
+/// - Two tabs: "New Quest" and "Add to Boss" (when bosses exist)
+/// - Task title input
+/// - Difficulty selection (1-3, visual bolt icons)
+/// - Estimated time selection (1-3, visual clock icons representing 30/60/90 min)
+/// - Category selection dropdown
+/// - Boss association option
+/// - Deadline picker
+/// - Input validation
+///
+/// **Interactions**:
+/// - Title: Text input for quest name
+/// - Difficulty: Tap bolts to select 1-3
+/// - Estimated Time: Tap clocks to select 30/60/90 minutes
+/// - Category: Dropdown selection
+/// - Boss: Dropdown selection (if bosses exist)
+/// - Deadline: Optional date picker
+/// - Submit: Create task via TodoListViewModel
+///
+/// **Validation**:
+/// - Title is required
+/// - At least one category must exist
+/// - Boss selection is optional
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../viewmodels/task_viewmodel.dart';

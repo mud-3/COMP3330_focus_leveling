@@ -1,3 +1,40 @@
+/// Analytics Screen
+///
+/// Displays comprehensive statistics and visualizations of user progress.
+/// Shows XP trends, category distribution, and productivity metrics.
+///
+/// **Features**:
+/// - Total stats cards (Total XP, Total Hours, Current Streak)
+/// - XP over time line chart (past 7 days)
+/// - Category distribution pie chart
+/// - Category mastery progress bars
+/// - Boss progress indicators
+/// - Achievement unlocked list
+///
+/// **Data Sources**:
+/// - AnalyticsViewModel: Aggregates data from multiple repositories
+/// - UserViewModel: User stats (XP, streak, hours)
+/// - CategoryViewModel: Category mastery levels
+/// - BossViewModel: Boss completion status
+///
+/// **Charts**:
+/// - **XP Chart**: Line chart showing daily XP for past week
+/// - **Category Pie**: Distribution of work across categories
+/// - **Mastery Bars**: Progress bars for each category's mastery level
+///
+/// **Interactions**:
+/// - Pull to refresh: Reload all analytics data
+/// - Scroll: View all sections
+/// - Tap category: View category details (future feature)
+///
+/// **Metrics Displayed**:
+/// - Total XP earned all-time
+/// - Total study hours
+/// - Current streak (consecutive days)
+/// - Daily XP trend
+/// - Time distribution by category
+/// - Mastery progress per category
+/// - Active and defeated bosses
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:focus_leveling/viewmodels/analytics_viewmodel.dart';
@@ -89,8 +126,6 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
       ),
     );
   }
-
-  // ... (inside class)
 
   Widget _buildWeeklyHoursChart(AnalyticsViewModel vm) {
     if (vm.weeklyHoursByCategory.isEmpty) {
@@ -238,7 +273,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                                 ),
                                 color: boss.iconPath != null
                                     ? Colors.white
-                                    : NeoTheme.accent.withOpacity(0.2),
+                                    : NeoTheme.accent.withValues(alpha: 0.2),
                               ),
                               child: boss.iconPath != null
                                   ? ClipOval(

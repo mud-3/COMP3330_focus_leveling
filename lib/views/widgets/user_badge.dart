@@ -1,3 +1,31 @@
+/// User Badge Widget
+///
+/// Displays the user's profile information including avatar, name, level, and XP bar.
+/// This is a reusable component shown in multiple screens.
+///
+/// **Features**:
+/// - Avatar display (custom icon or default person icon)
+/// - User name and level
+/// - XP progress bar with current/max values
+/// - Compact mode for smaller displays
+/// - Real-time updates via Consumer<UserViewModel>
+///
+/// **Usage**:
+/// ```dart
+/// UserBadge() // Full size
+/// UserBadge(compact: true) // Compact size
+/// ```
+///
+/// **Display Information**:
+/// - Avatar: User's selected icon or default person icon
+/// - Name: User's display name
+/// - Level: "Lv. X" format
+/// - XP Bar: Visual progress with text "currentXP / maxXP"
+///
+/// **Modes**:
+/// - Normal: Larger avatar (40px), full text
+/// - Compact: Smaller avatar (32px), reduced text sizes
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../viewmodels/user_viewmodel.dart';

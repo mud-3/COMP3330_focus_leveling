@@ -1,3 +1,28 @@
+/// Neobrutalism Button Widget
+///
+/// A custom button widget following the neobrutalism design system.
+/// Features a bold appearance with thick borders and hard shadows.
+///
+/// **Features**:
+/// - Press animation (button moves down-right and shadow disappears)
+/// - Optional icon support
+/// - Customizable colors
+/// - Automatic text overflow handling
+///
+/// **Usage**:
+/// ```dart
+/// NeoButton(
+///   label: 'Click Me',
+///   onPressed: () => print('Clicked'),
+///   color: NeoTheme.primary,
+///   icon: Icons.add,
+/// )
+/// ```
+///
+/// **Visual Behavior**:
+/// - Normal state: Shadow offset (4,4)
+/// - Pressed state: Button translates (4,4), shadow offset (0,0)
+/// - Creates a "pressed into screen" effect
 import 'package:flutter/material.dart';
 import '../constants/neobrutalism_theme.dart';
 

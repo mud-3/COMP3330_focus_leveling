@@ -1,3 +1,31 @@
+/// All Quests Screen
+///
+/// Displays the complete list of all quests/tasks (both completed and uncompleted).
+/// Provides an expanded view beyond the home screen's top 3 preview.
+///
+/// **Features**:
+/// - Full task list with scrolling
+/// - Task status indicators
+/// - Swipe to delete/edit actions
+/// - Task completion toggle
+/// - Priority-based sorting
+/// - Category and boss indicators
+///
+/// **Display Sections**:
+/// - All uncompleted tasks (prioritized)
+/// - All completed tasks (in reverse order)
+///
+/// **Interactions**:
+/// - Same as home screen ToDoItem:
+///   - Tap: Navigate to work session
+///   - Checkbox: Toggle completion
+///   - Swipe left: Delete
+///   - Swipe right: Edit
+///   - Long press: Edit details
+///
+/// **State Management**:
+/// - TodoListViewModel: Task list and operations
+/// - UserViewModel: XP updates on completion
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../viewmodels/task_viewmodel.dart';

@@ -1,3 +1,36 @@
+/// Record Session Modal Widget
+///
+/// A bottom sheet modal for manually recording past work sessions.
+/// Used when user wants to log work done outside the app.
+///
+/// **Features**:
+/// - Session name input
+/// - Category selection
+/// - Difficulty level (1-3)
+/// - Start time picker
+/// - End time picker
+/// - Automatic duration calculation
+/// - XP calculation on save
+///
+/// **Interactions**:
+/// - User fills in session details
+/// - Validates start < end time
+/// - Calculates XP: difficulty × duration ÷ 10
+/// - Updates user XP and category mastery
+/// - Adds session to calendar
+///
+/// **Usage**:
+/// ```dart
+/// showModalBottomSheet(
+///   context: context,
+///   builder: (context) => RecordSessionModal(),
+/// )
+/// ```
+///
+/// **Validation**:
+/// - Session name required
+/// - Category must be selected
+/// - End time must be after start time
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../viewmodels/session_viewmodel.dart';

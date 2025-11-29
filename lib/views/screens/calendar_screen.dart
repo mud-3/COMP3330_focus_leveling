@@ -1,3 +1,45 @@
+/// Calendar Screen
+///
+/// Displays user's work session history in calendar format.
+/// Features monthly heatmap and detailed daily timeline view.
+///
+/// **Features**:
+/// - Monthly calendar grid with date selection
+/// - Heatmap coloring based on XP earned per day
+/// - Selected day session timeline (scrollable hourly view)
+/// - Session time blocks with category colors
+/// - Total XP and duration for selected day
+/// - Month navigation (prev/next)
+///
+/// **Heatmap Colors**:
+/// - No activity: Light grey
+/// - 1-50 XP: Light green
+/// - 51-100 XP: Medium green
+/// - 101-150 XP: Dark green
+/// - 151+ XP: Darkest green
+///
+/// **Day View**:
+/// - 24-hour timeline (00:00 to 23:00)
+/// - Scrollable to view all hours
+/// - Session blocks positioned by start/end time
+/// - Blocks colored by category
+/// - Session name and duration displayed
+/// - No overlapping blocks (handled in test data generation)
+///
+/// **Interactions**:
+/// - Tap date: Show sessions for that day
+/// - Tap prev/next: Navigate months
+/// - Scroll day view: See all hours and sessions
+/// - Tap session block: View session details (future feature)
+///
+/// **State Management**:
+/// - SessionViewModel: Fetch sessions by date/range
+/// - Local state: Selected date, month, XP map
+///
+/// **Data Loading**:
+/// - On mount: Load current month's XP data
+/// - On date select: Load sessions for that day
+/// - On month change: Reload XP data for new month
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../data/models/study_session.dart';

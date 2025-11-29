@@ -56,11 +56,6 @@ class BossViewModel extends ChangeNotifier {
       await userViewModel!.addXP(1, 0, bonusXp: milestone.xpReward);
     }
 
-    // Check if all milestones are completed to defeat boss?
-    // Or just damage boss? For now, let's just mark milestone complete.
-    // If we want to reduce boss health, we can do that too.
-    // Let's say each milestone reduces health by (100 / total_milestones)
-
     final boss = _bosses.firstWhere((b) => b.id == milestone.bossId);
     final damage =
         (100 / (boss.milestones.isEmpty ? 1 : boss.milestones.length)).ceil();

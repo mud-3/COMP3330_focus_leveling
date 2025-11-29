@@ -1,3 +1,32 @@
+/// Neobrutalism Input Widget
+///
+/// A text input field styled with the neobrutalism design system.
+/// Features bold styling with shadow effects.
+///
+/// **Features**:
+/// - Label above input field
+/// - Optional hint text
+/// - Customizable keyboard type
+/// - Support for multiline input
+/// - Obscure text option for passwords
+/// - Change and submit callbacks
+///
+/// **Usage**:
+/// ```dart
+/// NeoInput(
+///   label: 'Task Name',
+///   hint: 'Enter task name',
+///   controller: _controller,
+///   onChanged: (value) => print(value),
+/// )
+/// ```
+///
+/// **Common Use Cases**:
+/// - Task/quest titles
+/// - Time inputs
+/// - Category names
+/// - Search fields
+
 import 'package:flutter/material.dart';
 import '../constants/neobrutalism_theme.dart';
 

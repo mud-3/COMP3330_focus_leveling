@@ -1,3 +1,49 @@
+/// Work Session Screen
+///
+/// The main work/study timer screen where users track their focus sessions.
+/// Features a stopwatch, task selection, and energy level management.
+///
+/// **Features**:
+/// - Task selection from prioritized list
+/// - Stopwatch timer with start/pause/resume/stop
+/// - Energy level selection (Low/Medium/High difficulty)
+/// - Random background wallpaper from assets
+/// - Real-time XP and health tracking
+/// - Session persistence and history
+/// - Developer button (adds 10 minutes for testing)
+///
+/// **Flow**:
+/// 1. User selects a task (or navigates with pre-selected task)
+/// 2. User selects energy level (determines difficulty/XP multiplier)
+/// 3. Timer starts automatically
+/// 4. User can pause/resume during session
+/// 5. User clicks stop to end session
+/// 6. XP is awarded based on: difficulty × duration ÷ 10
+/// 7. Category mastery increases
+/// 8. Session saved to calendar
+///
+/// **Interactions**:
+/// - Tap task card: Select task for session
+/// - Tap energy level: Set session difficulty
+/// - Tap "Start": Begin timer
+/// - Tap "Pause": Pause timer
+/// - Tap "Resume": Continue timer
+/// - Tap "Stop": End session and award XP
+/// - Tap "Dev +10m": Add 10 minutes (testing only)
+///
+/// **State Management**:
+/// - SessionViewModel: Timer and session state
+/// - UserViewModel: XP and health updates
+/// - TodoListViewModel: Task list and completion
+///
+/// **XP Calculation**:
+/// - Formula: difficulty × duration_minutes ÷ 10
+/// - Example: Difficulty 2, 60 minutes = 12 XP
+///
+/// **Energy Levels**:
+/// - Low: Difficulty 1 (easy tasks, less XP)
+/// - Medium: Difficulty 2 (normal tasks, normal XP)
+/// - High: Difficulty 3 (hard tasks, more XP)
 import 'dart:async';
 import 'dart:math';
 import 'package:flutter/material.dart';

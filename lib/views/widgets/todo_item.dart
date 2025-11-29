@@ -1,3 +1,31 @@
+/// To-Do Item Widget
+///
+/// Displays a single task/quest item with interactive features.
+/// Supports swipe actions, navigation to work session, and task editing.
+///
+/// **Features**:
+/// - Slidable for delete action
+/// - Click to toggle completion status
+/// - Long press to edit task details
+/// - Visual indicators for:
+///   - Category (icon and color)
+///   - Boss association (boss icon)
+///   - Difficulty (colored bar)
+///   - Estimated time (clock emoji display)
+///   - Deadline (date display with overdue warning)
+///   - Completion status (strikethrough when done)
+///
+/// **Interactions**:
+/// - Tap: Toggle task completion
+/// - Long press: Open edit modal
+/// - Tap "Start Leveling Up": Navigate to work session screen
+/// - Tap boss icon: Navigate to boss detail screen
+/// - Swipe left: Reveal delete action
+///
+/// **Visual States**:
+/// - Uncompleted: Normal display, colored difficulty bar
+/// - Completed: Greyed out, strikethrough text
+/// - Overdue: Red "OVERDUE!" label
 import 'package:flutter/material.dart';
 import 'package:flutter_slidable/flutter_slidable.dart';
 import '../../data/models/todo.dart';

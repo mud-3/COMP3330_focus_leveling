@@ -1,3 +1,47 @@
+/// Home Screen
+///
+/// The main dashboard screen of the Focus Leveling app.
+/// Displays user profile, upcoming quests, and provides navigation to other features.
+///
+/// **Features**:
+/// - Bottom navigation bar with 5 tabs (Home, Calendar, Analytics, Trophy Room, Settings)
+/// - User profile badge with XP and health bars
+/// - Quick stats cards (Tasks, Sessions, Streaks)
+/// - Upcoming quests list (prioritized)
+/// - Completed quests section
+/// - Floating action buttons for adding quests and recording sessions
+/// - Pull-to-refresh functionality
+/// - Daily check-in button in app bar
+///
+/// **Navigation Tabs**:
+/// 1. **Home**: Main dashboard (this screen)
+/// 2. **Calendar**: Session history and calendar view
+/// 3. **Analytics**: Progress charts and statistics
+/// 4. **Trophy Room**: Category mastery and defeated bosses
+/// 5. **Settings**: User preferences and app settings
+///
+/// **Interactions**:
+/// - Tap quest card: Navigate to work session screen
+/// - Tap "+" FAB: Open add quest modal
+/// - Tap record FAB: Open manual session recording modal
+/// - Tap "Start Leveling Up": Navigate to task selection for work session
+/// - Pull down: Refresh user data and quest list
+/// - Toggle quest completion: Click checkbox to mark done/undone
+///
+/// **State Management**:
+/// - Uses multiple ViewModels via Provider:
+///   - UserViewModel: User profile and XP
+///   - TodoListViewModel: Quest management
+///   - HomeViewModel: Navigation state
+///   - BossViewModel: Boss/milestone data
+///
+/// **Layout Sections**:
+/// - App bar: Welcome message and check-in button
+/// - User badge: Profile, level, XP bar, health bar
+/// - Quick stats: 3 cards showing key metrics
+/// - Upcoming Quests: Prioritized uncompleted tasks
+/// - Completed Quests: Finished tasks (greyed out)
+/// - FABs: Add quest and record session buttons
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '/data/models/todo.dart';
