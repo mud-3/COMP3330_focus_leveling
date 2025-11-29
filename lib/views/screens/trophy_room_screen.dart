@@ -87,7 +87,9 @@ class TrophyRoomScreen extends StatelessWidget {
                                 )
                               : CircleAvatar(
                                   radius: 24,
-                                  backgroundColor: NeoTheme.accent.withOpacity(0.2),
+                                  backgroundColor: NeoTheme.accent.withValues(
+                                    alpha: 0.2,
+                                  ),
                                   child: const Icon(
                                     Icons.whatshot,
                                     color: NeoTheme.accent,
@@ -108,7 +110,7 @@ class TrophyRoomScreen extends StatelessWidget {
                           Text(
                             'Lvl ${(boss.totalXp / 100).floor()}',
                             style: TextStyle(
-                              color: Colors.black.withOpacity(0.7),
+                              color: Colors.black.withValues(alpha: .7),
                               fontSize: 10,
                               fontWeight: FontWeight.bold,
                             ),
@@ -211,7 +213,7 @@ class TrophyRoomScreen extends StatelessWidget {
                         Text(
                           badgeName,
                           style: TextStyle(
-                            color: Colors.black.withOpacity(0.7),
+                            color: Colors.black.withValues(alpha: .7),
                             fontSize: 10,
                             fontWeight: FontWeight.bold,
                           ),
@@ -222,7 +224,7 @@ class TrophyRoomScreen extends StatelessWidget {
                         Text(
                           'Lvl $level',
                           style: TextStyle(
-                            color: Colors.black.withOpacity(0.6),
+                            color: Colors.black.withValues(alpha: 0.6),
                             fontSize: 10,
                           ),
                         ),

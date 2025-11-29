@@ -1,16 +1,18 @@
 import 'package:flutter/material.dart';
 
 class NeoTheme {
-// Core Colors
+  // Core Colors
   static const Color background = Color(0xFFF0F3F8);
-  static const Color primary    = Color(0xFF4A6FA5);
+  static const Color primary = Color(0xFF4A6FA5);
   static const Color secondary = Colors.green;
   static const Color accent = Colors.red;
 
   // Text and Neutrals
   static const Color text = Colors.black;
   static const Color white = Colors.white;
-  static const Color offWhite = Color(0xFFFAFAFA); // Subtle off-white for cards or subtle contrasts
+  static const Color offWhite = Color(
+    0xFFFAFAFA,
+  ); // Subtle off-white for cards or subtle contrasts
 
   // Styles
   static Border neoBorder = Border.all(color: Colors.black, width: 3);

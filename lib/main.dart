@@ -34,7 +34,7 @@ class FocusLevelingApp extends StatelessWidget {
         ChangeNotifierProvider(create: (_) => AnalyticsViewModel()),
         ChangeNotifierProvider(create: (_) => HomeViewModel()),
         ChangeNotifierProvider(create: (_) => CategoryViewModel()),
-        ChangeNotifierProvider(create: (_) => BossViewModel())
+        ChangeNotifierProvider(create: (_) => BossViewModel()),
       ],
       child: MaterialApp(
         debugShowCheckedModeBanner: false,

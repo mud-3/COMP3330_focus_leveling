@@ -294,7 +294,8 @@ class _CategoryDialogState extends State<CategoryDialog> {
                 runSpacing: 8,
                 children: _icons.map((iconData) {
                   return GestureDetector(
-                    onTap: () => setState(() => _selectedIcon = iconData.codePoint),
+                    onTap: () =>
+                        setState(() => _selectedIcon = iconData.codePoint),
                     child: Container(
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,

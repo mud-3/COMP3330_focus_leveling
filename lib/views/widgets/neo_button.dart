@@ -50,7 +50,11 @@ class _NeoButtonState extends State<NeoButton> {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             if (widget.icon != null) ...[
-              Icon(widget.icon, size: 20, color: widget.textColor ?? Colors.white),
+              Icon(
+                widget.icon,
+                size: 20,
+                color: widget.textColor ?? Colors.white,
+              ),
               const SizedBox(width: 6),
             ],
             Flexible(

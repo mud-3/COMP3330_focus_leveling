@@ -142,7 +142,7 @@ class _AddBossScreenState extends State<AddBossScreen> {
                         boxShadow: isSelected
                             ? [
                                 BoxShadow(
-                                  color: NeoTheme.primary.withOpacity(0.3),
+                                  color: NeoTheme.primary.withValues(alpha: 0.3),
                                   blurRadius: 8,
                                   offset: const Offset(0, 4),
                                 ),
@@ -151,10 +151,7 @@ class _AddBossScreenState extends State<AddBossScreen> {
                       ),
                       child: ClipRRect(
                         borderRadius: BorderRadius.circular(10),
-                        child: Image.asset(
-                          iconPath,
-                          fit: BoxFit.cover,
-                        ),
+                        child: Image.asset(iconPath, fit: BoxFit.cover),
                       ),
                     ),
                   );
