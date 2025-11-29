@@ -29,8 +29,6 @@ import 'package:focus_leveling/data/repository/category_repository.dart';
 import 'package:focus_leveling/data/models/study_session.dart';
 import 'package:focus_leveling/data/services/gamification_service.dart';
 import 'package:focus_leveling/data/repository/session_repository.dart';
-import 'package:focus_leveling/data/repository/achievement_repository.dart';
-import 'package:focus_leveling/data/repository/analytics_repository.dart';
 import 'package:focus_leveling/data/repository/break_repository.dart';
 import 'package:focus_leveling/data/repository/boss_repository.dart';
 
@@ -44,8 +42,6 @@ class UserViewModel extends ChangeNotifier {
 
   // Repositories needed for orchestration
   final SessionRepository _sessionRepository = SessionRepository();
-  final AchievementRepository _achievementRepository = AchievementRepository();
-  final AnalyticsRepository _analyticsRepository = AnalyticsRepository();
   final BreakRepository _breakRepository = BreakRepository();
   final CategoryRepository _categoryRepository = CategoryRepository();
 
@@ -214,15 +210,6 @@ class UserViewModel extends ChangeNotifier {
     if (await _breakRepository.isBreakNeeded()) {
       await _breakRepository.triggerBreakAlert();
     }
-
-    // Achievements
-    await _achievementRepository.checkMidnightGrinder();
-    await _achievementRepository.checkMorningBird();
-
-    final todayHours = await _analyticsRepository.getTodayHours();
-    await _achievementRepository.checkWorkLifeBalancer(todayHours);
-
-    await _achievementRepository.checkWeekWarrior(_user!.streak);
   }
 
   int _getMaxXp(int level) {

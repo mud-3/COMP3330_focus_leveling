@@ -1,3 +1,50 @@
+/// Boss ViewModel
+///
+/// Manages boss (major project) data and operations.
+/// Handles boss creation, milestone tracking, and boss defeat mechanics.
+///
+/// **Key Responsibilities**:
+/// - Load all bosses (active and defeated)
+/// - Create new bosses with milestones
+/// - Complete milestones and damage boss health
+/// - Defeat bosses when all milestones complete
+/// - Track boss progress and status
+///
+/// **State Properties**:
+/// - `bosses`: All bosses (active + defeated)
+/// - `activeBosses`: Only undefeated bosses
+/// - `defeatedBosses`: Only defeated bosses
+///
+/// **Boss Mechanics**:
+/// - Boss starts with 100 HP
+/// - Each milestone completion damages boss
+/// - Boss health = 100 × (remaining milestones / total milestones)
+/// - Boss defeated when all milestones completed (HP = 0)
+///
+/// **Milestone System**:
+/// - Each milestone awards XP when completed
+/// - Milestones cannot be uncompleted
+/// - Boss health auto-updates on milestone completion
+/// - User XP updated via UserViewModel integration
+///
+/// **Usage**:
+/// ```dart
+/// final vm = Provider.of<BossViewModel>(context);
+/// await vm.addBoss(
+///   name: 'Final Exams',
+///   milestones: [milestone1, milestone2],
+/// );
+/// await vm.completeMilestone(milestone);
+/// ```
+///
+/// **Integration**:
+/// - Works with UserViewModel to award XP
+/// - Bosses link to tasks in task system
+/// - Defeated bosses shown in trophy room
+///
+/// **Data Source**:
+/// - BossRepository: Database operations
+
 import 'package:flutter/material.dart';
 import 'package:uuid/uuid.dart';
 import '../data/models/boss.dart';

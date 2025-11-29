@@ -1,3 +1,37 @@
+/// Achievement Repository
+///
+/// Manages achievement tracking and unlocking.
+/// Checks conditions and awards achievements based on user behavior.
+///
+/// **Key Responsibilities**:
+/// - Retrieve all achievements
+/// - Unlock achievements when conditions are met
+/// - Check time-based achievements
+/// - Track achievement progress
+///
+/// **Achievement Types**:
+/// - **Time-based**: Based on session timing
+///   - Midnight Grinder: Work between 0-6 AM
+///   - Morning Bird: Work between 6-9 AM
+///   - Night Owl: Work past 11 PM
+/// - **Streak-based**: Consecutive days
+/// - **Session-based**: Long study sessions
+///
+/// **Achievement Checking**:
+/// - Called after each session completion
+/// - Checks various conditions automatically
+/// - Unlocks are permanent (once unlocked, stays unlocked)
+///
+/// **Usage**:
+/// ```dart
+/// final repo = AchievementRepository();
+/// await repo.checkMorningBird(); // Checks and unlocks if eligible
+/// final all = await repo.getAll(); // Get all achievements
+/// ```
+///
+/// **Database**:
+/// - Achievements stored with unlocked status
+/// - Unlock timestamp recorded
 import 'package:focus_leveling/data/database/database_helper.dart';
 import '../models/achievement.dart';
 

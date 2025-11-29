@@ -1,3 +1,28 @@
+/// Break Repository
+///
+/// Manages user break/rest mechanics and health restoration.
+/// Monitors health levels and triggers break alerts when health is low.
+///
+/// **Key Responsibilities**:
+/// - Check if user needs a break (health < 30)
+/// - Restore health during breaks
+/// - Trigger break alerts
+///
+/// **Health Restoration**:
+/// - Restores 20 HP per break session
+/// - Maximum health: 100
+/// - Auto-triggers when health drops below 30
+///
+/// **Usage**:
+/// ```dart
+/// final repo = BreakRepository();
+/// if (await repo.isBreakNeeded()) {
+///   await repo.startBreak(); // Restores 20 HP
+/// }
+/// ```
+///
+/// **Note**: This repository works in conjunction with UserViewModel's
+/// health regeneration system for continuous background recovery.
 import 'package:focus_leveling/data/repository/user_repository.dart';
 
 class BreakRepository {

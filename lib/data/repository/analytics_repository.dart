@@ -1,3 +1,36 @@
+/// Analytics Repository
+///
+/// Provides aggregated data and statistics for the analytics screen.
+/// Performs complex database queries to generate productivity insights.
+///
+/// **Key Responsibilities**:
+/// - Calculate weekly hours by category
+/// - Compute task completion rates
+/// - Generate streak heatmaps
+/// - Aggregate daily statistics
+///
+/// **Analytics Metrics**:
+/// - **Weekly Hours by Category**: Sum of session durations per category (last 7 days)
+/// - **Completion Rate**: Percentage of tasks completed on time
+/// - **Streak Heatmap**: Daily activity data for the last 30 days
+/// - **Today's Hours**: Total study time for current day
+///
+/// **Data Sources**:
+/// - Sessions table: Duration and timing data
+/// - Tasks table: Completion status
+/// - Categories table: Category grouping
+///
+/// **Usage**:
+/// ```dart
+/// final repo = AnalyticsRepository();
+/// final weeklyHours = await repo.getWeeklyHoursByCategory();
+/// // Returns: {'Study': 15.5, 'Work': 20.3, 'Exercise': 5.0}
+/// ```
+///
+/// **Performance**:
+/// - Uses SQL aggregations for efficiency
+/// - Queries are optimized with date range filters
+/// - Results cached in AnalyticsViewModel
 import 'package:focus_leveling/data/database/database_helper.dart';
 import 'package:sqflite/sqflite.dart';
 

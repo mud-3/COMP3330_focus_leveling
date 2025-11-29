@@ -1,3 +1,46 @@
+/// Gamification Service
+///
+/// Core service for calculating game mechanics including XP, levels, health, and badges.
+/// Contains all formulas and business rules for the gamification system.
+///
+/// **Key Responsibilities**:
+/// - XP calculation from difficulty and time
+/// - Level calculation from accumulated XP
+/// - Health management (penalty, consumption, restoration, regeneration)
+/// - Category mastery badge assignment
+///
+/// **XP System**:
+/// - Base formula: `difficulty × minutes`
+/// - Example: Difficulty 3 (Hard) × 60 minutes = 180 XP
+/// - Level progression: Level = 1 + (XP ÷ 100)
+/// - Level 1: 0-99 XP
+/// - Level 2: 100-199 XP
+/// - Level 3: 200-299 XP, etc.
+///
+/// **Health System**:
+/// - Range: 0-100
+/// - Work penalty (per minute):
+///   - Easy (1): -1 HP/min
+///   - Normal (2): -2 HP/min
+///   - Hard (3): -3 HP/min
+/// - Regeneration: +5 HP/min when resting
+/// - Task delay penalty: -10 HP (if late)
+///
+/// **Category Mastery Badges**:
+/// - Rookie: 0-249 XP
+/// - Junior: 250-499 XP
+/// - Experienced: 500-999 XP
+/// - Veteran: 1000-1999 XP
+/// - Pro: 2000-2999 XP
+/// - Legendary: 3000+ XP
+///
+/// **Usage**:
+/// ```dart
+/// final service = GamificationService();
+/// final xp = service.calculateXP(3, 60); // 180 XP
+/// final level = service.getLevelFromXP(250); // Level 3
+/// final badge = service.getCategoryBadge(1500); // "Veteran"
+/// ```
 class GamificationService {
   // XP Calculation
   int calculateXP(int difficulty, int minutes) {
