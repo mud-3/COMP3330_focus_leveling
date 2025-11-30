@@ -278,6 +278,24 @@ class UserViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Resets all data in the database.
+  ///
+  /// This method:
+  /// 1. Clears all data from the database
+  /// 2. Reloads user profile (defaults to new user)
+  /// 3. Notifies listeners
+  ///
+  /// **Important**: The UI layer should refresh all other ViewModels
+  /// (tasks, categories, bosses, analytics) after calling this method.
+  ///
+  /// Usage:
+  /// ```dart
+  /// await userVM.resetAllData();
+  /// // Then refresh other ViewModels in UI layer
+  /// await taskVM.loadTodos();
+  /// await categoryVM.loadCategories();
+  /// // etc.
+  /// ```
   Future<void> resetAllData() async {
     // 1. Reset Database
     await DatabaseHelper.instance.resetDatabase();
@@ -289,6 +307,24 @@ class UserViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Generates test data for development and testing.
+  ///
+  /// Creates:
+  /// - 60 days of past sessions with realistic work patterns
+  /// - 9 upcoming tasks with varied difficulty/time
+  /// - COMP3330 boss with 6 milestones
+  ///
+  /// **Important**: The UI layer should refresh all other ViewModels
+  /// (tasks, categories, bosses, analytics) after calling this method.
+  ///
+  /// Usage:
+  /// ```dart
+  /// await userVM.generateTestData();
+  /// // Then refresh other ViewModels in UI layer
+  /// await taskVM.loadTodos();
+  /// await categoryVM.loadCategories();
+  /// // etc.
+  /// ```
   Future<void> generateTestData() async {
     final generator = TestDataGenerator(
       taskRepo: TaskRepository(),

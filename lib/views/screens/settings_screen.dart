@@ -41,6 +41,10 @@ import '../constants/neobrutalism_theme.dart';
 import '../widgets/neo_card.dart';
 import '../widgets/neo_input.dart';
 import '../../viewmodels/user_viewmodel.dart';
+import '../../viewmodels/task_viewmodel.dart';
+import '../../viewmodels/category_viewmodel.dart';
+import '../../viewmodels/boss_viewmodel.dart';
+import '../../viewmodels/analytics_viewmodel.dart';
 import 'manage_categories_screen.dart';
 
 class SettingsScreen extends StatefulWidget {
@@ -328,11 +332,34 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       style: TextStyle(fontSize: 12),
                     ),
                     onTap: () async {
+                      // Generate test data
                       await userVM.generateTestData();
+
+                      // Refresh all ViewModels to reflect the new data
                       if (context.mounted) {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(content: Text('Test data generated!')),
-                        );
+                        // Refresh tasks
+                        final taskVM = context.read<TodoListViewModel>();
+                        await taskVM.loadTodos();
+                        await taskVM.loadCategories();
+
+                        // Refresh categories
+                        final categoryVM = context.read<CategoryViewModel>();
+                        await categoryVM.loadCategories();
+
+                        // Refresh bosses
+                        final bossVM = context.read<BossViewModel>();
+                        await bossVM.loadBosses();
+
+                        // Refresh analytics
+                        final analyticsVM = context.read<AnalyticsViewModel>();
+                        await analyticsVM.loadAnalytics();
+
+                        // Show success message
+                        if (context.mounted) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(content: Text('Test data generated! All data refreshed.')),
+                          );
+                        }
                       }
                     },
                   ),
@@ -374,13 +401,36 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       );
 
                       if (confirm == true) {
+                        // Reset all data
                         await userVM.resetAllData();
+
+                        // Refresh all ViewModels to reflect the reset
                         if (context.mounted) {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(
-                              content: Text('All data reset to default!'),
-                            ),
-                          );
+                          // Refresh tasks
+                          final taskVM = context.read<TodoListViewModel>();
+                          await taskVM.loadTodos();
+                          await taskVM.loadCategories();
+
+                          // Refresh categories
+                          final categoryVM = context.read<CategoryViewModel>();
+                          await categoryVM.loadCategories();
+
+                          // Refresh bosses
+                          final bossVM = context.read<BossViewModel>();
+                          await bossVM.loadBosses();
+
+                          // Refresh analytics
+                          final analyticsVM = context.read<AnalyticsViewModel>();
+                          await analyticsVM.loadAnalytics();
+
+                          // Show success message
+                          if (context.mounted) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                content: Text('All data reset to default! All data refreshed.'),
+                              ),
+                            );
+                          }
                         }
                       }
                     },
