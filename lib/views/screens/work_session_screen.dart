@@ -406,6 +406,8 @@ class _WorkSessionScreenState extends State<WorkSessionScreen> {
       body: _selectedTask == null
           ? _buildTaskSelectionView(sessionVM)
           : Container(
+              width: double.infinity,
+              height: double.infinity,
               decoration: BoxDecoration(
                 image: DecorationImage(
                   image: AssetImage(_backgroundImage),
