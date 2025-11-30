@@ -184,6 +184,8 @@ class ToDoItem extends StatelessWidget {
                   decoration: isCompleted ? TextDecoration.lineThrough : null,
                   fontWeight: FontWeight.bold,
                 ),
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
               ),
               const SizedBox(height: 4),
               // Category & Boss Chips
@@ -258,15 +260,17 @@ class ToDoItem extends StatelessWidget {
               ),
               const SizedBox(height: 4),
               // Difficulty & Time
-              Row(
+              Wrap(
+                spacing: 4,
+                runSpacing: 2,
+                crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
                   ...List.generate(
                     todo.difficulty,
                     (index) =>
                       const Icon(Icons.bolt, size: 14, color: Colors.black),
                   ),
-                  const SizedBox(width: 8),
-                  const SizedBox(width: 8),
+                  const SizedBox(width: 4),
                   // Estimated Time (Clock Emojis)
                   ...List.generate(
                     todo.estimatedTime, // 1-3 clocks

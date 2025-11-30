@@ -243,12 +243,16 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
             children: [
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: const [
-                  Text(
-                    'Trophy Room',
-                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                children: [
+                  const Flexible(
+                    child: Text(
+                      'Trophy Room',
+                      style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                      overflow: TextOverflow.ellipsis,
+                    ),
                   ),
-                  Icon(Icons.arrow_forward_ios, size: 16, color: Colors.black),
+                  const SizedBox(width: 8),
+                  const Icon(Icons.arrow_forward_ios, size: 16, color: Colors.black),
                 ],
               ),
               const SizedBox(height: 12),

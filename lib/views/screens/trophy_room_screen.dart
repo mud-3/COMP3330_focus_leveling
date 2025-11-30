@@ -95,59 +95,72 @@ class TrophyRoomScreen extends StatelessWidget {
                     child: NeoCard(
                       padding: const EdgeInsets.all(8),
                       color: NeoTheme.white,
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          boss.iconPath != null
-                              ? Container(
-                                  width: 48,
-                                  height: 48,
-                                  decoration: BoxDecoration(
-                                    shape: BoxShape.circle,
-                                    border: Border.all(
-                                      color: Colors.black,
-                                      width: 2,
+                      child: LayoutBuilder(
+                        builder: (context, constraints) {
+                          return SingleChildScrollView(
+                            child: ConstrainedBox(
+                              constraints: BoxConstraints(
+                                minHeight: constraints.maxHeight,
+                              ),
+                              child: Column(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  boss.iconPath != null
+                                      ? Container(
+                                          width: 48,
+                                          height: 48,
+                                          decoration: BoxDecoration(
+                                            shape: BoxShape.circle,
+                                            border: Border.all(
+                                              color: Colors.black,
+                                              width: 2,
+                                            ),
+                                            color: Colors.white,
+                                          ),
+                                          child: ClipOval(
+                                            child: Image.asset(
+                                              boss.iconPath!,
+                                              fit: BoxFit.cover,
+                                            ),
+                                          ),
+                                        )
+                                      : CircleAvatar(
+                                          radius: 24,
+                                          backgroundColor: NeoTheme.accent.withValues(
+                                            alpha: 0.2,
+                                          ),
+                                          child: const Icon(
+                                            Icons.whatshot,
+                                            color: NeoTheme.accent,
+                                            size: 24,
+                                          ),
+                                        ),
+                                  const SizedBox(height: 8),
+                                  Text(
+                                    boss.name,
+                                    textAlign: TextAlign.center,
+                                    style: const TextStyle(
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: 12,
                                     ),
-                                    color: Colors.white,
+                                    maxLines: 2,
+                                    overflow: TextOverflow.ellipsis,
                                   ),
-                                  child: ClipOval(
-                                    child: Image.asset(
-                                      boss.iconPath!,
-                                      fit: BoxFit.cover,
+                                  const SizedBox(height: 4),
+                                  Text(
+                                    'Lvl ${(boss.totalXp / 100).floor()}',
+                                    style: TextStyle(
+                                      color: Colors.black.withValues(alpha: .7),
+                                      fontSize: 10,
+                                      fontWeight: FontWeight.bold,
                                     ),
                                   ),
-                                )
-                              : CircleAvatar(
-                                  radius: 24,
-                                  backgroundColor: NeoTheme.accent.withValues(
-                                    alpha: 0.2,
-                                  ),
-                                  child: const Icon(
-                                    Icons.whatshot,
-                                    color: NeoTheme.accent,
-                                    size: 24,
-                                  ),
-                                ),
-                          const SizedBox(height: 8),
-                          Text(
-                            boss.name,
-                            textAlign: TextAlign.center,
-                            style: const TextStyle(
-                              fontWeight: FontWeight.bold,
-                              fontSize: 12,
+                                ],
+                              ),
                             ),
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                          Text(
-                            'Lvl ${(boss.totalXp / 100).floor()}',
-                            style: TextStyle(
-                              color: Colors.black.withValues(alpha: .7),
-                              fontSize: 10,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                        ],
+                          );
+                        },
                       ),
                     ),
                   );
@@ -212,55 +225,69 @@ class TrophyRoomScreen extends StatelessWidget {
 
                   return NeoCard(
                     padding: const EdgeInsets.all(8),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Stack(
-                          alignment: Alignment.center,
-                          children: [
-                            SizedBox(
-                              width: 50,
-                              height: 50,
-                              child: CircularProgressIndicator(
-                                value: progress,
-                                backgroundColor: Colors.grey[300],
-                                color: badgeColor,
-                                strokeWidth: 4,
-                              ),
+                    child: LayoutBuilder(
+                      builder: (context, constraints) {
+                        return SingleChildScrollView(
+                          child: ConstrainedBox(
+                            constraints: BoxConstraints(
+                              minHeight: constraints.maxHeight,
                             ),
-                            Icon(badgeIcon, color: badgeColor, size: 24),
-                          ],
-                        ),
-                        const SizedBox(height: 8),
-                        Text(
-                          category.name,
-                          textAlign: TextAlign.center,
-                          style: const TextStyle(
-                            fontWeight: FontWeight.bold,
-                            fontSize: 12,
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Stack(
+                                  alignment: Alignment.center,
+                                  children: [
+                                    SizedBox(
+                                      width: 50,
+                                      height: 50,
+                                      child: CircularProgressIndicator(
+                                        value: progress,
+                                        backgroundColor: Colors.grey[300],
+                                        color: badgeColor,
+                                        strokeWidth: 4,
+                                      ),
+                                    ),
+                                    Icon(badgeIcon, color: badgeColor, size: 24),
+                                  ],
+                                ),
+                                const SizedBox(height: 8),
+                                Text(
+                                  category.name,
+                                  textAlign: TextAlign.center,
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 12,
+                                  ),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                                const SizedBox(height: 2),
+                                Text(
+                                  badgeName,
+                                  style: TextStyle(
+                                    color: Colors.black.withValues(alpha: .7),
+                                    fontSize: 10,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                  textAlign: TextAlign.center,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                                const SizedBox(height: 2),
+                                Text(
+                                  'Lvl $level',
+                                  style: TextStyle(
+                                    color: Colors.black.withValues(alpha: 0.6),
+                                    fontSize: 10,
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                        Text(
-                          badgeName,
-                          style: TextStyle(
-                            color: Colors.black.withValues(alpha: .7),
-                            fontSize: 10,
-                            fontWeight: FontWeight.bold,
-                          ),
-                          textAlign: TextAlign.center,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                        Text(
-                          'Lvl $level',
-                          style: TextStyle(
-                            color: Colors.black.withValues(alpha: 0.6),
-                            fontSize: 10,
-                          ),
-                        ),
-                      ],
+                        );
+                      },
                     ),
                   );
                 },

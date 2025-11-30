@@ -79,27 +79,25 @@ class HomeAppBar extends StatelessWidget implements PreferredSizeWidget {
       title: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(
-            'Welcome, $name',
-            style: const TextStyle(
-              color: NeoTheme.text,
-              fontWeight: FontWeight.bold,
+          Flexible(
+            child: Text(
+              'Welcome, $name',
+              style: const TextStyle(
+                color: NeoTheme.text,
+                fontWeight: FontWeight.bold,
+              ),
+              overflow: TextOverflow.ellipsis,
+              maxLines: 1,
             ),
           ),
-          Row(
-            children: [
-              // CHECK-IN BUTTON: Icon + Text
-              Padding(
-                padding: const EdgeInsets.only(right: 16),
-                child: NeoButton(
-                  onPressed: () => _handleCheckIn(context, userVM),
-                  icon: Icons.card_giftcard,
-                  label: 'Check In',
-                  color: NeoTheme.secondary,
-                  textColor: Colors.black,
-                ),
-              ),
-            ],
+          const SizedBox(width: 8),
+          // CHECK-IN BUTTON: Icon + Text
+          NeoButton(
+            onPressed: () => _handleCheckIn(context, userVM),
+            icon: Icons.card_giftcard,
+            label: 'Check In',
+            color: NeoTheme.secondary,
+            textColor: Colors.black,
           ),
         ],
       ),

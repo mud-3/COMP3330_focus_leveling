@@ -413,10 +413,7 @@ class _WorkSessionScreenState extends State<WorkSessionScreen> {
                   opacity: 0.3,
                 ),
               ),
-              child: Container(
-                // Removed white overlay
-                child: _buildWorkingView(sessionVM, taskVM, userVM),
-              ),
+              child: _buildWorkingView(sessionVM, taskVM, userVM),
             ),
     );
   }
@@ -434,26 +431,34 @@ class _WorkSessionScreenState extends State<WorkSessionScreen> {
       children: [
         Padding(
           padding: const EdgeInsets.all(16.0),
-          child: Row(
+          child: Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 12,
+            runSpacing: 8,
             children: [
-              const Text(
-                'Energy Level: ',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Text(
+                    'Energy Level: ',
+                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                  ),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                    decoration: BoxDecoration(
+                      color: NeoTheme.white,
+                      border: NeoTheme.neoBorder,
+                      borderRadius: NeoTheme.neoRadius,
+                      boxShadow: NeoTheme.neoShadow,
+                    ),
+                    child: Text(
+                      _selectedEnergy!.name.toUpperCase(),
+                      style: const TextStyle(fontWeight: FontWeight.bold),
+                    ),
+                  ),
+                ],
               ),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                decoration: BoxDecoration(
-                  color: NeoTheme.white,
-                  border: NeoTheme.neoBorder,
-                  borderRadius: NeoTheme.neoRadius,
-                  boxShadow: NeoTheme.neoShadow,
-                ),
-                child: Text(
-                  _selectedEnergy!.name.toUpperCase(),
-                  style: const TextStyle(fontWeight: FontWeight.bold),
-                ),
-              ),
-              const Spacer(),
               NeoButton(
                 onPressed: () => setState(() => _selectedEnergy = null),
                 label: 'Change',
@@ -477,6 +482,8 @@ class _WorkSessionScreenState extends State<WorkSessionScreen> {
                   title: Text(
                     task.title,
                     style: const TextStyle(fontWeight: FontWeight.bold),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
                   ),
                   subtitle: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -484,7 +491,10 @@ class _WorkSessionScreenState extends State<WorkSessionScreen> {
                       if (task.categoryName != null)
                         Text('Category: ${task.categoryName}'),
                       const SizedBox(height: 4),
-                      Row(
+                      Wrap(
+                        spacing: 4,
+                        runSpacing: 2,
+                        crossAxisAlignment: WrapCrossAlignment.center,
                         children: [
                           ...List.generate(
                             task.difficulty,
@@ -494,8 +504,7 @@ class _WorkSessionScreenState extends State<WorkSessionScreen> {
                               color: Colors.black,
                             ),
                           ),
-                          const SizedBox(width: 8),
-                          const SizedBox(width: 8),
+                          const SizedBox(width: 4),
                           ...List.generate(
                             (task.estimatedTime / 30).ceil().clamp(1, 3),
                             (i) => const Text(
@@ -574,84 +583,82 @@ class _WorkSessionScreenState extends State<WorkSessionScreen> {
     final seconds = elapsed.inSeconds % 60;
     final health = userVM.user?.health ?? 100;
 
-    return Padding(
-      padding: const EdgeInsets.all(24.0),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Text(
-            _selectedTask!.title,
-            style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
-            textAlign: TextAlign.center,
-          ),
-          const SizedBox(height: 16),
-          if (_selectedTask!.categoryName != null)
+    return SingleChildScrollView(
+      child: Padding(
+        padding: const EdgeInsets.all(24.0),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
             Text(
-              'Category: ${_selectedTask!.categoryName}',
-              style: const TextStyle(fontSize: 16),
+              _selectedTask!.title,
+              style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+              textAlign: TextAlign.center,
+              maxLines: 3,
+              overflow: TextOverflow.ellipsis,
             ),
-          const SizedBox(height: 8),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              ...List.generate(
-                (_selectedTask!.estimatedTime / 30).ceil().clamp(1, 3),
-                (i) => const Text('🕒', style: TextStyle(fontSize: 20)),
-              ),
-            ],
-          ),
-          const SizedBox(height: 32),
-
-          // Health Bar
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              const Icon(Icons.favorite, color: NeoTheme.accent),
-              const SizedBox(width: 8),
+            const SizedBox(height: 16),
+            if (_selectedTask!.categoryName != null)
               Text(
-                'HP: $health/100',
-                style: const TextStyle(
-                  fontWeight: FontWeight.bold,
-                  color: NeoTheme.accent,
+                'Category: ${_selectedTask!.categoryName}',
+                style: const TextStyle(fontSize: 16),
+              ),
+            const SizedBox(height: 8),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                ...List.generate(
+                  (_selectedTask!.estimatedTime / 30).ceil().clamp(1, 3),
+                  (i) => const Text('🕒', style: TextStyle(fontSize: 20)),
                 ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          SizedBox(
-            width: 200,
-            child: Container(
-              decoration: BoxDecoration(
-                borderRadius: NeoTheme.neoRadius,
-                border: NeoTheme.neoBorder,
-              ),
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(
-                  9,
-                ), // Slightly less than 12 - 3
-                child: LinearProgressIndicator(
-                  value: health / 100,
-                  backgroundColor: NeoTheme.accent.withValues(alpha: .2),
-                  valueColor: const AlwaysStoppedAnimation<Color>(Colors.red),
-                  minHeight: 16,
+              ],
+            ),
+            const SizedBox(height: 32),
+            // Health Bar
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                const Icon(Icons.favorite, color: NeoTheme.accent),
+                const SizedBox(width: 8),
+                Text(
+                  'HP: $health/100',
+                  style: const TextStyle(
+                    fontWeight: FontWeight.bold,
+                    color: NeoTheme.accent,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            SizedBox(
+              width: 200,
+              child: Container(
+                decoration: BoxDecoration(
+                  borderRadius: NeoTheme.neoRadius,
+                  border: NeoTheme.neoBorder,
+                ),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(9),
+                  child: LinearProgressIndicator(
+                    value: health / 100,
+                    backgroundColor: NeoTheme.accent.withValues(alpha: .2),
+                    valueColor: const AlwaysStoppedAnimation<Color>(Colors.red),
+                    minHeight: 16,
+                  ),
                 ),
               ),
             ),
-          ),
-
-          const SizedBox(height: 32),
-          Text(
-            '${hours.toString().padLeft(2, '0')}:${minutes.toString().padLeft(2, '0')}:${seconds.toString().padLeft(2, '0')}',
-            style: const TextStyle(
-              fontSize: 56,
-              fontWeight: FontWeight.w900,
-              color: NeoTheme.text,
-              fontFamily: 'Courier', // Monospace for timer
+            const SizedBox(height: 32),
+            Text(
+              '${hours.toString().padLeft(2, '0')}:${minutes.toString().padLeft(2, '0')}:${seconds.toString().padLeft(2, '0')}',
+              style: const TextStyle(
+                fontSize: 56,
+                fontWeight: FontWeight.w900,
+                color: NeoTheme.text,
+                fontFamily: 'Courier',
+              ),
             ),
-          ),
-          const SizedBox(height: 16),
-          // Developer-only button to add 10 minutes
-          if (sessionVM.isRunning)
+            const SizedBox(height: 16),
+            // Developer-only button to add 10 minutes
             if (sessionVM.isRunning)
               NeoButton(
                 onPressed: () => _addDevTenMinutes(sessionVM),
@@ -660,44 +667,45 @@ class _WorkSessionScreenState extends State<WorkSessionScreen> {
                 color: Colors.grey[300],
                 textColor: Colors.grey[800],
               ),
-          const SizedBox(height: 32),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              if (sessionVM.isRunning)
+            const SizedBox(height: 32),
+            Wrap(
+              alignment: WrapAlignment.center,
+              spacing: 16,
+              runSpacing: 16,
+              children: [
+                if (sessionVM.isRunning)
+                  NeoButton(
+                    onPressed: () {
+                      sessionVM.pauseSession();
+                      _stopTimer();
+                      userVM.startRegenLoop();
+                    },
+                    icon: Icons.pause,
+                    label: 'Pause',
+                    color: NeoTheme.white,
+                    textColor: Colors.black,
+                  ),
+                if (sessionVM.isPaused)
+                  NeoButton(
+                    onPressed: () {
+                      sessionVM.resumeSession();
+                      _startTimer(sessionVM);
+                      userVM.startWorkLoop(_selectedTask!.difficulty);
+                    },
+                    icon: Icons.play_arrow,
+                    label: 'Resume',
+                    color: NeoTheme.secondary,
+                  ),
                 NeoButton(
-                  onPressed: () {
-                    sessionVM.pauseSession();
-                    _stopTimer();
-                    userVM.startRegenLoop();
-                  },
-                  icon: Icons.pause,
-                  label: 'Pause',
-                  color: NeoTheme.white,
-                  textColor: Colors.black,
+                  onPressed: () => _stopWorkSession(sessionVM, taskVM),
+                  icon: Icons.stop,
+                  label: 'Stop',
+                  color: NeoTheme.accent,
                 ),
-              if (sessionVM.isPaused)
-                NeoButton(
-                  onPressed: () {
-                    sessionVM.resumeSession();
-                    _startTimer(sessionVM);
-                    userVM.startWorkLoop(_selectedTask!.difficulty);
-                  },
-                  icon: Icons.play_arrow,
-                  label: 'Resume',
-                  color: NeoTheme.secondary,
-                ),
-              const SizedBox(width: 16),
-              const SizedBox(width: 16),
-              NeoButton(
-                onPressed: () => _stopWorkSession(sessionVM, taskVM),
-                icon: Icons.stop,
-                label: 'Stop',
-                color: NeoTheme.accent,
-              ),
-            ],
-          ),
-        ],
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }
