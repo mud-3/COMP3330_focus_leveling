@@ -643,7 +643,7 @@ class _WorkSessionScreenState extends State<WorkSessionScreen> {
           Text(
             '${hours.toString().padLeft(2, '0')}:${minutes.toString().padLeft(2, '0')}:${seconds.toString().padLeft(2, '0')}',
             style: const TextStyle(
-              fontSize: 72,
+              fontSize: 56,
               fontWeight: FontWeight.w900,
               color: NeoTheme.text,
               fontFamily: 'Courier', // Monospace for timer
