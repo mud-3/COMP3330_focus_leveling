@@ -149,7 +149,7 @@ class TrophyRoomScreen extends StatelessWidget {
                                   ),
                                   const SizedBox(height: 4),
                                   Text(
-                                    'Lvl ${(boss.totalXp / 100).floor()}',
+                                    'Lvl ${1 + (boss.totalXp ~/ 200)}',
                                     style: TextStyle(
                                       color: Colors.black.withValues(alpha: .7),
                                       fontSize: 10,
@@ -194,9 +194,9 @@ class TrophyRoomScreen extends StatelessWidget {
                   );
 
                   // Calculate XP progress
-                  // Assuming 100 XP per level for simplicity based on getLevelFromXP
-                  final currentLevelXp = category.xp % 100;
-                  final nextLevelXp = 100;
+                  // 200 XP per level based on getLevelFromXP
+                  final currentLevelXp = category.xp % 200;
+                  final nextLevelXp = 200;
                   final progress = currentLevelXp / nextLevelXp;
 
                   IconData badgeIcon;

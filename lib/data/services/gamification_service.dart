@@ -12,10 +12,10 @@
 /// **XP System**:
 /// - Base formula: `difficulty × minutes`
 /// - Example: Difficulty 3 (Hard) × 60 minutes = 180 XP
-/// - Level progression: Level = 1 + (XP ÷ 100)
-/// - Level 1: 0-99 XP
-/// - Level 2: 100-199 XP
-/// - Level 3: 200-299 XP, etc.
+/// - Level progression: Level = 1 + (XP ÷ 200)
+/// - Level 1: 0-199 XP
+/// - Level 2: 200-399 XP
+/// - Level 3: 400-599 XP, etc.
 ///
 /// **Health System**:
 /// - Range: 0-100
@@ -48,7 +48,7 @@ class GamificationService {
   }
 
   int getLevelFromXP(int xp) {
-    return 1 + (xp ~/ 100); // Level 2 at 100 XP
+    return 1 + (xp ~/ 200); // Level 2 at 200 XP, Level 3 at 400 XP, etc.
   }
 
   // Health Calculation

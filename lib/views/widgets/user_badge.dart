@@ -51,9 +51,9 @@ class UserBadge extends StatelessWidget {
         }
 
         final level = user.level;
-        final currentXp = user.xp;
-        final maxXp = userVM.maxXp;
-        final progress = maxXp == 0 ? 0.0 : currentXp / maxXp;
+        final currentLevelXp = user.xp % 200; // XP within current level (0-199)
+        final maxXp = userVM.maxXp; // Always 200
+        final progress = maxXp == 0 ? 0.0 : currentLevelXp / maxXp;
 
         final content = Row(
           children: [
@@ -119,7 +119,7 @@ class UserBadge extends StatelessWidget {
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    '$currentXp / $maxXp XP',
+                    '$currentLevelXp / $maxXp XP',
                     style: TextStyle(
                       fontSize: compact ? 10 : 11,
                       color: Colors.grey[700],

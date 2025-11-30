@@ -50,7 +50,7 @@ class UserViewModel extends ChangeNotifier {
   UserProfile? get user => _user;
   int get xp => _user?.xp ?? 0;
   int get level => _user?.level ?? 1;
-  int get maxXp => _user != null ? _getMaxXp(_user!.level) : 100;
+  int get maxXp => 200; // Fixed: 200 XP per level
 
   UserViewModel() {
     loadUser();
@@ -212,9 +212,7 @@ class UserViewModel extends ChangeNotifier {
     }
   }
 
-  int _getMaxXp(int level) {
-    return 500 + (level - 1) * 200;
-  }
+  // Removed _getMaxXp - now using fixed 200 XP per level
 
   // Health System
   Timer? _healthTimer;
