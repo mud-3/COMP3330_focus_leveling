@@ -54,7 +54,7 @@ This project is built with **Flutter** and follows a clean **MVVM (Modelâ€‘Viewâ
 
 ### How to Use
 
-Just download the APK from the package page into your Android device!
+Just download the APK from the [releases page](https://github.com/CodingLuisNg/COMP3330_focus_leveling/releases/tag/V1.2) onto your Android device!
 
 ### Project Structure
 
