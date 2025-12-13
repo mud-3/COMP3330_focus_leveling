@@ -52,6 +52,10 @@ This project is built with **Flutter** and follows a clean **MVVM (Modelâ€‘Viewâ
 - **Local Database**: SQLite (`sqflite`)
 - **Architecture**: MVVM + Repository pattern, with business logic coordinated in viewmodels and services
 
+### How to Use
+
+Just download the APK from the package page into your Android device!
+
 ### Project Structure
 
 ```text
