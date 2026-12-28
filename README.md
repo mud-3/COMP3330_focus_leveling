@@ -1,13 +1,11 @@
 # Focus Leveling: Study & Conquer ⚔️📚
 
-This is a COMP3330 project from an HKU Computer Science team.
-
 **Focus Leveling** is a gamified productivity app that helps students turn their tasks and study sessions into RPG‑style "quests". You plan your work as quests, track focused work sessions, earn XP, and review your progress in a calendar and analytics views.
 
 ## 👥 Team
-
+This is a COMP3330 project from an HKU Computer Science team.
 - **Luis** – Integration engineer & MVVM architecture on viewmodels
-- **Bosco** – Backend developer (data, models & SQLite)
+- **Bosco** – Database developer (data, models & SQLite)
 - **John** – UI/UX designer on views (screens & widgets)
 
 ## 🚀 Features
