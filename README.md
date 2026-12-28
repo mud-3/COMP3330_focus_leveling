@@ -1,6 +1,6 @@
 # Focus Leveling: Study & Conquer ⚔️📚
 
-**Focus Leveling** is a gamified productivity app that helps students turn their tasks and study sessions into RPG‑style "quests". You plan your work as quests, track focused work sessions, earn XP, and review your progress in a calendar and analytics views.
+**Focus Leveling** is a gamified productivity app that helps students turn their tasks and study sessions into RPG‑style "quests". You plan your work as quests, track focused work sessions, earn XP, and review your progress in calendar and analytics views.
 
 ![Focus Leveling Showcase](assets/screenshots/screenshot.jpeg)
 
